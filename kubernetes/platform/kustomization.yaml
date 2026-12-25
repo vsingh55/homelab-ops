@@ -10,3 +10,4 @@ resources:
   - docs
   - postgres-operator
   - kwatch
+  - monitoring-agent

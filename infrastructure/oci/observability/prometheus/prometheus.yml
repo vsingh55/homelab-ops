@@ -1,0 +1,51 @@
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+  external_labels:
+    observer: oci-core-a1
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  - job_name: "prometheus-oci"
+    static_configs:
+      - targets: ["127.0.0.1:9090"]
+
+  - job_name: "loki-oci"
+    static_configs:
+      - targets: ["loki:3100"]
+
+  # Home Proxmox VE 9 exporters scraped strictly over Tailscale mesh
+  - job_name: "pve-node"
+    static_configs:
+      - targets: ["100.108.178.93:9100"]
+        labels:
+          host: pve
+
+  - job_name: "pve-smartctl"
+    scrape_interval: 60s
+    static_configs:
+      - targets: ["100.108.178.93:9633"]
+        labels:
+          host: pve
+
+  - job_name: "pve-api"
+    scrape_interval: 60s
+    metrics_path: /pve
+    params:
+      module: [default]
+    static_configs:
+      - targets: ["100.108.178.93"]
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: "100.108.178.93:9221"

@@ -1,0 +1,56 @@
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: discord-info
+  group_by: ["alertname", "severity", "host", "instance"]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    - matchers:
+        - alertname = "Watchdog"
+      receiver: watchdog-heartbeat
+      repeat_interval: 2m
+    - matchers:
+        - severity = "critical"
+      receiver: discord-critical
+      repeat_interval: 1h
+    - matchers:
+        - severity = "warning"
+      receiver: discord-warning
+      repeat_interval: 4h
+
+receivers:
+  - name: watchdog-heartbeat
+    webhook_configs:
+      - url: "__WATCHDOG_PUSH_URL__"
+        send_resolved: false
+
+  - name: discord-critical
+    discord_configs:
+      - webhook_url: "__DISCORD_CRITICAL_WEBHOOK__"
+        send_resolved: true
+        title: '[{{ .Status | toUpper }}] {{ .CommonLabels.alertname }}'
+        message: '{{ range .Alerts }}• {{ .Annotations.summary }} — {{ .Annotations.description }}{{ "\n" }}{{ end }}'
+
+  - name: discord-warning
+    discord_configs:
+      - webhook_url: "__DISCORD_WARNING_WEBHOOK__"
+        send_resolved: true
+        title: '[{{ .Status | toUpper }}] {{ .CommonLabels.alertname }}'
+        message: '{{ range .Alerts }}• {{ .Annotations.summary }} — {{ .Annotations.description }}{{ "\n" }}{{ end }}'
+
+  - name: discord-info
+    discord_configs:
+      - webhook_url: "__DISCORD_INFO_WEBHOOK__"
+        send_resolved: true
+        title: '[{{ .Status | toUpper }}] {{ .CommonLabels.alertname }}'
+        message: '{{ range .Alerts }}• {{ .Annotations.summary }} — {{ .Annotations.description }}{{ "\n" }}{{ end }}'
+
+inhibit_rules:
+  - source_matchers:
+      - severity = "critical"
+    target_matchers:
+      - severity = "warning"
+    equal: ["alertname", "instance"]

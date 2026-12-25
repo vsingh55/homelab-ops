@@ -1,0 +1,94 @@
+groups:
+  - name: homelab-outage-and-watchdog
+    rules:
+      - alert: Watchdog
+        expr: vector(1)
+        labels:
+          severity: info
+        annotations:
+          summary: "OCI Alertmanager watchdog heartbeat"
+          description: "Fires continuously to verify the alerting pipeline into Uptime Kuma stays alive."
+
+      - alert: HomelabMetricsMissing
+        expr: absent(up{job="pve-node"} == 1)
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Home Proxmox hypervisor unreachable from OCI"
+          description: "OCI Prometheus has not scraped pve-node over Tailscale for 3 minutes. Cross-check Uptime Kuma Cloudflare Tunnel probes to distinguish Tailscale outage vs home power/ISP outage."
+
+      - alert: K3sRemoteWriteMissing
+        expr: absent(node_load1{cluster="k3s-prod"})
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "K3s remote_write telemetry missing"
+          description: "No K3s node_load1 series received via remote_write for 3 minutes."
+
+      - alert: SilentNodeLogs
+        expr: absent(fluentbit_output_proc_records_total{cluster="k3s-prod"})
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Fluent Bit log stream silent"
+          description: "No Fluent Bit log records observed from k3s-prod for 30 minutes."
+
+  - name: host-health-and-storage
+    rules:
+      # Per-core normalized load avoids false positives after splitting 4 vCPU across 3 VMs
+      - alert: HighNodeLoad
+        expr: (node_load1 / count without(cpu, mode) (node_cpu_seconds_total{mode="idle"})) > 1.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High per-core load on {{ $labels.instance }}"
+          description: "Normalized 1m load per core exceeded 1.5 for 5 minutes (value={{ $value | printf \"%.2f\" }})."
+
+      - alert: HostHighTemperature
+        expr: node_hwmon_temp_celsius > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU/NVMe temperature on {{ $labels.instance }}"
+          description: "Sensor {{ $labels.chip }} / {{ $labels.sensor }} exceeded 80°C (current={{ $value }}°C)."
+
+      - alert: SmartCriticalWarning
+        expr: smartctl_device_critical_warning > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "SMART critical warning on {{ $labels.device }}"
+          description: "NVMe/SATA device {{ $labels.device }} on {{ $labels.host }} reported critical SMART warning {{ $value }}."
+
+      - alert: SmartPendingSectors
+        expr: smartctl_device_attribute{attribute_name="Current_Pending_Sector", attribute_value_type="raw"} > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Pending bad sectors on {{ $labels.device }}"
+          description: "Device {{ $labels.device }} on {{ $labels.host }} has {{ $value }} pending sectors."
+
+      - alert: ProxmoxStorageNearFull
+        expr: (pve_disk_usage_bytes / pve_disk_size_bytes) > 0.85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Proxmox storage {{ $labels.storage }} > 85% full"
+          description: "Storage {{ $labels.storage }} on {{ $labels.id }} is at {{ $value | humanizePercentage }}."
+
+      - alert: HostFilesystemNearFull
+        expr: (1 - (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay"})) > 0.85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Filesystem {{ $labels.mountpoint }} > 85% full on {{ $labels.instance }}"
+          description: "Available space dropped below 15% on {{ $labels.instance }}:{{ $labels.mountpoint }}."

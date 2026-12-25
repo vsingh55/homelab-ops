@@ -35,7 +35,7 @@ spec:
     spec:
       containers:
       - name: ryot
-        image: ghcr.io/ignisda/ryot@sha256:2556d076a03960d2b09d339065479e6ef1e8d9e04c8aa6977370a682ca6870d3
+        image: ghcr.io/ignisda/ryot:v10.7.1@sha256:9c3fd6f34fe395671d9f2a8156213ff52ba91e8ab0642ccf56775c2bf654b143
         env:
         - name: DATABASE_URL
           valueFrom:

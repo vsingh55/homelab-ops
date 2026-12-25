@@ -1,0 +1,142 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: prometheus-agent
+  namespace: monitoring-agent
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: prometheus-agent
+rules:
+  - apiGroups: [""]
+    resources: ["nodes", "nodes/proxy", "nodes/metrics", "services", "endpoints", "pods"]
+    verbs: ["get", "list", "watch"]
+  - nonResourceURLs: ["/metrics", "/metrics/cadvisor"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: prometheus-agent
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: prometheus-agent
+subjects:
+  - kind: ServiceAccount
+    name: prometheus-agent
+    namespace: monitoring-agent
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-agent-config
+  namespace: monitoring-agent
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 30s
+      external_labels:
+        cluster: k3s-prod
+    remote_write:
+      - url: "http://100.116.25.12:9090/api/v1/write"
+        queue_config:
+          capacity: 2500
+          max_shards: 4
+          min_shards: 1
+          max_samples_per_send: 500
+    scrape_configs:
+      - job_name: "node-exporter"
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names: ["monitoring-agent"]
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_label_app]
+            action: keep
+            regex: node-exporter
+          - source_labels: [__meta_kubernetes_pod_node_name]
+            target_label: instance
+      - job_name: "kube-state-metrics"
+        kubernetes_sd_configs:
+          - role: endpoints
+            namespaces:
+              names: ["monitoring-agent"]
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_service_name]
+            action: keep
+            regex: kube-state-metrics
+      - job_name: "fluent-bit"
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names: ["monitoring-agent"]
+        metrics_path: /api/v1/metrics/prometheus
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_label_app]
+            action: keep
+            regex: fluent-bit
+          - source_labels: [__meta_kubernetes_pod_container_port_number]
+            action: keep
+            regex: "2020"
+          - source_labels: [__meta_kubernetes_pod_node_name]
+            target_label: node
+      - job_name: "cnpg"
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names: ["database"]
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_label_cnpg_io_cluster]
+            action: keep
+            regex: postgres-ha
+          - source_labels: [__meta_kubernetes_pod_container_port_number]
+            action: keep
+            regex: "9187"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prometheus-agent
+  namespace: monitoring-agent
+  labels:
+    app: prometheus-agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: prometheus-agent
+  template:
+    metadata:
+      labels:
+        app: prometheus-agent
+    spec:
+      serviceAccountName: prometheus-agent
+      containers:
+        - name: prometheus-agent
+          image: prom/prometheus:v3.2.1
+          args:
+            - "--config.file=/etc/prometheus/prometheus.yml"
+            - "--agent"
+            - "--storage.agent.path=/wal"
+            - "--storage.agent.wal-compression"
+          volumeMounts:
+            - name: config
+              mountPath: /etc/prometheus
+            - name: wal
+              mountPath: /wal
+          resources:
+            requests:
+              cpu: 25m
+              memory: 96Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+      volumes:
+        - name: config
+          configMap:
+            name: prometheus-agent-config
+        - name: wal
+          emptyDir:
+            sizeLimit: 512Mi
