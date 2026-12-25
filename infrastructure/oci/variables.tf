@@ -73,3 +73,51 @@ variable "environment" {
   type        = string
   default     = "production"
 }
+
+variable "admin_ssh_cidr" {
+  description = "Source CIDR allowed for temporary SSH ingress on Core/Witness NSG (restrict to admin IP or remove once Tailscale + OCI Bastion are active)."
+  type        = string
+  default     = "0.0.0.0/0"
+}
+
+variable "enable_core_a1" {
+  description = "Provision oci-core-a1 (VM.Standard.A1.Flex) + decoupled oci-data-obs block volume."
+  type        = bool
+  default     = true
+}
+
+variable "core_a1_ocpus" {
+  description = "OCPUs for oci-core-a1 (2 OCPU matches current Always-Free 1,500 OCPU-hr/mo cap)."
+  type        = number
+  default     = 2
+}
+
+variable "core_a1_memory_in_gbs" {
+  description = "Memory in GB for oci-core-a1 (12 GB matches current Always-Free 9,000 GB-hr/mo cap)."
+  type        = number
+  default     = 12
+}
+
+variable "core_a1_boot_volume_gb" {
+  description = "Boot volume size in GB for oci-core-a1 (OCI minimum is 50 GB)."
+  type        = number
+  default     = 50
+}
+
+variable "data_obs_volume_gb" {
+  description = "Decoupled Block Volume size in GB for Prometheus/Loki/observability data (OCI minimum is 50 GB)."
+  type        = number
+  default     = 50
+}
+
+variable "enable_witness" {
+  description = "Provision oci-witness (2nd Always-Free VM.Standard.E2.1.Micro)."
+  type        = bool
+  default     = true
+}
+
+variable "witness_boot_volume_gb" {
+  description = "Boot volume size in GB for oci-witness (OCI minimum is 50 GB)."
+  type        = number
+  default     = 50
+}

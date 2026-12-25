@@ -15,12 +15,21 @@ region           = "ap-mumbai-1"
 # SSH Access
 ssh_public_key_path = "~/.ssh/id_ed25519.pub"
 
-# Compute Shape (Always Free Eligible)
-# Options:
-# - VM.Standard.A1.Flex (Ampere ARM, up to 4 OCPUs & 24GB RAM free per tenancy)
-# - VM.Standard.E2.1.Micro (AMD x86_64, 1 OCPU, 1GB RAM)
-instance_shape          = "VM.Standard.A1.Flex"
-ocpus                   = 1
-memory_in_gbs           = 6
+# DMZ / Uptime Kuma Instance (existing oci-uptime-kuma, E2.1.Micro #1, 50 GB boot)
+instance_shape          = "VM.Standard.E2.1.Micro"
 boot_volume_size_in_gbs = 50
 environment             = "production"
+
+# Full Always-Free Allocation (4 x 50 GB = 200 GB Block Storage exact, ₹0.00):
+# - oci-core-a1 (VM.Standard.A1.Flex 2 OCPU / 12 GB, 50 GB boot + 50 GB oci-data-obs)
+# - oci-witness (VM.Standard.E2.1.Micro #2, 50 GB boot)
+enable_core_a1          = true
+core_a1_ocpus           = 2
+core_a1_memory_in_gbs   = 12
+core_a1_boot_volume_gb  = 50
+data_obs_volume_gb      = 50
+enable_witness          = true
+witness_boot_volume_gb  = 50
+
+# Temporary SSH bootstrap CIDR on Core/Witness NSG (restrict after Tailscale + OCI Bastion)
+admin_ssh_cidr          = "0.0.0.0/0"
