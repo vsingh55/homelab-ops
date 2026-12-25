@@ -16,7 +16,7 @@ metadata:
 rules:
 - apiGroups: [""]
   resources: ["events", "pods", "pods/log", "namespaces", "nodes", "persistentvolumeclaims", "persistentvolumes", "configmaps"]
-  verbs: ["get", "watch", "list", "create", "update", "patch"]
+  verbs: ["get", "watch", "list"]
 - apiGroups: ["coordination.k8s.io"]
   resources: ["leases"]
   verbs: ["get", "watch", "list", "create", "update", "patch"]
@@ -57,7 +57,7 @@ spec:
       serviceAccountName: kwatch
       containers:
       - name: kwatch
-        image: ghcr.io/abahmed/kwatch:v0.10.5
+        image: ghcr.io/abahmed/kwatch:v0.10.5@sha256:99db6a2cd103a3a7708c657e0a0b9ebd6e7a8f2b72cf13a96188665c231d8a44
         imagePullPolicy: IfNotPresent
         volumeMounts:
         - name: config-volume

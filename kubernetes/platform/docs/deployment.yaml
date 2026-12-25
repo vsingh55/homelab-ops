@@ -25,7 +25,7 @@ spec:
           name: mkdocs-config
       initContainers:
       - name: git-clone-and-build
-        image: squidfunk/mkdocs-material:latest
+        image: docker.io/squidfunk/mkdocs-material@sha256:fd13d78a4b1da637405c0336c9f0a4e0594b59271df106bd9cd64cae56cd1f38
         command: ["/bin/sh", "-c"]
         args:
         - |
@@ -54,7 +54,7 @@ spec:
           mountPath: /config
       containers:
       - name: nginx
-        image: nginx:alpine
+        image: docker.io/library/nginx:alpine@sha256:df221db836e1754089190208cee7eeda94f233197056426eda74a43ab1abeac2
         ports:
         - containerPort: 80
           name: http

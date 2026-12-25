@@ -13,20 +13,29 @@
   "prConcurrentLimit": 5,
   "prHourlyLimit": 2,
 
-  // Guardrail 1: Stability Quarantine (Hold new releases for 3 days to weed out day-0 bugs & yanked tags)
+  // Guardrail 1: Stability Quarantine & Immutable Digests
   "minimumReleaseAge": "3 days",
+  "pinDigests": true,
 
   // GitOps Discipline: Renovate creates PRs against main for Flux CD reconciliation
   "baseBranchPatterns": ["main"],
   "commitMessagePrefix": "chore(deps):",
   "rebaseWhen": "behind-base-branch",
 
-  // Kubernetes & Flux CD file matchers
+  // Kubernetes, Flux CD, GitHub Actions & Terraform matchers
   "kubernetes": {
     "managerFilePatterns": ["/^kubernetes/.+\\.ya?ml$/"]
   },
   "kustomize": {
     "managerFilePatterns": ["/(^|/)kustomization\\.ya?ml$/"]
+  },
+  "github-actions": {
+    "enabled": true,
+    "pinDigests": true
+  },
+  "terraform": {
+    "enabled": true,
+    "managerFilePatterns": ["/^infrastructure/.+\\.tf$/"]
   },
 
   "packageRules": [

@@ -10,7 +10,7 @@ spec:
   policyTypes:
   - Egress
   egress:
-  # Allow PostgreSQL connection to CloudNativePG in database namespace
+  # Allow PostgreSQL connection strictly to CloudNativePG pods in database namespace (AND condition)
   - ports:
     - port: 5432
       protocol: TCP
@@ -18,9 +18,9 @@ spec:
     - namespaceSelector:
         matchLabels:
           kubernetes.io/metadata.name: database
-    - podSelector:
+      podSelector:
         matchLabels:
-          app: postgres
+          cnpg.io/cluster: postgres-ha
   # Allow DNS queries
   - ports:
     - port: 53

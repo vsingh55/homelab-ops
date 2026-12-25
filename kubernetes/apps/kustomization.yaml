@@ -3,9 +3,10 @@ kind: Kustomization
 
 resources:
   - storage
+  - productivity-namespace.yaml
   - n8n
   - paperless
   - bookorbit
   - miniflux
   - linkding
-  - wger
+  - ryot

@@ -35,13 +35,25 @@ spec:
     spec:
       containers:
       - name: bookorbit
-        image: docker.io/jvmilazz0/kavita:latest
+        image: docker.io/jvmilazz0/kavita:0.9.1@sha256:31181a32f0dda73cae68721867028a7253d57881b58bea5754cd9e578e75421a
         env:
         - name: TZ
           value: "Asia/Kolkata"
         ports:
         - containerPort: 5000
           name: http
+        livenessProbe:
+          httpGet:
+            path: /api/health
+            port: 5000
+          initialDelaySeconds: 30
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /api/health
+            port: 5000
+          initialDelaySeconds: 15
+          periodSeconds: 15
         resources:
           requests:
             cpu: 50m
@@ -82,8 +94,6 @@ kind: Ingress
 metadata:
   name: bookorbit-ingress
   namespace: media
-  annotations:
-    kubernetes.io/ingress.class: traefik
 spec:
   ingressClassName: traefik
   rules:

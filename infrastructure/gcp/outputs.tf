@@ -1,14 +1,14 @@
-output "vpn_gateway_public_ip" {
-  description = "Public IP of the VPN Gateway"
-  value       = google_compute_instance.vpn_gateway.network_interface.0.access_config.0.nat_ip
+output "witness_external_ipv6" {
+  description = "External IPv6 address of the free e2-micro witness VM (zero external IPv4)."
+  value       = try(google_compute_instance.vpn_gateway.network_interface[0].ipv6_access_config[0].external_ipv6, null)
 }
 
-output "vpn_gateway_internal_ip" {
-  description = "Internal IP of the VPN Gateway (for routing)"
-  value       = google_compute_instance.vpn_gateway.network_interface.0.network_ip
+output "witness_internal_ip" {
+  description = "Internal VPC IPv4 of the e2-micro witness VM (reachable via IAP SSH)."
+  value       = google_compute_instance.vpn_gateway.network_interface[0].network_ip
 }
 
-# Outputs needed for your GitHub Actions YAML
+# Outputs needed for GitHub Actions YAML
 output "wif_provider_name" {
   value       = google_iam_workload_identity_pool_provider.github_provider.name
   description = "Add this to GitHub Secrets as WIF_PROVIDER"

@@ -1,3 +1,5 @@
+# Always-Free e2-micro (us-east1) configured with EXTERNAL IPv6 ONLY (zero external IPv4 = $0.00/mo!)
+# Managed strictly via IAP SSH (--tunnel-through-iap); no Cloud NAT, no static IPv4.
 resource "google_compute_instance" "vpn_gateway" {
   name         = "vm-${local.base_name}-gateway"
   machine_type = "e2-micro"
@@ -7,15 +9,17 @@ resource "google_compute_instance" "vpn_gateway" {
     initialize_params {
       image = "ubuntu-os-cloud/ubuntu-2204-lts"
       size  = 20
+      type  = "pd-standard"
     }
   }
 
   network_interface {
     network    = google_compute_network.vpc.name
     subnetwork = google_compute_subnetwork.subnet.name
+    stack_type = "IPV4_IPV6"
 
-    access_config {
-      nat_ip = google_compute_address.vpn_gateway_ip.address
+    ipv6_access_config {
+      network_tier = "PREMIUM"
     }
   }
 
@@ -23,13 +27,11 @@ resource "google_compute_instance" "vpn_gateway" {
     enable-oslogin = "TRUE"
   }
 
-
   scheduling {
     preemptible        = false
     automatic_restart  = false
     provisioning_model = "STANDARD"
   }
 
-  tags = ["vpn-gateway", "http-server", "https-server"]
-
+  tags = ["witness"]
 }

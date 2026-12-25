@@ -1,0 +1,37 @@
+version: "3"
+
+# Plain Terraform wrapper replacing legacy backend.conf.j2 / terraform.tfvars.j2.
+# Keeps decrypted secrets strictly in ephemeral temp files cleaned on exit.
+tasks:
+  init:
+    desc: Initialize Proxmox Terraform backend
+    cmds:
+      - terraform init -backend-config=backend.conf
+
+  plan:
+    desc: Run read-only Terraform plan using local tfvars (or SOPS-encrypted tfvars)
+    cmds:
+      - |
+        set -euo pipefail
+        if [ -f terraform.tfvars.enc.yaml ] && command -v sops >/dev/null 2>&1; then
+          TMP_VARS=$(mktemp /tmp/tfvars-XXXXXX.tfvars)
+          trap 'rm -f "$TMP_VARS"' EXIT
+          sops -d terraform.tfvars.enc.yaml > "$TMP_VARS"
+          terraform plan -var-file="$TMP_VARS"
+        else
+          terraform plan
+        fi
+
+  apply:
+    desc: Apply Proxmox Terraform changes
+    cmds:
+      - |
+        set -euo pipefail
+        if [ -f terraform.tfvars.enc.yaml ] && command -v sops >/dev/null 2>&1; then
+          TMP_VARS=$(mktemp /tmp/tfvars-XXXXXX.tfvars)
+          trap 'rm -f "$TMP_VARS"' EXIT
+          sops -d terraform.tfvars.enc.yaml > "$TMP_VARS"
+          terraform apply -var-file="$TMP_VARS"
+        else
+          terraform apply
+        fi

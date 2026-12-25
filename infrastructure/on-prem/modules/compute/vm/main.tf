@@ -78,21 +78,10 @@ resource "proxmox_vm_qemu" "vm" {
   # Disable ballooning to guarantee full dedicated RAM to k3s-prod and prevent OOM deadlocks
   balloon = 0
 
-  # To fix tag drift issues with Proxmox UI and API 
+  # To fix tag drift issues with Proxmox UI and API
   lifecycle {
     ignore_changes = [
       tags,
     ]
-  }
-
-  # SSH Config Injection (Local Convenience)
-
-  provisioner "local-exec" {
-    command = <<EOT
-      echo "Host ${var.vm_name}
-        HostName ${var.ip_address}
-        User ${var.ci_user}
-        IdentityFile ~/.ssh/id_ed25519" >> ~/.ssh/config
-    EOT
   }
 }

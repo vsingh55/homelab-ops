@@ -81,7 +81,6 @@ Thumbs.db
 *.tfstate
 *.tfstate.backup
 *.tfvars
-.terraform.lock.hcl  
 backend.conf
 
 # --- Misc ---

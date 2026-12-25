@@ -35,7 +35,7 @@ spec:
     spec:
       containers:
       - name: ryot
-        image: ghcr.io/ignisda/ryot:latest
+        image: ghcr.io/ignisda/ryot@sha256:2556d076a03960d2b09d339065479e6ef1e8d9e04c8aa6977370a682ca6870d3
         env:
         - name: DATABASE_URL
           valueFrom:
@@ -57,6 +57,18 @@ spec:
         ports:
         - containerPort: 8000
           name: http
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8000
+          initialDelaySeconds: 15
+          periodSeconds: 15
         resources:
           requests:
             cpu: 20m
@@ -93,8 +105,6 @@ kind: Ingress
 metadata:
   name: ryot-ingress
   namespace: health
-  annotations:
-    kubernetes.io/ingress.class: traefik
 spec:
   ingressClassName: traefik
   rules:

@@ -3,8 +3,6 @@ kind: Ingress
 metadata:
   name: homelab-docs-ingress
   namespace: platform
-  annotations:
-    kubernetes.io/ingress.class: traefik
 spec:
   ingressClassName: traefik
   rules:

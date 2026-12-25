@@ -3,8 +3,6 @@ kind: Ingress
 metadata:
   name: n8n-ingress
   namespace: automation
-  annotations:
-    kubernetes.io/ingress.class: traefik
 spec:
   ingressClassName: traefik
   rules:

@@ -30,13 +30,25 @@ spec:
     spec:
       containers:
       - name: linkding
-        image: sissbruecker/linkding:latest
+        image: docker.io/sissbruecker/linkding:1.47.0@sha256:e35cb50e0581178f245125ffaa909c565416c94c9f22ace305a7d234a4345522
         env:
         - name: LD_CSRF_TRUSTED_ORIGINS
           value: "https://links.vijaysingh.cloud"
         ports:
         - containerPort: 9090
           name: http
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 9090
+          initialDelaySeconds: 30
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 9090
+          initialDelaySeconds: 15
+          periodSeconds: 15
         resources:
           requests:
             cpu: 20m
@@ -73,8 +85,6 @@ kind: Ingress
 metadata:
   name: linkding-ingress
   namespace: productivity
-  annotations:
-    kubernetes.io/ingress.class: traefik
 spec:
   ingressClassName: traefik
   rules:

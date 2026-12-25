@@ -22,7 +22,7 @@ spec:
         fsGroup: 1000
       containers:
       - name: n8n
-        image: docker.io/n8nio/n8n:latest
+        image: docker.io/n8nio/n8n:2.41.6@sha256:87e0bab2c93192e8dd885ff7b0697c22a1bd97489568a8c67cc140fd7dbb342d
         imagePullPolicy: IfNotPresent
         securityContext:
           allowPrivilegeEscalation: false

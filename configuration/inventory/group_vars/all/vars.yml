@@ -23,19 +23,17 @@ subnet_cidr: "10.0.1.0/24"
 
 # ==============================================================================
 # SECTION 4: PROXMOX INFRASTRUCTURE DEFINITIONS
+# Supply real endpoint IPs and SSH public keys in gitignored hosts.yml / Vault.
 # ==============================================================================
-proxmox_api_url: "https://100.108.178.93:8006/api2/json"
+proxmox_api_url: "https://<TAILSCALE_IP>:8006/api2/json"
 proxmox_api_token_id: "root@pam!terraform"
-proxmox_ssh_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPLBRLuIw6ZBC/6xYG/kH/Q90D4Js3DJ396gpIEg4GNX vsc@fedora"
+proxmox_ssh_key: "<REPLACE_IN_GITIGNORED_HOSTS_YML>"
 
 # Zone P: Production
 k3s_prod:
   vmid: 500
-  ip: "192.168.1.30"
+  ip: "<K3S_NODE_IP>"
   cores: 4
   memory: 12288
   disk_size: "50G"
   onboot: true
-
-# n8n public key is automatically deployed to all servers
-n8n_automation_public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIledY+Db5jV+IkBuk8kHYgdZ4WnNZT0ixTa5Rnt91OG n8n-automation"

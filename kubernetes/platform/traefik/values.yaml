@@ -26,6 +26,4 @@ globalArguments:
 
 additionalArguments:
   - "--providers.kubernetesingress.ingressclass=traefik"
-  - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
-  - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
-  - "--entrypoints.web.http.redirections.entrypoint.permanent=true"
+  # Note: Do NOT redirect web -> websecure; cloudflared terminates TLS at edge and forwards HTTP :80.

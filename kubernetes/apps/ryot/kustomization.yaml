@@ -3,4 +3,4 @@ kind: Kustomization
 
 resources:
   - secrets.enc.yaml
-  - wger.yaml
+  - ryot.yaml
