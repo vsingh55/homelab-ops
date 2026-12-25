@@ -6,4 +6,6 @@ resources:
   - helm-repository.yaml
   - helm-release.yaml
   - postgres-app-user.enc.yaml
+  - oci-s3-secrets.enc.yaml
   - cluster.yaml
+  - scheduled-backup.yaml

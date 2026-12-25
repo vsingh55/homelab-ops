@@ -14,8 +14,8 @@ resource "google_compute_instance" "vpn_gateway" {
   }
 
   network_interface {
-    network    = google_compute_network.vpc.name
-    subnetwork = google_compute_subnetwork.subnet.name
+    network    = google_compute_network.vpc.id
+    subnetwork = google_compute_subnetwork.subnet.id
     stack_type = "IPV4_IPV6"
 
     ipv6_access_config {

@@ -87,14 +87,14 @@ spec:
         - name: PAPERLESS_DBPORT
           value: "5432"
         - name: PAPERLESS_DBUSER
-          value: "n8n"
+          value: "paperless"
         - name: PAPERLESS_DBPASS
           valueFrom:
             secretKeyRef:
               name: paperless-secrets
               key: PAPERLESS_DBPASS
         - name: PAPERLESS_DBNAME
-          value: "n8n"
+          value: "paperless"
         - name: PAPERLESS_URL
           value: "https://ocr.vijaysingh.cloud"
         - name: PAPERLESS_OCR_THREADS

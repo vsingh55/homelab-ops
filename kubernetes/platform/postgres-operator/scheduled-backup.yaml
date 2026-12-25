@@ -1,0 +1,13 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: postgres-ha-daily
+  namespace: database
+spec:
+  # 6-field CNPG cron (sec min hour dom mon dow): 21:30 UTC = 03:00 IST daily
+  schedule: "0 30 21 * * *"
+  backupOwnerReference: self
+  cluster:
+    name: postgres-ha
+  method: barmanObjectStore
+  immediate: false

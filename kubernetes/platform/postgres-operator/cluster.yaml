@@ -6,6 +6,10 @@ metadata:
 spec:
   instances: 2
   primaryUpdateStrategy: unsupervised
+  affinity:
+    enablePodAntiAffinity: true
+    podAntiAffinityType: preferred
+    topologyKey: kubernetes.io/hostname
   storage:
     size: 20Gi
     storageClass: local-path
@@ -16,6 +20,26 @@ spec:
     limits:
       cpu: 1000m
       memory: 1Gi
+  monitoring:
+    enablePodMonitor: true
+  backup:
+    retentionPolicy: "7d"
+    barmanObjectStore:
+      destinationPath: "s3://homelab-cnpg-immutable/"
+      endpointURL: "https://bmbgdevnlqic.compat.objectstorage.ap-mumbai-1.oraclecloud.com"
+      serverName: "postgres-ha"
+      s3Credentials:
+        accessKeyId:
+          name: oci-s3-creds
+          key: ACCESS_KEY_ID
+        secretAccessKey:
+          name: oci-s3-creds
+          key: ACCESS_SECRET_KEY
+      wal:
+        compression: gzip
+        maxParallel: 2
+      data:
+        compression: gzip
   managed:
     roles:
       - name: n8n
