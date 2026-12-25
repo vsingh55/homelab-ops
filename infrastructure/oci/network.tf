@@ -53,7 +53,7 @@ resource "oci_core_security_list" "homelab_public_security_list" {
     stateless   = false
   }
 
-  # Inbound: SSH (Port 22)
+  # Inbound: SSH (Port 22) — restrict CIDR to Tailscale/admin IP once Tailscale is verified
   ingress_security_rules {
     protocol  = "6" # TCP
     source    = "0.0.0.0/0"
@@ -63,21 +63,10 @@ resource "oci_core_security_list" "homelab_public_security_list" {
       min = 22
       max = 22
     }
-    description = "SSH administrative access"
+    description = "SSH administrative access (temporary until Tailscale + OCI Bastion active)"
   }
 
-  # Inbound: Uptime Kuma Web UI (Port 3001)
-  ingress_security_rules {
-    protocol  = "6" # TCP
-    source    = "0.0.0.0/0"
-    stateless = false
-
-    tcp_options {
-      min = 3001
-      max = 3001
-    }
-    description = "Uptime Kuma status portal and dashboard"
-  }
+  # NOTE: Port 3001 (Uptime Kuma direct UI) removed — served exclusively via Caddy on :443.
 
   # Inbound: HTTP (Port 80)
   ingress_security_rules {

@@ -27,7 +27,7 @@
 - Host & Edge Administration:
     - Proxmox VE Hypervisor:
         - icon: proxmox.png
-          href: https://100.108.178.93:8006
+          href: https://<TAILSCALE_IP>:8006
     - Tailscale Mesh Console:
         - icon: tailscale.png
           href: https://login.tailscale.com/admin

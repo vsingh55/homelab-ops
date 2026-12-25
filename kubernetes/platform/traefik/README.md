@@ -29,7 +29,7 @@ Traefik serves as the internal Layer-7 reverse proxy and Ingress Controller for 
 [ Traefik Ingress Controller (kube-system) ]
                │
                ├── docs.vijaysingh.cloud  ──► [ platform: docs ]
-               ├── dash.vijaysingh.cloud  ──► [ platform: homepage ]
+               ├── hub.vijaysingh.cloud  ──► [ platform: homepage ]
                ├── hooks.vijaysingh.cloud ──► [ apps: n8n ]
                ├── books.vijaysingh.cloud ──► [ apps: bookorbit ]
                └── ocr.vijaysingh.cloud   ──► [ apps: paperless ]

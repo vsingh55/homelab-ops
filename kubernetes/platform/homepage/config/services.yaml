@@ -5,11 +5,6 @@
         href: https://hooks.vijaysingh.cloud
         description: "Event-driven workflow orchestration & self-healing automation"
         ping: https://hooks.vijaysingh.cloud
-    - PDF Document Generator:
-        icon: python.png
-        href: https://pdf.vijaysingh.cloud
-        description: "Automated document compilation & Python microservice"
-        ping: https://pdf.vijaysingh.cloud
 
 - Sovereign Media & Documents:
     - Paperless-ngx Archive:

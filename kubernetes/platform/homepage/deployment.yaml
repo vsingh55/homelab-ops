@@ -42,7 +42,7 @@ spec:
           image: ghcr.io/gethomepage/homepage:latest
           env:
             - name: HOMEPAGE_ALLOWED_HOSTS
-              value: "hub.vijaysingh.cloud,localhost:3000,127.0.0.1:3000"
+              value: "hub.vijaysingh.cloud,hub.vijaysingh.cloud:8080,localhost:3000,127.0.0.1:3000"
           ports:
             - containerPort: 3000
               name: http
