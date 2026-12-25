@@ -49,7 +49,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-for db in n8n miniflux ryot; do
+for db in n8n miniflux ryot paperless; do
   kubectl exec -n "$SOURCE_NS" "$PRIMARY_POD" -c postgres -- \
     psql -U postgres -d "$db" -Atc \
     "SELECT table_name, (xpath('/row/cnt/text()', query_to_xml(format('SELECT count(*) AS cnt FROM %I.%I', table_schema, table_name), false, true, '')))[1]::text::int AS row_count FROM information_schema.tables WHERE table_schema='public' ORDER BY 1;" \
@@ -113,7 +113,7 @@ log "Recovery completed! Measured RTO = ${RTO}s"
 
 # 5. Compare restored table/row counts against production baseline
 DRILL_POD="${DRILL_CLUSTER}-1"
-for db in n8n miniflux ryot; do
+for db in n8n miniflux ryot paperless; do
   if [[ -s "${TMP_DIR}/src-${db}.csv" ]]; then
     kubectl exec -n "$DRILL_NS" "$DRILL_POD" -c postgres -- \
       psql -U postgres -d "$db" -Atc \
