@@ -1,0 +1,49 @@
+name: Nightly Terraform Drift Detection
+
+on:
+  schedule:
+    # 01:30 UTC (07:00 IST) daily
+    - cron: "30 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # Required for keyless GCP Workload Identity Federation
+
+jobs:
+  gcp-drift:
+    name: GCP Read-Only Drift Plan (WIF)
+    runs-on: ubuntu-latest
+    env:
+      GCP_PROJECT_ID: homelab-vijay
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Authenticate to GCP via Workload Identity Federation (zero JSON keys)
+        if: ${{ vars.WIF_PROVIDER != '' && vars.GCP_SA_EMAIL != '' }}
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SA_EMAIL }}
+
+      - name: Run read-only terraform plan
+        if: ${{ vars.WIF_PROVIDER != '' && vars.GCP_SA_EMAIL != '' }}
+        id: plan
+        run: |
+          set +e
+          terraform -chdir=infrastructure/gcp init -input=false -no-color
+          terraform -chdir=infrastructure/gcp plan -detailed-exitcode -lock=false -no-color \
+            -var="gcp_project_id=${GCP_PROJECT_ID}" > /tmp/gcp-drift.txt 2>&1
+          rc=$?
+          echo "exitcode=$rc" >> "$GITHUB_OUTPUT"
+          tail -n 60 /tmp/gcp-drift.txt
+          if [ "$rc" -eq 1 ]; then exit 1; fi
+          exit 0
+
+      - name: Alert Discord on detected drift
+        if: ${{ steps.plan.outputs.exitcode == '2' && secrets.DISCORD_WARNING_WEBHOOK != '' }}
+        run: |
+          curl -sS -X POST -H "Content-Type: application/json" \
+            -d '{"content":"⚠️ **Terraform Drift Detected (`infrastructure/gcp`)**: nightly read-only plan found resource changes. Inspect GitHub Actions logs."}' \
+            "${{ secrets.DISCORD_WARNING_WEBHOOK }}"

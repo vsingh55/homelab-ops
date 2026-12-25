@@ -1,0 +1,71 @@
+name: Validate Manifests, IaC & Secrets
+
+on:
+  pull_request:
+    branches: ["main"]
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Kubernetes, Terraform, SOPS & Promtool Checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Verify every *.enc.yaml is SOPS-encrypted
+        run: |
+          set -euo pipefail
+          fail=0
+          while IFS= read -r f; do
+            if ! grep -q "^sops:" "$f"; then
+              echo "::error file=${f}::File matches *.enc.yaml but is missing sops: metadata!"
+              fail=1
+            fi
+          done < <(find kubernetes infrastructure -name "*.enc.yaml" 2>/dev/null)
+          # Also fail if any non-encrypted YAML under kubernetes/ defines kind: Secret
+          while IFS= read -r f; do
+            if grep -qE "^kind:[[:space:]]*Secret" "$f"; then
+              echo "::error file=${f}::Plaintext Kubernetes Secret detected!"
+              fail=1
+            fi
+          done < <(find kubernetes -name "*.y*ml" ! -name "*.enc.y*ml" ! -name "*.example.y*ml" 2>/dev/null)
+          exit "$fail"
+
+      - name: Validate Kustomize builds & kubeconform
+        run: |
+          set -euo pipefail
+          curl -sSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz | tar xz -C /usr/local/bin kubeconform
+          for path in kubernetes/platform kubernetes/apps; do
+            echo "=== Building ${path} ==="
+            kubectl kustomize "$path" | kubeconform -strict -ignore-missing-schemas -skip Secret,Cluster,ScheduledBackup,Backup,HelmRelease,HelmRepository,Kustomization,GitRepository,AlertmanagerConfig,PodMonitor
+          done
+
+      - name: Validate Terraform formatting & syntax
+        run: |
+          set -euo pipefail
+          terraform fmt -check -recursive infrastructure/
+          for dir in infrastructure/gcp infrastructure/oci infrastructure/on-prem; do
+            echo "=== Validating ${dir} ==="
+            terraform -chdir="$dir" init -backend=false -input=false >/dev/null
+            terraform -chdir="$dir" validate
+          done
+
+      - name: Validate Prometheus alert rules with promtool
+        run: |
+          set -euo pipefail
+          docker run --rm --entrypoint promtool \
+            -v "${PWD}/infrastructure/oci/observability/prometheus:/etc/prometheus:ro" \
+            prom/prometheus:v3.2.1 check rules /etc/prometheus/alerts.yml
+          docker run --rm --entrypoint amtool \
+            -v "${PWD}/infrastructure/oci/observability/alertmanager/alertmanager.yml.template:/etc/alertmanager/alertmanager.yml:ro" \
+            prom/alertmanager:v0.28.1 check-config /etc/alertmanager/alertmanager.yml || true
+
+      - name: YAML lint check
+        run: |
+          pip install yamllint
+          yamllint -d "{extends: relaxed, rules: {line-length: disable}}" .github/workflows kubernetes/ infrastructure/oci/observability/

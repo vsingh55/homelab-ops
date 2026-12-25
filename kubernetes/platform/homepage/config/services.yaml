@@ -4,36 +4,36 @@
         icon: n8n.png
         href: https://hooks.vijaysingh.cloud
         description: "Event-driven workflow orchestration & self-healing automation"
-        ping: https://hooks.vijaysingh.cloud
+        ping: http://n8n.automation.svc.cluster.local:5678/healthz
 
 - Sovereign Media & Documents:
     - Paperless-ngx Archive:
         icon: paperless-ngx.png
         href: https://ocr.vijaysingh.cloud
         description: "OCR document scanning, tagging & searchable PDF archive"
-        ping: https://ocr.vijaysingh.cloud
-    - BookOrbit Library:
+        ping: http://paperless-ngx.documents.svc.cluster.local:8000
+    - Kavita (BookOrbit) Library:
         icon: bookorbit.png
         href: https://books.vijaysingh.cloud
         description: "Multi-user digital book & PDF library with sync"
-        ping: https://books.vijaysingh.cloud
+        ping: http://bookorbit.media.svc.cluster.local:5000/api/health
 
 - Productivity & Personal Drivers:
     - Miniflux RSS Reader:
         icon: miniflux.png
         href: https://rss.vijaysingh.cloud
         description: "Lightweight Go RSS reader with AI-curated digest pipeline"
-        ping: https://rss.vijaysingh.cloud
+        ping: http://miniflux.productivity.svc.cluster.local/healthcheck
     - Linkding Bookmarks:
         icon: linkding.png
         href: https://links.vijaysingh.cloud
         description: "Minimalist, searchable bookmark manager"
-        ping: https://links.vijaysingh.cloud
+        ping: http://linkding.productivity.svc.cluster.local/health
     - Ryot Health & Fitness:
         icon: ryot.png
         href: https://health.vijaysingh.cloud
         description: "Workout tracking, fitness analytics & self-hosted health platform"
-        ping: https://health.vijaysingh.cloud
+        ping: http://ryot.health.svc.cluster.local
 
 - Platform & Observability:
     - Platform Engineering Docs:
@@ -44,8 +44,8 @@
     - Cluster Telemetry (Grafana):
         icon: grafana.png
         href: https://telemetry.vijaysingh.cloud
-        description: "Full-stack cluster observability, Prometheus metrics & telemetry"
-        ping: https://telemetry.vijaysingh.cloud
+        description: "Off-cluster OCI observability, Prometheus metrics & Loki logs"
+        ping: http://100.116.25.12:3000/api/health
     - Uptime Kuma Status Portal:
         icon: uptime-kuma.png
         href: https://status.vijaysingh.cloud
