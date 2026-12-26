@@ -121,7 +121,7 @@ terraform {
   backend "s3" {
     bucket                      = "terraform-state"
     key                         = "homelab/on-prem/terraform.tfstate"
-    endpoint                    = "http://100.108.178.93:9000"
+    endpoint                    = "http://<PVE_TAILSCALE_IP>:9000"
     region                      = "main"
     skip_credentials_validation = true
     skip_metadata_api_check     = true

@@ -82,6 +82,11 @@ nav:
       - "Backup & Disaster Recovery": runbooks/01-backup-and-disaster-recovery.md
       - "Day-2 Cluster Operations": runbooks/02-cluster-operations.md
       - "Incident Response & Triage": runbooks/03-incident-response-and-triage.md
+      - "DR Scenario 01: CNPG PITR Recovery": runbooks/dr-scenarios/01-cnpg-pitr-recovery.md
+      - "DR Scenario 02: Restic File Recovery": runbooks/dr-scenarios/02-restic-file-recovery.md
+      - "DR Scenario 03: Home Power / ISP Outage": runbooks/dr-scenarios/03-home-power-isp-outage.md
+      - "DR Scenario 04: Proxmox NVMe Rebuild": runbooks/dr-scenarios/04-proxmox-nvme-rebuild.md
+      - "Incident Post-Mortem Template": incidents/TEMPLATE.md
   - "Engineering Archive (v1 & v2)":
       - "Archive Overview": archive/README.md
       - "Milestone v1.0 (Bare Metal & LXC)": archive/v1-legacy-baremetal-foundation.md

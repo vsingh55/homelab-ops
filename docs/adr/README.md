@@ -381,7 +381,7 @@ Prior to this architectural review, several critical operational and technical d
 - Low operational overhead.
 - **Decision:** We deployed a **Tailscale Zero Trust Mesh Network** across the administrative tier:
  1. *Historical Setup (Jan 2026):* Tailscale daemon installed on `ops-center` as a subnet router.
- 2. *Modernized Direct Model (Sept 2026 - ADR-015):* Under ADR-015, `ops-center` has been decommissioned. Tailscale is installed directly on the Proxmox VE hypervisor (`100.108.178.93`) and the operator's laptop. The laptop executes Ansible playbooks and SSH sessions directly to Proxmox and `k3s-prod` (`192.168.1.30`) with zero intermediate jump hosts or `ProxyCommand` hops.
+ 2. *Modernized Direct Model (Sept 2026 - ADR-015):* Under ADR-015, `ops-center` has been decommissioned. Tailscale is installed directly on the Proxmox VE hypervisor (`<PVE_TAILSCALE_IP>`) and the operator's laptop. The laptop executes Ansible playbooks and SSH sessions directly to Proxmox and `k3s-prod` (`<K3S_LAN_IP>`) with zero intermediate jump hosts or `ProxyCommand` hops.
  3. MagicDNS enabled with Cloudflare upstream DNS (`1.1.1.1`).
 
 - **Architecture Impact:** Governs all out-of-band management traffic, SSH access, Proxmox web console, and inter-node administrative orchestration.
@@ -567,7 +567,7 @@ Prior to this architectural review, several critical operational and technical d
 - **Status:** Proposed (Active Modernization Blueprint)
 - **Date:** September 2026
 - **Owner:** Principal Architect / Information Security Team
-- **Context:** The current n8n deployment (`apps/n8n/n8n.yaml`) was historically configured with `hostNetwork: true`, root privileges in initContainers (`runAsUser: 0`), and `NODE_FUNCTION_ALLOW_EXTERNAL: "child_process"`. Furthermore, ConfigMap `n8n-scripts` mounts a private SSH key into the container so a Python script (`remediate.py`) can execute commands against the bare-metal Proxmox hypervisor (`192.168.1.3`) with `StrictHostKeyChecking=no`.
+- **Context:** The current n8n deployment (`apps/n8n/n8n.yaml`) was historically configured with `hostNetwork: true`, root privileges in initContainers (`runAsUser: 0`), and `NODE_FUNCTION_ALLOW_EXTERNAL: "child_process"`. Furthermore, ConfigMap `n8n-scripts` mounts a private SSH key into the container so a Python script (`remediate.py`) can execute commands against the bare-metal Proxmox hypervisor (`<PVE_LAN_IP>`) with `StrictHostKeyChecking=no`.
 - **Problem Statement:** The automation engine is directly reachable from the public internet (receiving webhooks) while simultaneously holding hypervisor root SSH credentials and host network privileges. A single remote code vulnerability in n8n would provide an attacker full, unhindered root compromise of the entire physical server and private home network.
 - **Decision Drivers:**
 - Principle of Least Privilege and Zero Trust workload isolation.
@@ -728,7 +728,7 @@ Prior to this architectural review, several critical operational and technical d
 - **Decision:** We will implement a **Hybrid Zero-Trust Identity Architecture**:
  1. *Private Web Application Layer (Browser Access):* Governed by **Cloudflare Zero Trust Access**:
 
-- Private subdomains (`dash.vijaysingh.cloud`, `books.vijaysingh.cloud`, `ocr.vijaysingh.cloud`) are protected at Cloudflare's edge before traffic touches the homelab.
+- Private subdomains (`hub.vijaysingh.cloud`, `books.vijaysingh.cloud`, `ocr.vijaysingh.cloud`) are protected at Cloudflare's edge before traffic touches the homelab.
 - Authentication enforced via **Google OAuth / SSO** or **One-Time Pin (OTP)** sent to approved email addresses.
 - Unauthenticated requests are blocked at the edge; zero unauthorized packets reach the home network.
  2. *Infrastructure & Node Administration Layer (Terminal Access):* Governed by **Tailscale**:
@@ -757,7 +757,7 @@ Prior to this architectural review, several critical operational and technical d
  3. Validate access from unauthenticated browsers.
 
 - **Validation / Fitness Functions:**
-- Unauthenticated requests to `dash.vijaysingh.cloud` must be stopped at edge with an HTTP 302 redirect to Cloudflare Access login.
+- Unauthenticated requests to `hub.vijaysingh.cloud` must be stopped at edge with an HTTP 302 redirect to Cloudflare Access login.
 - **Dependencies:** Cloudflare Access, Google OAuth Client ID.
 - **Open Questions:** None.
 - **Related ADRs:** ADR-005, ADR-006.
@@ -856,7 +856,7 @@ Prior to this architectural review, several critical operational and technical d
 - **Status:** Accepted (Active Modernization Blueprint)
 - **Date:** September 2026
 - **Owner:** Principal Architect / DevOps & Infrastructure Team
-- **Context:** Historically, a dedicated KVM Virtual Machine named `ops-center` (VMID 900) was provisioned with 2 vCPUs, 2048 MB (2 GB) RAM, 20 GB NVMe OS disk, and a 250 GB virtual data disk from the 1TB HDD. Its sole functional purposes were: (1) hosting a Dockerized MinIO container on port 9000 to serve as the S3 remote state backend for Terraform, (2) acting as an SSH Jump Host (`ProxyCommand`) for the operator's laptop via Tailscale to access internal `192.168.1.x` IPs, and (3) running a nightly Restic backup cron script of MinIO data. However, the engineer's laptop already connects directly to the home network and Proxmox hypervisor (`100.108.178.93`) over Tailscale, rendering the jump host redundant. Furthermore, running an entire virtualized Ubuntu OS and Docker daemon consumes ~2GB of physical host RAM simply to store ~50KB of Terraform state.
+- **Context:** Historically, a dedicated KVM Virtual Machine named `ops-center` (VMID 900) was provisioned with 2 vCPUs, 2048 MB (2 GB) RAM, 20 GB NVMe OS disk, and a 250 GB virtual data disk from the 1TB HDD. Its sole functional purposes were: (1) hosting a Dockerized MinIO container on port 9000 to serve as the S3 remote state backend for Terraform, (2) acting as an SSH Jump Host (`ProxyCommand`) for the operator's laptop via Tailscale to access internal `192.168.1.x` IPs, and (3) running a nightly Restic backup cron script of MinIO data. However, the engineer's laptop already connects directly to the home network and Proxmox hypervisor (`<PVE_TAILSCALE_IP>`) over Tailscale, rendering the jump host redundant. Furthermore, running an entire virtualized Ubuntu OS and Docker daemon consumes ~2GB of physical host RAM simply to store ~50KB of Terraform state.
 - **Problem Statement:** How do we eliminate the 2GB RAM and CPU overhead of the `ops-center` VM while preserving high-availability, state-locked remote Terraform state storage and seamless, secure remote administration?
 - **Decision Drivers:**
 - Maximizing hardware utilization on the 16GB Mini PC.

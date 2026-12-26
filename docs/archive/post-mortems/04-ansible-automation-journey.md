@@ -63,7 +63,7 @@ flowchart TD
 ```yaml
 # inventory/group_vars/internal_nodes.yml
 ansible_ssh_common_args: >-
-  -o ProxyCommand="ssh -W %h:%p -q -o StrictHostKeyChecking=accept-new devops@100.108.178.93"
+  -o ProxyCommand="ssh -W %h:%p -q -o StrictHostKeyChecking=accept-new devops@<PVE_TAILSCALE_IP>"
   -o ControlMaster=auto
   -o ControlPersist=15m
   -o PreferredAuthentications=publickey
@@ -94,7 +94,7 @@ ansible-playbook playbooks/site.yml --vault-password-file ~/.vault_pass
   tasks:
     - name: "Suspend Ephemeral Lab VM to Preserve Production Memory"
       community.general.proxmox_kvm:
-        api_host: "100.108.178.93"
+        api_host: "<PVE_TAILSCALE_IP>"
         api_user: "root@pam"
         api_token_id: "{{ proxmox_token_id }}"
         api_token_secret: "{{ proxmox_token_secret }}"

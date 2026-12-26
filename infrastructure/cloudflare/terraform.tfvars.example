@@ -1,0 +1,6 @@
+# Copy to terraform.tfvars (gitignored — NEVER commit secrets!)
+cloudflare_api_token  = "<SCOPED_CF_API_TOKEN>"
+cloudflare_account_id = "<CF_ACCOUNT_ID>"
+cloudflare_zone_id    = "<CF_ZONE_ID>"
+domain                = "vijaysingh.cloud"
+allowed_admin_emails  = ["you@example.com"]

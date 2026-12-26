@@ -91,7 +91,7 @@ The workstation SSH configuration was refactored to eliminate hardcoded RFC-1918
 ```sshconfig
 # ~/.ssh/config
 Host ops-center
-    HostName 100.108.178.93
+    HostName <PVE_TAILSCALE_IP>
     User devops
     IdentityFile ~/.ssh/id_ed25519
     StrictHostKeyChecking accept-new
@@ -105,7 +105,7 @@ To guarantee that nested internal nodes route through the bastion regardless of 
 ```yaml
 # inventory/group_vars/all.yml
 ansible_ssh_common_args: >-
-  -o ProxyCommand="ssh -W %h:%p -q -o StrictHostKeyChecking=accept-new devops@100.108.178.93"
+  -o ProxyCommand="ssh -W %h:%p -q -o StrictHostKeyChecking=accept-new devops@<PVE_TAILSCALE_IP>"
   -o ServerAliveInterval=30
   -o ControlMaster=auto
   -o ControlPersist=10m

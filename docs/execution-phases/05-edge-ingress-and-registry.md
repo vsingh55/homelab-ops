@@ -56,7 +56,7 @@ Ingress Flow:
         │ Path & Host Header Matching
         ├── docs.vijaysingh.cloud  ──► Homelab Docs Portal
         ├── hooks.vijaysingh.cloud ──► n8n Automation Engine
-        └── dash.vijaysingh.cloud  ──► Homepage Dashboard (Cloudflare SSO)
+        └── hub.vijaysingh.cloud  ──► Homepage Dashboard (Cloudflare SSO)
 ```
 
 ![Global Multi-Cloud & Network Ingress Topology](../images/v.3.0.0/global-network-topology.png)
@@ -115,7 +115,7 @@ Inside the Cloudflare Zero Trust Dashboard, public hostnames were routed to the 
 
 - `docs.vijaysingh.cloud` $\to$ `http://traefik.kube-system.svc.cluster.local:80`
 - `hooks.vijaysingh.cloud` $\to$ `http://traefik.kube-system.svc.cluster.local:80`
-- `dash.vijaysingh.cloud` $\to$ `http://traefik.kube-system.svc.cluster.local:80` (enforcing Google SSO via Cloudflare Access)
+- `hub.vijaysingh.cloud` $\to$ `http://traefik.kube-system.svc.cluster.local:80` (enforcing Google SSO via Cloudflare Access)
 
 ### 3. GCP Gateway Detachment
 - Deactivated WireGuard gateway routing on the GCP VM.

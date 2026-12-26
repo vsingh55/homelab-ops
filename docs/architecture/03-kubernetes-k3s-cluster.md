@@ -83,11 +83,11 @@ flowchart TD
 | **Platform Docs** | `platform` | [`kubernetes/platform/docs/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/docs) | `https://docs.vijaysingh.cloud` | NVMe (Tier 1) | Material MkDocs documentation portal and architecture handbook. |
 | **PostgreSQL** | `database` | [`kubernetes/platform/postgres-operator/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/postgres-operator) | Internal Service Only | NVMe (Tier 1) | Centralized, operator-managed database cluster for applications. |
 | **Paperless-ngx** | `apps` | [`kubernetes/apps/paperless/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/paperless) | `https://ocr.vijaysingh.cloud` | Hybrid (NVMe + SATA) | Document indexing, Optical Character Recognition (OCR), and searchable archive. |
-| **n8n** | `apps` | [`kubernetes/apps/n8n/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/n8n) | `https://n8n.vijaysingh.cloud` | NVMe (Tier 1) | Event-driven workflow automation engine and webhook ingestion handler. |
+| **n8n** | `apps` | [`kubernetes/apps/n8n/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/n8n) | `https://hooks.vijaysingh.cloud` | NVMe (Tier 1) | Event-driven workflow automation engine and webhook ingestion handler. |
 | **BookOrbit** | `apps` | [`kubernetes/apps/bookorbit/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/bookorbit) | `https://books.vijaysingh.cloud` | SATA HDD (Tier 2) | Digital book catalog, metadata fetcher, and reading companion. |
 | **Miniflux** | `apps` | [`kubernetes/apps/miniflux/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/miniflux) | `https://rss.vijaysingh.cloud` | NVMe (Tier 1) | Lightweight, privacy-focused RSS news aggregator. |
 | **Linkding** | `apps` | [`kubernetes/apps/linkding/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/linkding) | `https://links.vijaysingh.cloud` | NVMe (Tier 1) | Minimalist bookmark manager with automatic archive caching. |
-| **Ryot / Wger** | `apps` | [`kubernetes/apps/wger/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/wger) | `https://ryot.vijaysingh.cloud` | NVMe (Tier 1) | Personal life-tracking and fitness metrics tracker. |
+| **Ryot** | `health` | [`kubernetes/apps/ryot/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/ryot) | `https://health.vijaysingh.cloud` | NVMe (Tier 1) | Personal life-tracking and fitness metrics tracker. |
 
 ---
 
@@ -98,7 +98,7 @@ Storage volumes are dynamically and statically mapped to the physical storage ti
 | Storage Class | Physical Media | Path on Host | Workloads Bound | IOPS Profile |
 | :--- | :--- | :--- | :--- | :--- |
 | **`local-path`** (Default) | 256GB NVMe SSD | `/var/lib/rancher/k3s/storage` | PostgreSQL database tables, Redis caches, Homepage configuration, Miniflux DB. | High Random Read/Write (>150k IOPS) |
-| **`local-path-hdd`** | 1TB SATA HDD | `/mnt/data/` | Paperless media originals, BookOrbit e-book archive. | High Sequential Throughput (~120MB/s) |
+| **`local-hdd`** | 1TB SATA HDD | `/mnt/data/` | Paperless media originals, BookOrbit e-book archive. | High Sequential Throughput (~120MB/s) |
 
 ---
 
@@ -111,11 +111,11 @@ flowchart LR
     KubeAPI["Kubernetes API Event Stream"]
     KWatchPod["kwatch Event Watcher\n(platform namespace)"]
     FilterEngine["Event Classifier & Filter\n(OOMKilled, CrashLoopBackOff)"]
-    SlackNotification["Slack / Discord Webhook\n(#homelab-alerts)"]
+    DiscordNotification["Discord Webhooks\n(#alerts-critical / #alerts-warning / #ops-info)"]
 
     KubeAPI -->|Watch Pod Events| KWatchPod
     KWatchPod --> FilterEngine
-    FilterEngine -->|Dispatch Detailed Crash Dump| SlackNotification
+    FilterEngine -->|Dispatch Detailed Crash Dump| DiscordNotification
 ```
 
 - **Instant Alert Dispatch:** Monitors all pod status changes across every namespace; alerts dispatch within 3 seconds of a crash.

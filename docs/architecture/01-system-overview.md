@@ -37,7 +37,7 @@ The platform enforces strict logical and physical boundaries between components 
 | **Public Edge Layer** | Cloudflare Edge (Global Anycast) | SSL termination, DDoS protection, Web Application Firewall (WAF), Anycast DNS routing. | External Public Internet (HTTPS/QUIC) |
 | **Out-of-Band Cloud Plane** | OCI Mumbai & GCP | External health probes (Uptime Kuma), S3 remote state locking, offsite encrypted backup replication. | Isolated Cloud VCNs / Dedicated Egress |
 | **Zero-Trust Management Mesh**| Tailscale Overlay (P2P WireGuard) | Out-of-band administrative access directly from engineer laptop to Proxmox and K3s. | 100.64.0.0/10 Carrier-Grade Mesh |
-| **Bare-Metal Virtualization** | Proxmox VE 8 (Intel i5 Mini PC) | Hardware virtualization, storage pool management, VM lifecycle, and host-level snapshot backups. | 192.168.1.0/24 Local Management VLAN |
+| **Bare-Metal Virtualization** | Proxmox VE 9 (Intel i5 Mini PC) | Hardware virtualization, storage pool management, VM lifecycle, and host-level snapshot backups. | 192.168.1.0/24 Local Management VLAN |
 | **Application & Platform Plane**| `k3s-prod` VM (K3s Kubernetes) | Container orchestration, operator lifecycle (CloudNativePG), automated GitOps delivery (Flux CD v2). | Calico / Flannel Overlay CIDR |
 
 ---
@@ -53,13 +53,13 @@ The platform enforces strict logical and physical boundaries between components 
 
 ### Administrative Traffic Flow (Zero-Trust Mesh)
 1. **Workstation Authentication:** Operator authenticates via Google Workspace Single Sign-On (SSO) and Multi-Factor Authentication (MFA) into Tailscale.
-2. **Peer-to-Peer Encryption:** Workstation initiates an end-to-end encrypted WireGuard tunnel (`100.108.178.93`) directly to the Proxmox VE hypervisor or Kubernetes node.
+2. **Peer-to-Peer Encryption:** Workstation initiates an end-to-end encrypted WireGuard tunnel (`<PVE_TAILSCALE_IP>`) directly to the Proxmox VE hypervisor or Kubernetes node.
 3. **Firewall Invariance:** Zero inbound firewall rules are opened on the residential router. Traffic traverses NAT using authenticated Tailscale coordination servers and STUN NAT hole-punching.
 
 ### Out-of-Band Observability Flow
 1. **Synthetic Probes:** An independent, isolated VM in Oracle Cloud Infrastructure (OCI Mumbai) runs Uptime Kuma, dispatching HTTP health probes to public edge endpoints every 60 seconds.
 2. **Crash & Ingestion Monitoring:** Within the on-premise cluster, `kwatch` intercepts Kubernetes event streams (`OOMKilled`, `CrashLoopBackOff`) in real-time.
-3. **ChatOps Escalation:** Status transitions immediately trigger formatted alerts to Slack `#homelab-alerts` and Discord webhooks.
+3. **ChatOps Escalation:** Status transitions immediately trigger formatted alerts to Discord (`#alerts-critical`, `#alerts-warning`, `#ops-info`).
 
 ---
 
@@ -115,7 +115,7 @@ The platform enforces strict logical and physical boundaries between components 
 Following production operational learnings and community peer review, the following four milestones define the platform's architectural evolution:
 
 1. **Out-of-Band Egress Origin Masking:** Route pod-initiated outbound traffic through an OCI/WireGuard cloud egress gateway, ensuring home ISP broadband is completely decoupled from cluster outbound telemetry and scrapers.
-2. **Hypervisor Lifecycle Upgrade (Proxmox VE 9):** Execute in-place dist-upgrade from Proxmox VE 8 (EOL August 2026) to Proxmox VE 9.2 (Debian 13 Trixie kernel) during a scheduled maintenance window.
+2. **Hypervisor Lifecycle Upgrade (Proxmox VE 9):** Completed — running Proxmox VE 9.1.1 (Debian 13 Trixie, kernel `6.17.2-1-pve`) with `99-pve-fencing.conf` and `unattended-upgrades`.
 3. **Guest Memory Eviction Hardening:** Enforce strict container resource limits and Kubelet eviction thresholds (`memory.available<500Mi`) inside the `k3s-prod` VM to protect guest stability, with scale-to-zero (KEDA) evaluation for idle microservices.
 4. **Multi-Node Physical Clustering & Distributed CSI:** Scale from a single physical host to a 3-node physical cluster, migrating from Rancher `local-path` to distributed replicated storage (Rook-Ceph or Longhorn / Mayastor).
 

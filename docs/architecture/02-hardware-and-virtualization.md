@@ -1,7 +1,7 @@
 # 02. Physical Hardware & Virtualization Architecture
 
 > **Platform Standard:** Bare-Metal Hypervisor & Host Resource Fencing  
-> **Host OS:** Proxmox VE 8.x (Debian 12 Bookworm / Linux Kernel 6.8+)  
+> **Host OS:** Proxmox VE 9.1.1 (Debian 13 Trixie / Linux Kernel 6.17.x)  
 > **Physical Compute:** Intel Core i5 Mini PC (x86-64 Architecture)  
 > **Operational Profile:** 24/7 Continuous Operation (~15W Idle / ~35W Peak)  
 
@@ -59,7 +59,7 @@ vm.overcommit_memory = 0
 To prevent disk I/O starvation, the host enforces a strict hardware boundary between high-IOPS flash storage and bulk mechanical storage:
 
 ```text
-Physical Host (Proxmox VE 8)
+Physical Host (Proxmox VE 9)
 ├── /dev/nvme0n1 (256GB NVMe SSD - Tier 1 Hot Storage)
 │   ├── pve-root (20GB ext4)            --> Proxmox Base OS & Hypervisor Binaries
 │   └── local-lvm (LVM-Thin Pool)       --> High-IOPS Virtual Disks
@@ -87,19 +87,19 @@ Physical Network (192.168.1.0/24 LAN)
                    |
      [ Physical NIC: enp2s0 ]
                    |
-       [ Linux Bridge: vmbr0 ] (192.168.1.100/24)
+       [ Linux Bridge: vmbr0 ] (<PVE_LAN_IP>/24)
          |               |
          |               +--> [ Virtual Tap: tap500i0 ]
          |                            |
-         |                   [ Guest NIC: eth0 ] (192.168.1.105/24)
+         |                   [ Guest NIC: eth0 ] (<K3S_LAN_IP>/24)
          |                   inside k3s-prod Virtual Machine
          |
-         +--> [ Tailscale Encrypted Overlay Interface: tailscale0 ] (100.108.178.93)
+         +--> [ Tailscale Encrypted Overlay Interface: tailscale0 ] (<PVE_TAILSCALE_IP>)
 ```
 
 - **Driver:** VirtIO Network Adapter (`virtio`), delivering multi-queue gigabit throughput with low CPU overhead.
 - **VLAN Support:** Default configuration operates in untagged mode (`tag=-1`), with 802.1Q trunking ready for future network segmentation.
-- **Zero Inbound NAT:** No router ports are mapped to `vmbr0` or `192.168.1.105`. Ingress is managed exclusively via outbound Cloudflare tunnels and Tailscale overlays.
+- **Zero Inbound NAT:** No router ports are mapped to `vmbr0` or `<K3S_LAN_IP>`. Ingress is managed exclusively via outbound Cloudflare tunnels and Tailscale overlays.
 
 ---
 

@@ -1,10 +1,10 @@
 # Homelab-Ops: Sovereign Cloud Infrastructure & GitOps Platform
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Proxmox%20VE%208%20%7C%20K3s%20Kubernetes-orange?style=for-the-badge&logo=proxmox" alt="Platform" />
+  <img src="https://img.shields.io/badge/Platform-Proxmox%20VE%209%20%7C%20K3s%20Kubernetes-orange?style=for-the-badge&logo=proxmox" alt="Platform" />
   <img src="https://img.shields.io/badge/GitOps-Flux%20CD%20v2-blue?style=for-the-badge&logo=flux" alt="GitOps" />
   <img src="https://img.shields.io/badge/Edge%20Ingress-Cloudflare%20Zero%20Trust-F38020?style=for-the-badge&logo=cloudflare" alt="Cloudflare" />
-  <img src="https://img.shields.io/badge/Secrets-SOPS%20%2B%20Age-green?style=for-the-badge&logo=gnupg" alt="SOPS" />
+  <img src="https://img.shields.io/badge/Secrets-SOPS%20%2B%20Age%20%2B%20GCP%20KMS-green?style=for-the-badge&logo=gnupg" alt="SOPS" />
   <img src="https://img.shields.io/badge/Database-CloudNativePG%20HA-336791?style=for-the-badge&logo=postgresql" alt="PostgreSQL" />
   <img src="https://img.shields.io/badge/Cloud%20Support-OCI%20%26%20GCP%20Hybrid-C74634?style=for-the-badge&logo=oracle" alt="Cloud Support" />
   <img src="https://img.shields.io/badge/IaC-Terraform%20%2B%20Ansible-7B42BC?style=for-the-badge&logo=terraform" alt="Terraform" />
@@ -61,7 +61,7 @@ graph TD
 
     subgraph Multi_Cloud["Hybrid Cloud Resilience"]
         Kuma["OCI Mumbai (Uptime Kuma)"]:::cloud -->|Public Health Probes| CF
-        Kuma -.->|Alerts| Discord["Discord / Slack Webhooks"]:::cloud
+        Kuma -.->|Alerts| Discord["Discord Webhooks"]:::cloud
     end
 ```
 
@@ -70,24 +70,17 @@ graph TD
 
 The platform architecture is organized into three distinct structural diagrams:
 
-### 1. Global Multi-Cloud & Network Ingress Topology
-*How external traffic, edge security, multi-cloud support, and the secure administrative mesh are organized:*
+### 1. Live Architecture Topology (Generated as Code)
+*Sovereign Proxmox VE 9 + K3s + Off-Cluster OCI Mumbai Observability + GCP Cloud KMS/WIF + Cloudflare Zero Trust:*
 
-![Global Network Topology](images/v.3.0.0/global-network-topology.png)
-
----
-
-### 2. Sovereign Bare-Metal & Cluster Architecture
-*How physical hardware, hypervisor resource fencing, and tiered storage are partitioned:*
-
-![Sovereign Bare-Metal & Cluster Architecture](images/v.3.0.0/bare-metal-cluster-architecture.png)
+![Homelab Architecture](diagrams/homelab-architecture.svg)
 
 ---
 
-### 3. Declarative GitOps & Secret Lifecycle Pipeline
-*How code changes flow automatically from Git into production without configuration drift:*
+### 2. Animated Active Data & Control Flows
+*4 active production flows (Public HTTPS/Zero-Trust, GitOps+SOPS, Off-Cluster Telemetry/Alerting, 3-2-1 Backups & CNPG PITR):*
 
-![Declarative GitOps & Secret Lifecycle Pipeline](images/v.3.0.0/gitops-pipeline.png)
+![Homelab Traffic Flow](diagrams/homelab-traffic-flow.svg)
 
 ---
 
@@ -96,7 +89,7 @@ The platform architecture is organized into three distinct structural diagrams:
 ### Act I: The Bare-Metal Foundation
 Every robust platform begins with physical constraints. The on-premise foundation is an ultra-efficient Intel Core i5 Mini PC with 16GB DDR4 RAM, a 256GB NVMe SSD, and a 1TB SATA mechanical drive. 
 
-To convert this single machine into an enterprise platform, **Proxmox VE 8** was chosen as the Type-1 hypervisor. By budgeting host resources strictly—reserving 3.5GB of RAM for the Debian kernel, memory caching, and backup snapshot compression—a dedicated virtual machine (`k3s-prod`) was allocated **12GB RAM and 4 vCPUs**, ensuring high memory headroom for Kubernetes workloads while safeguarding the physical host against out-of-memory (OOM) kernel panics.
+To convert this single machine into an enterprise platform, **Proxmox VE 9** (upgraded from 8) runs as the Type-1 hypervisor with host memory fencing (`99-pve-fencing.conf`, `zstd: 1`) safeguarding the Debian kernel while giving Kubernetes workloads strong memory headroom.
 
 ### Act II: Conquering the Network (Zero Trust Ingress)
 Residential internet connections rarely provide static public IP addresses and are almost universally bound behind **Carrier-Grade NAT (CGNAT)**, making traditional port-forwarding impossible or insecure.
@@ -124,7 +117,7 @@ A monitoring system running inside the cluster it is supposed to monitor cannot 
 
 To achieve enterprise-grade resilience, the architecture integrates **Oracle Cloud Infrastructure (OCI)** and **Google Cloud Platform (GCP)** support instances:
 
-- **Out-of-Band Health Probes:** An independent cloud VM in OCI Mumbai runs **Uptime Kuma**, continuously polling public endpoints over the public internet and dispatching alerts to Slack/Discord if homelab broadband or power fails.
+- **Out-of-Band Health Probes:** An independent cloud VM in OCI Mumbai runs **Uptime Kuma**, continuously polling public endpoints over the public internet and dispatching alerts to Discord if homelab broadband or power fails.
 - **Remote State & Offsite Backup:** Terraform state is stored securely with remote locking in an OCI Object Storage S3-compatible backend, and nightly encrypted Restic backups are pushed offsite, fulfilling the **3-2-1 backup rule** (3 copies, 2 media types, 1 offsite).
 - **Multi-Cloud Compute Support:** Supporting cloud virtual machines across OCI and GCP provide compute targets for auxiliary services and remote operations.
 
@@ -152,15 +145,16 @@ All services are containerized, declared in Git, and routed through Cloudflare Z
 | **Platform & Security** | `cloudflared` | [`kubernetes/platform/cloudflared/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/cloudflared) | High-availability Anycast edge ingress tunnel |
 | | `postgres-operator` | [`kubernetes/platform/postgres-operator/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/postgres-operator) | CloudNativePG enterprise PostgreSQL lifecycle operator |
 | | `homepage` | [`kubernetes/platform/homepage/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/homepage) | Homelab Command Center (Live CPU/RAM & status portal) |
-| | `monitoring` | [`kubernetes/platform/monitoring/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/monitoring) | Prometheus metrics scraping & Grafana telemetry |
-| | `kwatch` | [`kubernetes/platform/kwatch/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/kwatch) | Instant Discord/Slack notifier for crashed pods |
+| **Platform & Security** | `monitoring-agent` | [`kubernetes/platform/monitoring-agent/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/monitoring-agent) | Lean Prometheus Agent (`remote_write`) + Fluent Bit + exporters shipping to OCI Mumbai |
+| | `flux-notifications` | [`kubernetes/platform/flux-notifications/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/flux-notifications) | Flux `notification-controller` alerts → Discord (`#ops-info`) |
+| | `kwatch` | [`kubernetes/platform/kwatch/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/kwatch) | Instant Discord notifier for crashed pods |
 | | `docs` | [`kubernetes/platform/docs/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/docs) | MkDocs Material engineering handbook (`docs.vijaysingh.cloud`) |
 | **Operations & Automation** | `n8n` | [`kubernetes/apps/n8n/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/n8n) | Hardened event-driven workflow automation engine |
 | **Sovereign Documents & Media** | `paperless-ngx` | [`kubernetes/apps/paperless/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/paperless) | OCR document ingestion, tagging, and search archive (1TB HDD) |
 | | `bookorbit` | [`kubernetes/apps/bookorbit/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/bookorbit) | Multi-user digital book library & sync manager (1TB HDD) |
 | **Productivity & Utilities** | `miniflux` | [`kubernetes/apps/miniflux/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/miniflux) | Ultra-fast, lightweight Go RSS reader |
 | | `linkding` | [`kubernetes/apps/linkding/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/linkding) | Bookmarking service with tag search |
-| | `ryot / wger` | [`kubernetes/apps/wger/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/wger) | Fitness analytics and workout tracking platform |
+| | `ryot` | [`kubernetes/apps/ryot/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/ryot) | Fitness analytics and workout tracking platform (`health.vijaysingh.cloud`) |
 | **Bootstrapping & Fleet** | `bootstrap` | [`kubernetes/bootstrap/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/bootstrap) | Flux CD root sync definitions and dependency sequencing |
 
 ---
@@ -169,7 +163,7 @@ All services are containerized, declared in Git, and routed through Cloudflare Z
 
 | Resource Domain | Allocated Hardware | Role & Engineering Purpose |
 | :--- | :--- | :--- |
-| **Host System RAM** | 16,384 MB (16 GB) DDR4 | 12GB to `k3s-prod`, 3.5GB to Proxmox VE 8 host OS, 0.5GB emergency buffer. |
+| **Host System RAM** | 15,869 MiB usable (16 GB DDR4) | Currently single-VM `k3s-prod`; Phase 6 target: `2.5 GiB` Proxmox + `3.0 GiB` CP + `2 × 4,864 MiB` workers (`15,360 MiB` total). |
 | **Compute Core Budget** | Intel Core i5 (4C / 8T) | 4 vCPUs dedicated to Kubernetes container scheduling and OCR worker spikes. |
 | **Tier 1: Hot NVMe Flash** | 256GB PCIe M.2 SSD | ~20GB Proxmox host root, 50GB VM root, CloudNativePG active database tables. |
 | **Tier 2: Cold Mechanical** | 1TB 2.5" SATA HDD | Attached storage for Paperless archives, BookOrbit media, and VM snapshots. |
@@ -182,10 +176,10 @@ In alignment with production platform engineering standards and peer review, the
 
 | Initiative | Operational Rationale | Architectural Solution | Status |
 | :--- | :--- | :--- | :--- |
-| **Out-of-Band Egress Origin Masking** | While Cloudflare Tunnels provide zero-trust inbound without open ports, pod-initiated egress (e.g. RSS fetching, metadata scrapers) routes via residential CGNAT. A targeted upstream attack on the ISP's shared pool could saturate connectivity. | Route all cluster outbound egress through an external VPS / Tailscale Exit Node (or Cilium Egress Gateway) hosted in OCI, completely decoupling home broadband from egress traffic. | 🟡 In Backlog |
-| **Hypervisor Lifecycle Upgrade (PVE 9)** | Proxmox VE 8 reached official End of Life (EOL) on August 31, 2026, following Debian 12's oldstable cycle. | Execute in-place dist-upgrade to Proxmox VE 9.2 (Debian 13 Trixie kernel) during a scheduled maintenance window, leveraging `vzdump` snapshots and `pve8to9` pre-checks. | 🟡 Scheduled |
-| **Guest VM Memory & Eviction Hardening** | Hypervisor resource fencing protects host kernel stability (3.5GB reserved), but workloads inside the 12GB `k3s-prod` VM could still experience memory pressure if unconstrained. | Enforce strict `resources.limits` across all Helm/Kustomize manifests, tune Kubelet hard eviction thresholds (`memory.available<500Mi`), and evaluate scale-to-zero (KEDA) for low-frequency pods. | 🟡 In Progress |
-| **Physical Multi-Node & Distributed CSI** | A single physical node is a physical SPOF mitigated by offsite 3-2-1 backups. Rancher `local-path` is optimized for single-node NVMe IOPS, but lacks multi-node data replication. | Scale to a 3-node physical bare-metal cluster and evaluate migrating from `local-path` to distributed replicated block storage (Rook-Ceph or Longhorn / Mayastor). | 🔵 Future Milestone |
+| **Out-of-Band Egress Origin Masking** | Routing *all* cluster egress through one VPS introduces a single outbound SPOF and double-hop latency. | **Deferred (Decision `#11`):** Keep direct CGNAT egress; enforce lateral isolation via K8s **`NetworkPolicy`**. | ⚪ Deferred |
+| **Hypervisor Lifecycle Upgrade (PVE 9)** | Proxmox VE 8 reached EOL. | Running **Proxmox VE 9.1.1** (`6.17.2-1-pve`) with `99-pve-fencing.conf`, `zstd: 1`, and `unattended-upgrades`. | ✅ Complete |
+| **Guest VM Memory & Eviction Hardening** | Unconstrained workloads risk OOM thrashing on a 16 GB node. | Moved heavy Prometheus/Grafana/Loki server stack off-cluster to OCI (**reclaims ~1.5 GiB RAM**); Kubelet `eviction-hard=memory.available<250Mi`. | 🟢 Live (Cutover Pending) |
+| **3-VM Multi-Node K3s Split** | Single K3s VM couples control plane, DB primary, and OCR bursts. | Split into `k3s-control-01` (3 GiB) + 2 workers (`4,864 MiB` each) + `pve` NFS for bulk files (DBs stay on NVMe). Rook-Ceph/Longhorn deferred to 3 physical hosts. | 🟡 Phase 6 |
 
 ---
 
@@ -195,7 +189,7 @@ Following CNCF and enterprise platform standards, all architecture specification
 
 ### 1. Production System Architecture (Single Source of Truth)
 - **[01. System Architecture Overview](architecture/01-system-overview.md)** — High-level multi-cloud hybrid topology, design goals, and component boundaries.
-- **[02. Hardware & Virtualization](architecture/02-hardware-and-virtualization.md)** — Bare-metal Mini PC specifications and Proxmox VE 8 memory fencing.
+- **[02. Hardware & Virtualization](architecture/02-hardware-and-virtualization.md)** — Bare-metal Mini PC specifications and Proxmox VE 9 memory fencing.
 - **[03. Kubernetes & K3s Cluster](architecture/03-kubernetes-k3s-cluster.md)** — Single-node production K3s cluster architecture and namespaces.
 - **[04. Zero-Trust Networking](architecture/04-zero-trust-networking.md)** — Cloudflare Zero Trust Anycast Tunnels and Tailscale administrative mesh.
 - **[05. Dual-Tier Storage Strategy](architecture/05-dual-tier-storage.md)** — Partitioning high-IOPS NVMe flash from bulk mechanical SATA storage.
@@ -274,7 +268,7 @@ kubectl logs -n platform -l app.kubernetes.io/name=cloudflared --tail=50
 - **GitHub Projects Portfolio:** [https://gh.showcase.vijaysingh.cloud](https://gh.showcase.vijaysingh.cloud) 
 - **Documentation Portal:** [https://docs.vijaysingh.cloud](https://docs.vijaysingh.cloud)  
 - **Homelab Homepage:** [https://hub.vijaysingh.cloud](https://hub.vijaysingh.cloud) 
-- **Observability & Monitoring:** [http://telemetry.vijaysingh.cloud](http://telemetry.vijaysingh.cloud)
+- **Observability & Monitoring:** [https://telemetry.vijaysingh.cloud](https://telemetry.vijaysingh.cloud)
 - **System Status & Uptime:** [https://status.vijaysingh.cloud](https://status.vijaysingh.cloud)  
 
 ---

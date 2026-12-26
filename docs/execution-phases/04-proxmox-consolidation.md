@@ -3,7 +3,7 @@
 | Milestone Attribute | Engineering Specification |
 | :--- | :--- |
 | **Phase Scope** | Virtual Machine Decommissioning, Compute Consolidation & Storage Expansion |
-| **Target Infrastructure** | Proxmox VE 8.x Hypervisor (`192.168.1.3`), `k3s-prod` (VM 500) |
+| **Target Infrastructure** | Proxmox VE 8.x Hypervisor (`<PVE_LAN_IP>`), `k3s-prod` (VM 500) |
 | **Primary Code Paths** | [`infrastructure/on-prem/`](https://github.com/vsingh55/homelab-ops/tree/main/infrastructure/on-prem), [`configuration/inventory/group_vars/all/vars.yml`](https://github.com/vsingh55/homelab-ops/blob/main/configuration/inventory/group_vars/all/vars.yml) |
 | **Relevant Decisions** | [ADR-001](../adr/README.md#adr-001), [ADR-013](../adr/README.md#adr-013), [ADR-015](../adr/README.md#adr-015), [ADR-016](../adr/README.md#adr-016) |
 | **Operational Status** | Production Verified (Platform v3.0.0) |
@@ -66,7 +66,7 @@ Host Virtualization Topology:
 Prior to resizing, a block-level snapshot of the production VM was written to local backup storage:
 
 ```bash
-ssh root@192.168.1.3 "vzdump 500 --storage backup-hdd --mode snapshot --compress zstd"
+ssh root@<PVE_LAN_IP> "vzdump 500 --storage backup-hdd --mode snapshot --compress zstd"
 ```
 
 ### 2. MinIO Data Evacuation from `ops-center`
@@ -83,15 +83,15 @@ With state verified offsite and backups secured, the legacy VMs were permanently
 
 ```bash
 # Purge Academy Zone LXC Gateway (100)
-ssh root@192.168.1.3 "pct stop 100 2>/dev/null || true; pct destroy 100 --purge 2>/dev/null || true"
+ssh root@<PVE_LAN_IP> "pct stop 100 2>/dev/null || true; pct destroy 100 --purge 2>/dev/null || true"
 
 # Purge Academy Zone VMs (200, 210, 220, 221)
 for vmid in 200 210 220 221; do
-  ssh root@192.168.1.3 "qm stop $vmid 2>/dev/null || true; qm destroy $vmid --purge --skiplock 2>/dev/null || true"
+  ssh root@<PVE_LAN_IP> "qm stop $vmid 2>/dev/null || true; qm destroy $vmid --purge --skiplock 2>/dev/null || true"
 done
 
 # Purge ops-center VM (900)
-ssh root@192.168.1.3 "qm stop 900 2>/dev/null || true; qm destroy 900 --purge --skiplock 2>/dev/null || true"
+ssh root@<PVE_LAN_IP> "qm stop 900 2>/dev/null || true; qm destroy 900 --purge --skiplock 2>/dev/null || true"
 ```
 
 ### 4. Applying Hardware Resizing via Terraform
@@ -112,7 +112,7 @@ Proxmox performed a graceful VM shutdown, adjusted CPU cores to 4, expanded RAM 
 Inside `k3s-prod`, the secondary drive was formatted with ext4 and mounted persistently:
 
 ```bash
-ssh devops@192.168.1.30
+ssh devops@<K3S_LAN_IP>
 
 # Format secondary drive
 sudo mkfs.ext4 -L cold-storage /dev/sdb
@@ -133,19 +133,19 @@ sudo chown -R 1000:1000 /mnt/hdd
 
 ### 1. Proxmox Clean-State Audit
 ```bash
-ssh root@192.168.1.3 "qm list"
+ssh root@<PVE_LAN_IP> "qm list"
 # Output: Strictly VM 500 (k3s-prod) is present. All legacy VMIDs are verified removed.
 ```
 
 ### 2. Node Resource Capacity Verification
 ```bash
-ssh devops@192.168.1.30 "free -h && nproc"
+ssh devops@<K3S_LAN_IP> "free -h && nproc"
 # Output: total memory reports 11G/12G; nproc reports 4 cores.
 ```
 
 ### 3. Secondary Storage Mount Verification
 ```bash
-ssh devops@192.168.1.30 "df -h /mnt/hdd"
+ssh devops@<K3S_LAN_IP> "df -h /mnt/hdd"
 # Output: Mounted on /mnt/hdd with ~800GB available capacity on ext4.
 ```
 
