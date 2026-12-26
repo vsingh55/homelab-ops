@@ -27,6 +27,11 @@ jobs:
           workload_identity_provider: ${{ vars.WIF_PROVIDER }}
           service_account: ${{ vars.GCP_SA_EMAIL }}
 
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
+        with:
+          terraform_wrapper: false
+
       - name: Run read-only terraform plan
         if: ${{ vars.WIF_PROVIDER != '' && vars.GCP_SA_EMAIL != '' }}
         id: plan
