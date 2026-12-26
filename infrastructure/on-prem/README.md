@@ -5,7 +5,7 @@ Declarative Proxmox VE 9 VM definitions using **OCI Object Storage** (S3-compati
 ## Structure
 * **`main.tf`** — Provisioned VM definitions on Proxmox VE 9 (`k3s-prod`, transitioning to 3-VM `1 CP + 2 Workers` in Phase 6).
 * **`modules/compute/vm/`** — Reusable QEMU VM module.
-* **`provider.tf`** — Proxmox provider configuration (`Telmate/proxmox` currently; migrating to `bpg/proxmox` with verified TLS in Phase 6.1).
+* **`provider.tf`** — Proxmox provider configuration (**`bpg/proxmox ~> 0.127`**, verified TLS `insecure = false`).
 * **`backend.tf`** — Remote S3 backend pointing to OCI Object Storage (no static creds in Git).
 * **`variables.tf` / `outputs.tf`** — Input variable declarations and outputs.
 * **`Taskfile.yaml`** — Wrapper tasks that handle ephemeral decrypted tfvars safely (`trap ... EXIT`).

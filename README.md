@@ -187,6 +187,7 @@ Following CNCF and enterprise platform standards, all architecture specification
 | Runbook: Backup & Disaster Recovery Operations | [`docs/runbooks/01-backup-and-disaster-recovery.md`](docs/runbooks/01-backup-and-disaster-recovery.md) |
 | Runbook: Day-2 Cluster Operations & Maintenance | [`docs/runbooks/02-cluster-operations.md`](docs/runbooks/02-cluster-operations.md) |
 | Runbook: Incident Response, Diagnostics & Triage Playbook | [`docs/runbooks/03-incident-response-and-triage.md`](docs/runbooks/03-incident-response-and-triage.md) |
+| Phase 6 Cutover Runbook: `bpg/proxmox` + 3-VM Multi-Node K3s + NFS Tier 2 | [`docs/runbooks/04-phase-6-multinode-cutover.md`](docs/runbooks/04-phase-6-multinode-cutover.md) |
 | DR Scenario 01: CloudNativePG PITR / Backup Recovery | [`docs/runbooks/dr-scenarios/01-cnpg-pitr-recovery.md`](docs/runbooks/dr-scenarios/01-cnpg-pitr-recovery.md) |
 | DR Scenario 02: Offsite File & Config Recovery (`restic` → OCI) | [`docs/runbooks/dr-scenarios/02-restic-file-recovery.md`](docs/runbooks/dr-scenarios/02-restic-file-recovery.md) |
 | DR Scenario 03: Home Power / ISP Outage Triage | [`docs/runbooks/dr-scenarios/03-home-power-isp-outage.md`](docs/runbooks/dr-scenarios/03-home-power-isp-outage.md) |
