@@ -39,10 +39,12 @@ jobs:
       - name: Validate Kustomize builds & kubeconform
         run: |
           set -euo pipefail
-          curl -sSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz | tar xz -C /usr/local/bin kubeconform
+          curl -sSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz | tar xz -C "$RUNNER_TEMP" kubeconform
+          "$RUNNER_TEMP/kubeconform" -v
+          kubectl version --client=true
           for path in kubernetes/platform kubernetes/apps; do
             echo "=== Building ${path} ==="
-            kubectl kustomize "$path" | kubeconform -strict -ignore-missing-schemas -skip Secret,Cluster,ScheduledBackup,Backup,HelmRelease,HelmRepository,Kustomization,GitRepository,AlertmanagerConfig,PodMonitor,Provider,Alert
+            kubectl kustomize "$path" | "$RUNNER_TEMP/kubeconform" -strict -ignore-missing-schemas -skip Secret,Cluster,ScheduledBackup,Backup,HelmRelease,HelmRepository,Kustomization,GitRepository,AlertmanagerConfig,PodMonitor,Provider,Alert
           done
 
       - name: Validate Terraform formatting & syntax
