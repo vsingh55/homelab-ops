@@ -3,7 +3,7 @@
 | Operational Parameter | Production Specification |
 | :--- | :--- |
 | **Document Classification** | Platform Engineering Day-2 Standard Operating Procedures (SOP) |
-| **Target Infrastructure** | K3s Production Cluster (`k3s-prod`), Proxmox VE 8.x, Flux CD v2, Mozilla SOPS |
+| **Target Infrastructure** | K3s Production Cluster (`k3s-prod`), Proxmox VE 9.x, Flux CD v2, Mozilla SOPS |
 | **Primary Toolchains** | `flux`, `sops`, `age`, `kubectl`, `ansible`, `terraform` |
 | **Relevant Decisions** | [ADR-005](../adr/README.md#adr-005), [ADR-007](../adr/README.md#adr-007), [ADR-008](../adr/README.md#adr-008) |
 

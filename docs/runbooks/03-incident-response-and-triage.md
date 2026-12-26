@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Document Classification** | Site Reliability Engineering (SRE) Emergency Triage Playbook |
 | **Target Infrastructure** | K3s Kubernetes Cluster, Cloudflare Zero Trust, CloudNativePG, Tailscale |
-| **Escalation Notification** | Slack Multi-Channel ChatOps (`#homelab-alerts`, `#deployments`) |
+| **Escalation Notification** | Discord Multi-Channel ChatOps (`#alerts-critical`, `#alerts-warning`, `#ops-info`) |
 | **Primary Toolchains** | `kubectl`, `flux`, `curl`, `crictl`, `journalctl`, `systemctl` |
 | **Relevant Decisions** | [ADR-006](../adr/README.md#adr-006), [ADR-009](../adr/README.md#adr-009), [ADR-010](../adr/README.md#adr-010), [ADR-011](../adr/README.md#adr-011) |
 
@@ -14,10 +14,10 @@
 
 | Severity Level | Definition & Criteria | Target Response | Target Resolution | Escalation Channel |
 | :--- | :--- | :--- | :--- | :--- |
-| **P0 — Critical** | Total platform outage, hardware death, database corruption, or public DNS severance. | **< 5 Minutes** | **< 45 Minutes** | Slack `#homelab-alerts` + SMS/Call |
-| **P1 — High** | Public ingress down (`cloudflared` offline), database running on single standby without replication. | **< 15 Minutes** | **< 2 Hours** | Slack `#homelab-alerts` |
-| **P2 — Medium** | Single non-critical application degraded (e.g. Miniflux, BookOrbit) while core ingress remains online. | **< 1 Hour** | **< 8 Hours** | Slack `#homelab-alerts` |
-| **P3 — Low** | Telemetry ingestion anomaly, non-blocking certificate renewal warning, or scheduled backup delay. | **Next Business Day**| **< 48 Hours** | Slack `#deployments` |
+| **P0 — Critical** | Total platform outage, hardware death, database corruption, or public DNS severance. | **< 5 Minutes** | **< 45 Minutes** | Discord `#alerts-critical` + SMS/Call |
+| **P1 — High** | Public ingress down (`cloudflared` offline), database running on single standby without replication. | **< 15 Minutes** | **< 2 Hours** | Discord `#alerts-critical` |
+| **P2 — Medium** | Single non-critical application degraded (e.g. Miniflux, BookOrbit) while core ingress remains online. | **< 1 Hour** | **< 8 Hours** | Discord `#alerts-critical` |
+| **P3 — Low** | Telemetry ingestion anomaly, non-blocking certificate renewal warning, or scheduled backup delay. | **Next Business Day**| **< 48 Hours** | Discord `#ops-info` |
 
 ---
 

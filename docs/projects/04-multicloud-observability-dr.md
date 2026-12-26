@@ -62,7 +62,7 @@ An independent cloud compute instance in OCI Mumbai (`ap-mumbai-1`) provisioned 
 
 - Executes active HTTP status probes against public endpoints (`docs.vijaysingh.cloud`, `hooks.vijaysingh.cloud`, `hub.vijaysingh.cloud`) over the public internet every 60 seconds.
 - Pings hypervisor heartbeat endpoints over the private Tailscale WireGuard mesh.
-- If response status codes fail or latency exceeds SLA boundaries (TTFB > 2000ms), Uptime Kuma immediately dispatches high-priority incident notifications to Slack (`#homelab-alerts`) completely out-of-band.
+- If response status codes fail or latency exceeds SLA boundaries (TTFB > 2000ms), Uptime Kuma immediately dispatches high-priority incident notifications to Discord (`#alerts-critical`) completely out-of-band.
 
 ### 2. Off-Site Terraform Remote State Backend with S3 State Locking
 Terraform state is decoupled from local disks and stored in an OCI Object Storage bucket using standard S3 compatibility API configured in [`infrastructure/on-prem/backend.tf`](https://github.com/vsingh55/homelab-ops/blob/main/infrastructure/on-prem/backend.tf) (with OCI state management in [`infrastructure/oci/backend.tf`](https://github.com/vsingh55/homelab-ops/blob/main/infrastructure/oci/backend.tf)):
@@ -104,7 +104,7 @@ Simulated sudden platform failure by scaling down the edge connector:
 ```bash
 kubectl -n platform scale deployment cloudflared --replicas=0
 ```
-*Actual Result:* Within 52 seconds, Uptime Kuma running in OCI Mumbai detected the HTTP 530 edge timeout and posted an incident alert to Slack `#homelab-alerts`:
+*Actual Result:* Within 52 seconds, Uptime Kuma running in OCI Mumbai detected the HTTP 530 edge timeout and posted an incident alert to Discord `#alerts-critical`:
 ```
 [FIRING] Service Down: docs.vijaysingh.cloud
 Status: HTTP 530 (Edge Ingress Unreachable)

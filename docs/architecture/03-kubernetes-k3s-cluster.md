@@ -87,7 +87,7 @@ flowchart TD
 | **BookOrbit** | `apps` | [`kubernetes/apps/bookorbit/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/bookorbit) | `https://books.vijaysingh.cloud` | SATA HDD (Tier 2) | Digital book catalog, metadata fetcher, and reading companion. |
 | **Miniflux** | `apps` | [`kubernetes/apps/miniflux/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/miniflux) | `https://rss.vijaysingh.cloud` | NVMe (Tier 1) | Lightweight, privacy-focused RSS news aggregator. |
 | **Linkding** | `apps` | [`kubernetes/apps/linkding/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/linkding) | `https://links.vijaysingh.cloud` | NVMe (Tier 1) | Minimalist bookmark manager with automatic archive caching. |
-| **Ryot / Wger** | `apps` | [`kubernetes/apps/wger/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/wger) | `https://ryot.vijaysingh.cloud` | NVMe (Tier 1) | Personal life-tracking and fitness metrics tracker. |
+| **Ryot** | `health` | [`kubernetes/apps/ryot/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/ryot) | `https://health.vijaysingh.cloud` | NVMe (Tier 1) | Personal life-tracking and fitness metrics tracker. |
 
 ---
 
@@ -111,11 +111,11 @@ flowchart LR
     KubeAPI["Kubernetes API Event Stream"]
     KWatchPod["kwatch Event Watcher\n(platform namespace)"]
     FilterEngine["Event Classifier & Filter\n(OOMKilled, CrashLoopBackOff)"]
-    SlackNotification["Slack / Discord Webhook\n(#homelab-alerts)"]
+    DiscordNotification["Discord Webhooks\n(#alerts-critical / #alerts-warning / #ops-info)"]
 
     KubeAPI -->|Watch Pod Events| KWatchPod
     KWatchPod --> FilterEngine
-    FilterEngine -->|Dispatch Detailed Crash Dump| SlackNotification
+    FilterEngine -->|Dispatch Detailed Crash Dump| DiscordNotification
 ```
 
 - **Instant Alert Dispatch:** Monitors all pod status changes across every namespace; alerts dispatch within 3 seconds of a crash.

@@ -1,7 +1,7 @@
 # 02. Physical Hardware & Virtualization Architecture
 
 > **Platform Standard:** Bare-Metal Hypervisor & Host Resource Fencing  
-> **Host OS:** Proxmox VE 8.x (Debian 12 Bookworm / Linux Kernel 6.8+)  
+> **Host OS:** Proxmox VE 9.1.1 (Debian 13 Trixie / Linux Kernel 6.17.x)  
 > **Physical Compute:** Intel Core i5 Mini PC (x86-64 Architecture)  
 > **Operational Profile:** 24/7 Continuous Operation (~15W Idle / ~35W Peak)  
 
@@ -59,7 +59,7 @@ vm.overcommit_memory = 0
 To prevent disk I/O starvation, the host enforces a strict hardware boundary between high-IOPS flash storage and bulk mechanical storage:
 
 ```text
-Physical Host (Proxmox VE 8)
+Physical Host (Proxmox VE 9)
 ├── /dev/nvme0n1 (256GB NVMe SSD - Tier 1 Hot Storage)
 │   ├── pve-root (20GB ext4)            --> Proxmox Base OS & Hypervisor Binaries
 │   └── local-lvm (LVM-Thin Pool)       --> High-IOPS Virtual Disks

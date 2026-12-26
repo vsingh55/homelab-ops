@@ -52,7 +52,7 @@ This platform simulates enterprise-scale infrastructure engineering while operat
 ### Act I: The Bare-Metal Foundation
 Every robust platform begins with physical constraints. The on-premise foundation is an ultra-efficient Intel Core i5 Mini PC with 16GB DDR4 RAM, a 256GB NVMe SSD, and a 1TB SATA mechanical drive. 
 
-To convert this single machine into an enterprise platform, **Proxmox VE 8** was chosen as the Type-1 hypervisor. By budgeting host resources strictly—reserving 3.5GB of RAM for the Debian kernel, memory caching, and backup snapshot compression—a dedicated virtual machine (`k3s-prod`) was allocated **12GB RAM and 4 vCPUs**, ensuring high memory headroom for Kubernetes workloads while safeguarding the physical host against out-of-memory (OOM) kernel panics.
+To convert this single machine into an enterprise platform, **Proxmox VE 9** (upgraded from 8) runs as the Type-1 hypervisor. By budgeting host resources strictly (`99-pve-fencing.conf`, `zstd: 1`) for the Debian kernel, memory caching, and backup snapshot compression, Kubernetes workloads run with strong memory headroom while safeguarding the physical host against out-of-memory (OOM) kernel panics.
 
 ### Act II: Conquering the Network (Zero Trust Ingress)
 Residential internet connections rarely provide static public IP addresses and are almost universally bound behind **Carrier-Grade NAT (CGNAT)**, making traditional port-forwarding impossible or insecure.
@@ -165,7 +165,7 @@ Following CNCF and enterprise platform standards, all architecture specification
 
 ### 1. Production System Architecture (Single Source of Truth)
 - **[01. System Architecture Overview](docs/architecture/01-system-overview.md)** — High-level multi-cloud hybrid topology, design goals, and component boundaries.
-- **[02. Hardware & Virtualization](docs/architecture/02-hardware-and-virtualization.md)** — Bare-metal Mini PC specifications and Proxmox VE 8 memory fencing.
+- **[02. Hardware & Virtualization](docs/architecture/02-hardware-and-virtualization.md)** — Bare-metal Mini PC specifications and Proxmox VE 9 memory fencing.
 - **[03. Kubernetes & K3s Cluster](docs/architecture/03-kubernetes-k3s-cluster.md)** — Single-node production K3s cluster architecture and namespaces.
 - **[04. Zero-Trust Networking](docs/architecture/04-zero-trust-networking.md)** — Cloudflare Zero Trust Anycast Tunnels and Tailscale administrative mesh.
 - **[05. Dual-Tier Storage Strategy](docs/architecture/05-dual-tier-storage.md)** — Partitioning high-IOPS NVMe flash from bulk mechanical SATA storage.

@@ -6,7 +6,7 @@
 | **Recovery Time Objective (RTO)** | < 45 Minutes (Full Bare-Metal Reconstruction) / < 5 Minutes (Stateful Failover) |
 | **Recovery Point Objective (RPO)** | < 15 Minutes (PostgreSQL Continuous WAL) / < 24 Hours (Hypervisor Snapshot) |
 | **Backup Hierarchy** | Gold-Standard 3-2-1 Topology (NVMe Hot -> SATA Cold -> OCI Mumbai Offsite) |
-| **Target Infrastructure** | Proxmox VE 8.x, K3s Kubernetes, CloudNativePG, Restic, OCI Object Storage |
+| **Target Infrastructure** | Proxmox VE 9.x, K3s Kubernetes, CloudNativePG, Restic, OCI Object Storage |
 | **Relevant Decisions** | [ADR-002](../adr/README.md#adr-002), [ADR-010](../adr/README.md#adr-010), [ADR-011](../adr/README.md#adr-011) |
 
 ---
@@ -151,7 +151,7 @@ flux reconcile kustomization apps --with-source
 **Remediation Procedure:**
 
 1. **Hardware Replacement:** Procure replacement x86-64 machine (min 16GB RAM, NVMe SSD, SATA drive).
-2. **Install Hypervisor:** Flash Proxmox VE 8.x from USB onto NVMe root drive.
+2. **Install Hypervisor:** Flash Proxmox VE 9.x from USB onto NVMe root drive.
 3. **Configure Network & Mesh:** Install Tailscale and join the secure administrative overlay.
 4. **Mount Secondary Disk:** Format secondary SATA storage and mount to `/mnt/hdd/`.
 5. **Pull Remote Cloud Snapshot:** Retrieve latest encrypted backup dump from OCI Object Storage using Restic:
@@ -172,4 +172,4 @@ restic -r s3:https://<OCI_NAMESPACE>.compat.objectstorage.ap-mumbai-1.oracleclou
 - [ ] Node status confirms `Ready` via `kubectl get nodes`.
 - [ ] Database cluster reports healthy via `kubectl get cluster -n database`.
 - [ ] Public endpoints respond with `HTTP 200` via `curl -I https://docs.vijaysingh.cloud`.
-- [ ] Out-of-band Uptime Kuma probe in OCI Mumbai turns green and dispatches recovery notification to Slack `#homelab-alerts`.
+- [ ] Out-of-band Uptime Kuma probe in OCI Mumbai turns green and dispatches recovery notification to Discord `#alerts-critical`.
