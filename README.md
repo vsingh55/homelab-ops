@@ -115,7 +115,6 @@ Auto-generated directly from `kubernetes/apps/` and `kubernetes/platform/` (`pyt
 | `apps/paperless` | `documents` | `docker.io/library/redis:7.4.11-alpine@sha256:858f009f9709…`<br>`ghcr.io/paperless-ngx/paperless-ngx:3.5.1@sha256:8508853b8a0f…` | `ocr.vijaysingh.cloud` | `local-hdd` |
 | `apps/ryot` | `health` | `ghcr.io/ignisda/ryot:v10.7.1@sha256:9c3fd6f34fe3…` | `health.vijaysingh.cloud` | `local-path` |
 | `platform/cloudflared` | `cloudflared` | `docker.io/cloudflare/cloudflared:2026.12.2@sha256:1984c699f486…` | — | — |
-| `platform/docs` | `platform` | `docker.io/library/nginx:alpine@sha256:df221db836e1…`<br>`docker.io/squidfunk/mkdocs-material@sha256:fd13d78a4b1d…` | `docs.vijaysingh.cloud` | — |
 | `platform/flux-notifications` | `cnpg-system`, `flux-system` | *(Helm/CRD)* | — | — |
 | `platform/homepage` | `platform` | `ghcr.io/gethomepage/homepage:v2.9.1@sha256:62d91aa40aaa…` | `hub.vijaysingh.cloud` | — |
 | `platform/kwatch` | `kwatch` | `ghcr.io/abahmed/kwatch:v0.10.5@sha256:99db6a2cd103…` | — | — |

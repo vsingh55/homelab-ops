@@ -6,7 +6,6 @@ resources:
   - cloudflared/cloudflared.yaml
   - cloudflared/secrets.enc.yaml
   - homepage
-  - docs
   - postgres-operator
   - kwatch
   - monitoring-agent
