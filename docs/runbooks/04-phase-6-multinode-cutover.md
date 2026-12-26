@@ -15,7 +15,7 @@
 ## 2. Step A — Migrate Terraform State (`Telmate/proxmox` → `bpg/proxmox`)
 1. Issue a valid ACME cert via Cloudflare DNS-01 on `pve.vijaysingh.cloud` (preferred over self-signed CA) so `insecure = false` passes natively.
 2. Back up remote state first (`terraform -chdir=infrastructure/on-prem state pull > /tmp/on-prem-state-backup.json` — delete after verification).
-3. Remove old `Telmate` address from state (`terraform state rm module.k3s_prod.proxmox_vm_qemu.vm`), switch provider to `bpg/proxmox`, and import VM 500 (`terraform import module.k3s_prod.proxmox_virtual_environment_vm.vm pve/qemu/500`).
+3. Remove old `Telmate` address from state (`terraform state rm module.k3s_prod.proxmox_vm_qemu.vm`), switch provider to `bpg/proxmox`, and import VM 500 (`terraform import module.k3s_prod.proxmox_virtual_environment_vm.vm pve/500`).
 4. Confirm `terraform plan` shows **zero destroy/replace** before proceeding.
 
 ## 3. Step B — Configure NFS (`nfs-hdd`) on `pve` with Strict Guardrails
