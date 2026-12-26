@@ -18,8 +18,8 @@ Phase 2 cleanses the platform codebase by surgically removing all Terraform reso
 
 At the conclusion of Phase 2, the Terraform infrastructure and Ansible inventory define **strictly two target entities**:
 
-- The bare-metal hypervisor: **`pve`** (`192.168.1.3` / Tailscale `100.108.178.93`).
-- The production Kubernetes node: **`k3s-prod`** (`192.168.1.30`).
+- The bare-metal hypervisor: **`pve`** (`<PVE_LAN_IP>` / Tailscale `<PVE_TAILSCALE_IP>`).
+- The production Kubernetes node: **`k3s-prod`** (`<K3S_LAN_IP>`).
 
 ---
 
@@ -93,14 +93,14 @@ all:
     hypervisor:
       hosts:
         pve:
-          ansible_host: 192.168.1.3
+          ansible_host: <PVE_LAN_IP>
           ansible_user: root
 
     # Production Kubernetes Workload Plane
     production:
       hosts:
         k3s-prod:
-          ansible_host: 192.168.1.30
+          ansible_host: <K3S_LAN_IP>
           ansible_user: devops
 ```
 

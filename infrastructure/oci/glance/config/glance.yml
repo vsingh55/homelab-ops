@@ -1,0 +1,68 @@
+server:
+  port: 8080
+  assets-path: /app/assets
+
+theme:
+  background-color: 222 25 9
+  contrast-multiplier: 1.2
+  primary-color: 187 92 48
+  positive-color: 152 69 47
+  negative-color: 0 74 62
+
+pages:
+  - name: Overview
+    columns:
+      - size: full
+        widgets:
+          - type: custom-api
+            title: "Homelab Live Posture (Sanitized Data Diode)"
+            cache: 1m
+            url: http://127.0.0.1:8080/assets/summary.json
+            template: |
+              <div class="flex flex-column gap-10">
+                <p><strong>Observer:</strong> {{ .JSON.String "observer_location" }} · <strong>Updated:</strong> {{ .JSON.String "updated_ist" }}</p>
+                <p><strong>Hypervisor Telemetry:</strong> {{ .JSON.String "availability.hypervisor_telemetry" }} · <strong>K3s Remote Write:</strong> {{ .JSON.String "availability.k3s_remote_write" }}</p>
+                <p><strong>Running Pods:</strong> {{ .JSON.Int "availability.running_pods" }} · <strong>Non-Watchdog Firing Alerts:</strong> {{ .JSON.Int "availability.firing_alerts_non_watchdog" }}</p>
+              </div>
+          - type: monitor
+            title: "Public Endpoints & Docs"
+            cache: 2m
+            sites:
+              - title: "Engineering Handbook"
+                url: https://docs.vijaysingh.cloud
+                icon: si:readthedocs
+              - title: "Uptime Kuma Status"
+                url: https://status.vijaysingh.cloud
+                icon: si:uptimekuma
+              - title: "GitHub Repository"
+                url: https://github.com/vsingh55/homelab-ops
+                icon: si:github
+
+  - name: Observability & DR
+    columns:
+      - size: full
+        widgets:
+          - type: html
+            title: "Verified Disaster Recovery Benchmarks"
+            source: |
+              <table style="width:100%; text-align:left; border-collapse:collapse;">
+                <tr><th>Layer</th><th>Mechanism</th><th>Measured RTO</th><th>RPO Target</th></tr>
+                <tr><td>PostgreSQL (CNPG HA)</td><td>Barman WAL → OCI Object Storage</td><td><strong>182s</strong></td><td>&lt; 5 min</td></tr>
+                <tr><td>Critical Files &amp; Configs</td><td>restic (04:00 / 04:10 IST) → OCI</td><td><strong>21s</strong></td><td>24h</td></tr>
+                <tr><td>Off-Cluster Monitoring</td><td>Prometheus / Alertmanager / Loki on OCI</td><td>Always-on</td><td>Survives home outage</td></tr>
+              </table>
+
+  - name: Infrastructure & Security
+    columns:
+      - size: full
+        widgets:
+          - type: html
+            title: "Zero-Trust & Platform Architecture"
+            source: |
+              <ul>
+                <li><strong>Edge Auth:</strong> Cloudflare Access SSO (0 MB local RAM) + explicit n8n webhook bypass</li>
+                <li><strong>Secrets:</strong> Dual-key SOPS (age + GCP Cloud KMS)</li>
+                <li><strong>Mesh:</strong> Tailscale WireGuard (no open residential ports)</li>
+                <li><strong>CI/CD:</strong> GitHub Actions SHA-pinned + keyless GCP WIF drift detection</li>
+                <li><strong>Docs Hosting:</strong> Static MkDocs Material on Cloudflare Pages</li>
+              </ul>

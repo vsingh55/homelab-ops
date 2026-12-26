@@ -97,7 +97,7 @@ The stale cryptographic fingerprints were evicted from the operator's workstatio
 ```bash
 ssh-keygen -R ops-center
 ssh-keygen -R 192.168.0.5
-ssh-keygen -R 100.108.178.93
+ssh-keygen -R <PVE_TAILSCALE_IP>
 ```
 
 ---

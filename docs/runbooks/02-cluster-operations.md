@@ -134,7 +134,7 @@ kubectl drain k3s-prod --ignore-daemonsets --delete-emptydir-data --force
 
 #### Step 2: Apply OS Updates on Hypervisor
 ```bash
-ssh root@100.108.178.93
+ssh root@<PVE_TAILSCALE_IP>
 apt-get update && apt-get dist-upgrade -y
 
 # Verify running kernel and reboot if required
@@ -159,7 +159,7 @@ The physical Mini PC operates on a dual-tier storage strategy (256GB NVMe SSD + 
 ### Inspecting Storage Utilization
 ```bash
 # SSH into k3s-prod
-ssh devops@192.168.1.30
+ssh devops@<K3S_LAN_IP>
 
 # Check NVMe flash utilization (root) and SATA HDD utilization (/mnt/hdd)
 df -h / /mnt/hdd
@@ -175,5 +175,5 @@ sudo k3s crictl rmi --prune
 ### Scrubbing Local Backup Archives
 Local Proxmox VM snapshots are retained on the mechanical HDD for 7 days. Verify retention policy:
 ```bash
-ssh root@100.108.178.93 "find /mnt/hdd/dump/ -type f -mtime +14 -name '*.vma.zst' -delete"
+ssh root@<PVE_TAILSCALE_IP> "find /mnt/hdd/dump/ -type f -mtime +14 -name '*.vma.zst' -delete"
 ```

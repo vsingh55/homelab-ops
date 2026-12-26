@@ -30,10 +30,10 @@ When an incident alert fires from Uptime Kuma or kwatch:
 curl -sI https://docs.vijaysingh.cloud | head -n 5
 
 # Step 2: Test Direct Hypervisor Reachability over Tailscale Mesh
-curl -k -s -o /dev/null -w "%{http_code}\n" https://100.108.178.93:8006/api2/json
+curl -k -s -o /dev/null -w "%{http_code}\n" https://<PVE_TAILSCALE_IP>:8006/api2/json
 
 # Step 3: Run Full Cluster Health Sweep
-ssh devops@192.168.1.30 "kubectl get nodes && kubectl get pods -A | grep -v -E 'Running|Completed'"
+ssh devops@<K3S_LAN_IP> "kubectl get nodes && kubectl get pods -A | grep -v -E 'Running|Completed'"
 ```
 
 - **If Step 1 fails but Step 2 succeeds:** Ingress connector (`cloudflared`) or Traefik is down. Proceed to **Playbook 2**.
@@ -142,7 +142,7 @@ cat ~/.config/sops/age/keys.txt | kubectl -n flux-system create secret generic s
 
 1. SSH into the production node:
 ```bash
-ssh devops@192.168.1.30
+ssh devops@<K3S_LAN_IP>
 ```
 
 2. Check block device status:

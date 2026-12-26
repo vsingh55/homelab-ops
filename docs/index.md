@@ -61,7 +61,7 @@ graph TD
 
     subgraph Multi_Cloud["Hybrid Cloud Resilience"]
         Kuma["OCI Mumbai (Uptime Kuma)"]:::cloud -->|Public Health Probes| CF
-        Kuma -.->|Alerts| Discord["Discord / Slack Webhooks"]:::cloud
+        Kuma -.->|Alerts| Discord["Discord Webhooks"]:::cloud
     end
 ```
 
@@ -124,7 +124,7 @@ A monitoring system running inside the cluster it is supposed to monitor cannot 
 
 To achieve enterprise-grade resilience, the architecture integrates **Oracle Cloud Infrastructure (OCI)** and **Google Cloud Platform (GCP)** support instances:
 
-- **Out-of-Band Health Probes:** An independent cloud VM in OCI Mumbai runs **Uptime Kuma**, continuously polling public endpoints over the public internet and dispatching alerts to Slack/Discord if homelab broadband or power fails.
+- **Out-of-Band Health Probes:** An independent cloud VM in OCI Mumbai runs **Uptime Kuma**, continuously polling public endpoints over the public internet and dispatching alerts to Discord if homelab broadband or power fails.
 - **Remote State & Offsite Backup:** Terraform state is stored securely with remote locking in an OCI Object Storage S3-compatible backend, and nightly encrypted Restic backups are pushed offsite, fulfilling the **3-2-1 backup rule** (3 copies, 2 media types, 1 offsite).
 - **Multi-Cloud Compute Support:** Supporting cloud virtual machines across OCI and GCP provide compute targets for auxiliary services and remote operations.
 
@@ -153,7 +153,7 @@ All services are containerized, declared in Git, and routed through Cloudflare Z
 | | `postgres-operator` | [`kubernetes/platform/postgres-operator/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/postgres-operator) | CloudNativePG enterprise PostgreSQL lifecycle operator |
 | | `homepage` | [`kubernetes/platform/homepage/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/homepage) | Homelab Command Center (Live CPU/RAM & status portal) |
 | | `monitoring` | [`kubernetes/platform/monitoring/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/monitoring) | Prometheus metrics scraping & Grafana telemetry |
-| | `kwatch` | [`kubernetes/platform/kwatch/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/kwatch) | Instant Discord/Slack notifier for crashed pods |
+| | `kwatch` | [`kubernetes/platform/kwatch/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/kwatch) | Instant Discord notifier for crashed pods |
 | | `docs` | [`kubernetes/platform/docs/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/docs) | MkDocs Material engineering handbook (`docs.vijaysingh.cloud`) |
 | **Operations & Automation** | `n8n` | [`kubernetes/apps/n8n/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/n8n) | Hardened event-driven workflow automation engine |
 | **Sovereign Documents & Media** | `paperless-ngx` | [`kubernetes/apps/paperless/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/paperless) | OCR document ingestion, tagging, and search archive (1TB HDD) |

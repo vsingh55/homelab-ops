@@ -87,19 +87,19 @@ Physical Network (192.168.1.0/24 LAN)
                    |
      [ Physical NIC: enp2s0 ]
                    |
-       [ Linux Bridge: vmbr0 ] (192.168.1.100/24)
+       [ Linux Bridge: vmbr0 ] (<PVE_LAN_IP>/24)
          |               |
          |               +--> [ Virtual Tap: tap500i0 ]
          |                            |
-         |                   [ Guest NIC: eth0 ] (192.168.1.105/24)
+         |                   [ Guest NIC: eth0 ] (<K3S_LAN_IP>/24)
          |                   inside k3s-prod Virtual Machine
          |
-         +--> [ Tailscale Encrypted Overlay Interface: tailscale0 ] (100.108.178.93)
+         +--> [ Tailscale Encrypted Overlay Interface: tailscale0 ] (<PVE_TAILSCALE_IP>)
 ```
 
 - **Driver:** VirtIO Network Adapter (`virtio`), delivering multi-queue gigabit throughput with low CPU overhead.
 - **VLAN Support:** Default configuration operates in untagged mode (`tag=-1`), with 802.1Q trunking ready for future network segmentation.
-- **Zero Inbound NAT:** No router ports are mapped to `vmbr0` or `192.168.1.105`. Ingress is managed exclusively via outbound Cloudflare tunnels and Tailscale overlays.
+- **Zero Inbound NAT:** No router ports are mapped to `vmbr0` or `<K3S_LAN_IP>`. Ingress is managed exclusively via outbound Cloudflare tunnels and Tailscale overlays.
 
 ---
 

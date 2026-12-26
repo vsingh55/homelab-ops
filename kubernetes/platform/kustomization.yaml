@@ -10,3 +10,4 @@ resources:
   - postgres-operator
   - kwatch
   - monitoring-agent
+  - flux-notifications

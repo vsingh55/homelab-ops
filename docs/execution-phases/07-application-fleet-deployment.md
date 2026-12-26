@@ -50,7 +50,7 @@ Replacing standalone PostgreSQL containers with **CloudNativePG** provides:
 | **CloudNativePG** | `database` | ClusterInternal | NVMe (Hot) + HDD (WAL) | Declarative HA PostgreSQL cluster for n8n, Miniflux, and Paperless |
 | **n8n (Hardened)** | `automation` | `hooks.vijaysingh.cloud` | NVMe | Central automation hub piping RSS digests and incident alerts to Slack |
 | **Homelab Docs** | `platform` | `docs.vijaysingh.cloud` | NVMe (MkDocs) | Architecture handbook and operational showcase portal |
-| **Homepage** | `platform` | `dash.vijaysingh.cloud` (SSO) | NVMe | Central service directory with live K8s, Proxmox, and resource widgets |
+| **Homepage** | `platform` | `hub.vijaysingh.cloud` (SSO) | NVMe | Central service directory with live K8s, Proxmox, and resource widgets |
 | **BookOrbit** | `media` | `books.vijaysingh.cloud` (SSO) | 1TB HDD (`/mnt/hdd/books`) | Multi-user eBook, PDF, and comic library with reading progress sync |
 | **Paperless-ngx** | `documents` | `ocr.vijaysingh.cloud` (SSO) | 1TB HDD (`/mnt/hdd/paperless`) | OCR document scanning, tagging, and searchable PDF archive |
 | **Miniflux** | `productivity` | `rss.vijaysingh.cloud` (SSO) | NVMe | Lightweight Go RSS reader with automated daily digests |
@@ -162,7 +162,7 @@ Configured active HTTP probes monitoring:
 
 - `https://docs.vijaysingh.cloud`
 - `https://hooks.vijaysingh.cloud`
-- `https://dash.vijaysingh.cloud`
+- `https://hub.vijaysingh.cloud`
 - `https://ocr.vijaysingh.cloud`
 - `https://rss.vijaysingh.cloud`
 

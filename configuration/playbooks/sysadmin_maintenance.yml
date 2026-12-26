@@ -2,27 +2,31 @@
 # ==============================================================================
 # Homelab-Ops: Autonomous Sysadmin Maintenance & Safe Patching Engine
 # ==============================================================================
-# Targets:
-#   - hypervisor (Proxmox VE 8: 192.168.1.3)
-#   - production (k3s-prod VM: 192.168.1.30)
-#   - monitoring_oci (OCI Cloud VM: 155.248.243.123)
+# Targets (real IPs live in gitignored configuration/inventory/hosts.yml):
+#   - hypervisor     (Proxmox VE 9: <PVE_LAN_IP>)
+#   - production     (K3s node VMs: <K3S_NODE_IP>)
+#   - monitoring_oci (OCI Mumbai:   <OCI_PUBLIC_IP>)
+#
+# Hybrid Patching Model (Locked Decision #6):
+#   - Daily CVEs: unattended-upgrades (security origins only, Automatic-Reboot=false)
+#   - Coordinated patching & reboots: this playbook (serial: 1)
 #
 # Enterprise Guardrails:
-#   1. Pre-flight disk space assertion (prevents OOM / full root during unpack)
-#   2. Security-focused patching by default (safe from unintended major leaps)
-#   3. Non-interactive Dpkg flags (--force-confdef --force-confold)
-#   4. Coordinated K8s Cordon & Drain before rebooting the k3s-prod guest VM
-#   5. K8s Uncordon and pod stabilization verification post-reboot
-#   6. Disk hygiene (crictl image pruning, apt cache clean, journal vacuum)
-#   7. Discord webhook notification with summary report
+#   1. Pre-flight disk space assertion (>= 3 GB free on /)
+#   2. True security-only patching via unattended-upgrade when security_only=true
+#   3. Non-interactive dpkg flags (--force-confdef --force-confold)
+#   4. Multi-node aware K3s drain: skips drain on single-node clusters; drains
+#      sequentially WITHOUT --force on multi-node clusters
+#   5. Uncordon & pod stabilization verification post-reboot
+#   6. Disk hygiene (crictl prune, apt autoremove/autoclean, journal vacuum)
+#   7. Discord webhook summary notification
 # ==============================================================================
 
 - name: "Autonomous Sysadmin Maintenance: Host & OS Patching"
   hosts: all
   become: true
-  serial: 1  # Patch hosts sequentially to maintain cluster availability
+  serial: 1
   vars:
-    # Security toggle: set to false if you intentionally want full dist-upgrade
     security_only: true
     min_disk_free_gb: 3
     discord_webhook: "{{ discord_webhook_url | default('') }}"
@@ -44,12 +48,17 @@
       when: item.mount == '/'
       loop: "{{ ansible_mounts }}"
 
-    - name: "Pre-Flight | Check K3s cluster health (Production Node)"
-      ansible.builtin.command: k3s kubectl get nodes
+    - name: "Pre-Flight | Check K3s cluster health & node count"
+      ansible.builtin.command: k3s kubectl get nodes --no-headers
       register: k3s_pre_check
       when: "'production' in group_names"
       changed_when: false
       failed_when: "'Ready' not in k3s_pre_check.stdout"
+
+    - name: "Pre-Flight | Determine if multi-node drain applies"
+      ansible.builtin.set_fact:
+        k3s_multi_node: "{{ (k3s_pre_check.stdout_lines | default([]) | length) > 1 }}"
+      when: "'production' in group_names"
 
     # --------------------------------------------------------------------------
     # Phase 2: Safe Package Patching
@@ -59,13 +68,22 @@
         update_cache: true
         cache_valid_time: 3600
 
-    - name: "Patching | Apply security patches (Non-interactive)"
+    - name: "Patching | Apply security-only updates via unattended-upgrade"
+      ansible.builtin.command: unattended-upgrade -d
+      environment:
+        DEBIAN_FRONTEND: noninteractive
+      register: security_upgrade_result
+      when: security_only | bool
+      changed_when: "'No packages found' not in security_upgrade_result.stderr and 'Installing the upgrades' in security_upgrade_result.stderr"
+
+    - name: "Patching | Apply full dist-upgrade (explicit opt-in only)"
       ansible.builtin.apt:
-        upgrade: "{{ 'yes' if security_only else 'dist' }}"
+        upgrade: dist
         dpkg_options: "force-confdef,force-confold"
       environment:
         DEBIAN_FRONTEND: noninteractive
-      register: apt_upgrade_result
+      register: dist_upgrade_result
+      when: not (security_only | bool)
 
     # --------------------------------------------------------------------------
     # Phase 3: Reboot Detection & Coordinated Kubernetes Draining
@@ -75,25 +93,24 @@
         path: /var/run/reboot-required
       register: reboot_required_file
 
-    - name: "Reboot Coordination | Cordon K3s node before reboot"
-      ansible.builtin.command: k3s kubectl cordon {{ inventory_hostname }}
+    - name: "Reboot Coordination | Cordon K3s node (multi-node only)"
+      ansible.builtin.command: "k3s kubectl cordon {{ inventory_hostname }}"
       when:
         - "'production' in group_names"
+        - k3s_multi_node | default(false) | bool
         - reboot_required_file.stat.exists
-      register: cordon_result
       changed_when: true
 
-    - name: "Reboot Coordination | Gracefully drain K3s node"
+    - name: "Reboot Coordination | Gracefully drain K3s node (no --force)"
       ansible.builtin.command: >
         k3s kubectl drain {{ inventory_hostname }}
         --ignore-daemonsets
         --delete-emptydir-data
-        --force
         --timeout=180s
       when:
         - "'production' in group_names"
+        - k3s_multi_node | default(false) | bool
         - reboot_required_file.stat.exists
-      register: drain_result
       changed_when: true
 
     - name: "Reboot Execution | Reboot host if required"
@@ -106,12 +123,12 @@
         test_command: uptime
       when: reboot_required_file.stat.exists
 
-    - name: "Reboot Recovery | Uncordon K3s node"
-      ansible.builtin.command: k3s kubectl uncordon {{ inventory_hostname }}
+    - name: "Reboot Recovery | Uncordon K3s node (multi-node only)"
+      ansible.builtin.command: "k3s kubectl uncordon {{ inventory_hostname }}"
       when:
         - "'production' in group_names"
+        - k3s_multi_node | default(false) | bool
         - reboot_required_file.stat.exists
-      register: uncordon_result
       changed_when: true
 
     - name: "Reboot Recovery | Wait for K3s workloads to stabilize"
@@ -120,7 +137,7 @@
       when:
         - "'production' in group_names"
         - reboot_required_file.stat.exists
-      until: non_running_pods.stdout_lines | length <= 1  # Only header line or empty
+      until: non_running_pods.stdout_lines | length <= 1
       retries: 20
       delay: 10
       changed_when: false
@@ -163,13 +180,13 @@
               color: "{{ 3066993 if not reboot_required_file.stat.exists else 15105570 }}"
               fields:
                 - name: "Host"
-                  value: "`{{ inventory_hostname }}` ({{ ansible_host }})"
+                  value: "`{{ inventory_hostname }}`"
                   inline: true
                 - name: "Reboot Performed"
                   value: "{{ '✅ Yes (Reboot Required)' if reboot_required_file.stat.exists else 'ℹ️ No (Kernel Current)' }}"
                   inline: true
                 - name: "Patch Scope"
-                  value: "{{ 'Security Patches' if security_only else 'Full Dist-Upgrade' }}"
+                  value: "{{ 'Security-Only (unattended-upgrade)' if security_only else 'Full Dist-Upgrade' }}"
                   inline: true
                 - name: "Cluster Health"
                   value: "{{ '✅ Ready & Reconciled' if 'production' in group_names else 'N/A (Host Node)' }}"

@@ -75,7 +75,7 @@ While public traffic arrives through Cloudflare, all operational administration 
 flowchart TD
     Workstation["Administrator Laptop\n(Remote WAN or LAN)"]
     AuthPlane["Tailscale Coordination Server\n(Google Workspace MFA / SSO)"]
-    HypervisorNode["Proxmox VE Host\n(100.108.178.93)"]
+    HypervisorNode["Proxmox VE Host\n(<PVE_TAILSCALE_IP>)"]
     K3sNode["k3s-prod Workload VM\n(100.x.x.x)"]
 
     Workstation -. "1. Authenticates Identity" .-> AuthPlane

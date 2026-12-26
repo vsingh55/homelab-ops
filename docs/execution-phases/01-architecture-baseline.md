@@ -69,15 +69,15 @@ Before proceeding to Phase 2 (code pruning) and Phase 3 (state migration), all e
 
 ### 1. Tailscale Hypervisor Access
 ```bash
-# Verify direct API reachability to Proxmox VE over Tailscale (100.108.178.93)
-curl -k -s -o /dev/null -w "%{http_code}\n" https://100.108.178.93:8006/api2/json
+# Verify direct API reachability to Proxmox VE over Tailscale (<PVE_TAILSCALE_IP>)
+curl -k -s -o /dev/null -w "%{http_code}\n" https://<PVE_TAILSCALE_IP>:8006/api2/json
 # Expected result: 200 or 401 (API service responding directly without bastion)
 ```
 
 ### 2. Direct Node Connectivity
 ```bash
 # Verify direct SSH connectivity to k3s-prod
-ssh -o ConnectTimeout=5 -o BatchMode=yes devops@192.168.1.30 "uname -a"
+ssh -o ConnectTimeout=5 -o BatchMode=yes devops@<K3S_LAN_IP> "uname -a"
 ```
 
 ### 3. Oracle Cloud Infrastructure (OCI) Credentials

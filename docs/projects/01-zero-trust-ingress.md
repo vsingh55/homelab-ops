@@ -53,7 +53,7 @@ Traffic Flow Topology:
               │ Path & Host Header Matching
               ├── docs.vijaysingh.cloud  ──► Homelab Docs Portal
               ├── hooks.vijaysingh.cloud ──► n8n Automation Webhook
-              └── dash.vijaysingh.cloud  ──► Homepage Dashboard (SSO Protected)
+              └── hub.vijaysingh.cloud  ──► Homepage Dashboard (SSO Protected)
 ```
 
 ![Global Multi-Cloud & Network Ingress Topology](../images/v.3.0.0/global-network-topology.png)
@@ -103,12 +103,12 @@ Rather than maintaining discrete ingress tunnel connectors for every service, `c
 
 - `docs.vijaysingh.cloud` $\to$ `http://traefik.kube-system.svc.cluster.local:80` ([`kubernetes/platform/docs/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/docs))
 - `hooks.vijaysingh.cloud` $\to$ `http://traefik.kube-system.svc.cluster.local:80` ([`kubernetes/apps/n8n/ingress.yaml`](https://github.com/vsingh55/homelab-ops/blob/main/kubernetes/apps/n8n/ingress.yaml))
-- `dash.vijaysingh.cloud` $\to$ `http://traefik.kube-system.svc.cluster.local:80` ([`kubernetes/platform/homepage/ingress.yaml`](https://github.com/vsingh55/homelab-ops/blob/main/kubernetes/platform/homepage/ingress.yaml))
+- `hub.vijaysingh.cloud` $\to$ `http://traefik.kube-system.svc.cluster.local:80` ([`kubernetes/platform/homepage/ingress.yaml`](https://github.com/vsingh55/homelab-ops/blob/main/kubernetes/platform/homepage/ingress.yaml))
 
 Traefik evaluates native Kubernetes `Ingress` and `IngressRoute` resources, managing internal TLS headers, middleware, and request forwarding.
 
 ### 3. Edge Identity Protection with Cloudflare Access (SSO)
-Administrative web portals (such as the Homepage dashboard at `dash.vijaysingh.cloud`, declared in [`kubernetes/platform/homepage/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/homepage)) are protected at the Cloudflare edge using **Cloudflare Access Zero Trust policies**:
+Administrative web portals (such as the Homepage dashboard at `hub.vijaysingh.cloud`, declared in [`kubernetes/platform/homepage/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/homepage)) are protected at the Cloudflare edge using **Cloudflare Access Zero Trust policies**:
 
 - Unauthenticated requests are intercepted at the edge before packets reach the homelab.
 - Users authenticate via Google OAuth 2.0 with hardware security key (FIDO2/WebAuthn) support.

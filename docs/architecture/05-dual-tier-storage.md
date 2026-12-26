@@ -63,12 +63,12 @@ Storage tiers are mapped directly into Kubernetes using discrete StorageClasses 
 ```text
 Host Physical Drive
 ├── /dev/nvme0n1 (NVMe)  --> k3s-prod /var/lib/rancher/k3s/storage --> StorageClass: local-path (Default)
-└── /dev/sda (SATA HDD)  --> Passthrough vm-500-disk-1 (/mnt/data)   --> StorageClass: local-path-hdd
+└── /dev/sda (SATA HDD)  --> Passthrough vm-500-disk-1 (/mnt/data)   --> StorageClass: local-hdd
 ```
 
 ### StorageClass Capabilities:
 - **`local-path`:** Dynamically allocates persistent volume subdirectories on high-speed NVMe flash for every database or Redis StatefulSet.
-- **`local-path-hdd`:** Statically binds heavy document and media directories directly to the high-capacity SATA disk, shielding the NVMe flash drive from storage exhaustion and excessive write wear.
+- **`local-hdd`:** Statically binds heavy document and media directories directly to the high-capacity SATA disk, shielding the NVMe flash drive from storage exhaustion and excessive write wear.
 
 ---
 

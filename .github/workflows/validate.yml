@@ -42,7 +42,7 @@ jobs:
           curl -sSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz | tar xz -C /usr/local/bin kubeconform
           for path in kubernetes/platform kubernetes/apps; do
             echo "=== Building ${path} ==="
-            kubectl kustomize "$path" | kubeconform -strict -ignore-missing-schemas -skip Secret,Cluster,ScheduledBackup,Backup,HelmRelease,HelmRepository,Kustomization,GitRepository,AlertmanagerConfig,PodMonitor
+            kubectl kustomize "$path" | kubeconform -strict -ignore-missing-schemas -skip Secret,Cluster,ScheduledBackup,Backup,HelmRelease,HelmRepository,Kustomization,GitRepository,AlertmanagerConfig,PodMonitor,Provider,Alert
           done
 
       - name: Validate Terraform formatting & syntax
@@ -68,4 +68,9 @@ jobs:
       - name: YAML lint check
         run: |
           pip install yamllint
-          yamllint -d "{extends: relaxed, rules: {line-length: disable}}" .github/workflows kubernetes/ infrastructure/oci/observability/
+          yamllint -d "{extends: relaxed, rules: {line-length: disable}}" .github/workflows kubernetes/ infrastructure/oci/observability/ infrastructure/oci/glance/
+
+      - name: Data Diode sanitizer tests & auto-docs drift check
+        run: |
+          python3 -m unittest scripts/data-diode/test_data_diode.py
+          python3 scripts/generate-repo-docs.py --check

@@ -53,7 +53,7 @@ The platform enforces strict logical and physical boundaries between components 
 
 ### Administrative Traffic Flow (Zero-Trust Mesh)
 1. **Workstation Authentication:** Operator authenticates via Google Workspace Single Sign-On (SSO) and Multi-Factor Authentication (MFA) into Tailscale.
-2. **Peer-to-Peer Encryption:** Workstation initiates an end-to-end encrypted WireGuard tunnel (`100.108.178.93`) directly to the Proxmox VE hypervisor or Kubernetes node.
+2. **Peer-to-Peer Encryption:** Workstation initiates an end-to-end encrypted WireGuard tunnel (`<PVE_TAILSCALE_IP>`) directly to the Proxmox VE hypervisor or Kubernetes node.
 3. **Firewall Invariance:** Zero inbound firewall rules are opened on the residential router. Traffic traverses NAT using authenticated Tailscale coordination servers and STUN NAT hole-punching.
 
 ### Out-of-Band Observability Flow

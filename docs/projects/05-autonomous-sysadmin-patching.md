@@ -101,7 +101,7 @@ flowchart TD
 
 ### Pillar 1: Host & Node Sysadmin Engine ([`configuration/playbooks/sysadmin_maintenance.yml`](https://github.com/vsingh55/homelab-ops/blob/main/configuration/playbooks/sysadmin_maintenance.yml))
 
-The host maintenance playbook operates across the bare-metal Proxmox hypervisor (`192.168.1.3`), the production K3s VM (`192.168.1.30`), and the out-of-band OCI Mumbai cloud node (`155.248.243.123`) using inventory defined in [`configuration/inventory/hosts.yml`](https://github.com/vsingh55/homelab-ops/blob/main/configuration/inventory/hosts.yml):
+The host maintenance playbook operates across the bare-metal Proxmox hypervisor (`<PVE_LAN_IP>`), the production K3s VM (`<K3S_LAN_IP>`), and the out-of-band OCI Mumbai cloud node (`<OCI_PUBLIC_IP>`) using inventory defined in [`configuration/inventory/hosts.yml`](https://github.com/vsingh55/homelab-ops/blob/main/configuration/inventory/hosts.yml):
 
 1. **Pre-Flight Disk Space Assertions:**
    Prevents package extraction failures or kernel panic due to full root partitions:

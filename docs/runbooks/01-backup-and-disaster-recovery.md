@@ -41,7 +41,7 @@ Execute the following routine operational checks to verify backup parity and rep
 ### 1. Verify Local Hypervisor Snapshots
 ```bash
 # Check latest vzdump snapshots on the Proxmox host
-ssh root@100.108.178.93 "ls -lh /mnt/hdd/dump/"
+ssh root@<PVE_TAILSCALE_IP> "ls -lh /mnt/hdd/dump/"
 ```
 *Expected Output:* Confirms daily `.vma.zst` files exist with non-zero size and recent timestamps.
 
@@ -112,7 +112,7 @@ spec:
 
 1. Connect to Proxmox VE over the Tailscale administrative mesh:
 ```bash
-ssh root@100.108.178.93
+ssh root@<PVE_TAILSCALE_IP>
 ```
 
 2. Stop the failed virtual machine:
@@ -137,7 +137,7 @@ qm start 500
 
 6. Re-sync live Git state:
 ```bash
-ssh devops@192.168.1.30 "kubectl get nodes"
+ssh devops@<K3S_LAN_IP> "kubectl get nodes"
 flux reconcile source git flux-system
 flux reconcile kustomization platform --with-source
 flux reconcile kustomization apps --with-source
