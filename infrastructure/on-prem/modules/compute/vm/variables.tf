@@ -31,3 +31,8 @@ variable "data_disk_storage" {
   type        = string
   default     = "local-lvm"
 }
+variable "ssd" {
+  description = "Expose scsi0 with SSD emulation flag."
+  type        = bool
+  default     = false
+}

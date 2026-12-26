@@ -47,7 +47,8 @@ resource "proxmox_virtual_environment_vm" "vm" {
     interface    = "scsi0"
     size         = var.disk_size_gb
     discard      = "on"
-    ssd          = true
+    ssd          = var.ssd
+    replicate    = false
   }
 
   dynamic "disk" {
@@ -57,6 +58,7 @@ resource "proxmox_virtual_environment_vm" "vm" {
       interface    = "scsi1"
       size         = var.data_disk_size_gb
       backup       = false
+      replicate    = false
     }
   }
 
@@ -77,6 +79,18 @@ resource "proxmox_virtual_environment_vm" "vm" {
   }
 
   lifecycle {
-    ignore_changes = [tags]
+    # Ignore `clone` (absent in Proxmox API after creation; otherwise forces replacement),
+    # existing cloud-init metadata, and tags/description managed outside bpg/proxmox.
+    ignore_changes = [
+      tags,
+      clone,
+      description,
+      initialization,
+      vga,
+      cpu[0].flags,
+      cpu[0].units,
+      network_device[0].disconnected,
+      network_device[0].mac_address,
+    ]
   }
 }
