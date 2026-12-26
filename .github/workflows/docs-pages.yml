@@ -1,7 +1,5 @@
 name: Docs Site — Cloudflare Pages Auto-Deploy
 
-# Locked Decision #12: replaces in-cluster homelab-docs + removes broad KUBECONFIG/TS_OAUTH_* secrets.
-# Safely skipped until CLOUDFLARE_API_TOKEN & CLOUDFLARE_ACCOUNT_ID secrets are added in GitHub.
 on:
   push:
     branches: ["main"]

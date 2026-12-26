@@ -2,6 +2,11 @@
 
 Triggered by Pub/Sub topic `homelab-billing-alerts` (private, IAM-authenticated).
 Reads Discord webhook URL from Secret Manager env var `DISCORD_WARNING_WEBHOOK`.
+
+Note on frequency: GCP Billing Budgets publishes status snapshots to Pub/Sub
+roughly every 20-30 minutes even when spend hasn't crossed a threshold. This
+handler silently skips routine snapshots (no `alertThresholdExceeded` or below
+`MIN_ALERT_THRESHOLD`, default 0.50 = 50%) so Discord only fires on real alerts.
 """
 
 import base64
@@ -24,6 +29,16 @@ def _extract_payload(cloud_event) -> dict:
         return {"raw": decoded[:500]}
 
 
+def _should_notify(payload: dict) -> bool:
+    """Only notify Discord when a real budget threshold >= MIN_ALERT_THRESHOLD is crossed."""
+    min_threshold = float(os.environ.get("MIN_ALERT_THRESHOLD", "0.5"))
+    threshold = payload.get("alertThresholdExceeded")
+    if isinstance(threshold, (int, float)):
+        return threshold >= min_threshold
+    # Allow explicit manual test messages that pass {"forceNotify": true}
+    return bool(payload.get("forceNotify"))
+
+
 def _format_message(payload: dict) -> str:
     if "budgetDisplayName" not in payload:
         return f"GCP Billing Alert (`homelab-vijay`): {payload.get('raw', str(payload))}"
@@ -44,11 +59,25 @@ def _format_message(payload: dict) -> str:
 
 @functions_framework.cloud_event
 def billing_alert_discord(cloud_event) -> None:
+    payload = _extract_payload(cloud_event)
+    if not _should_notify(payload):
+        print(
+            json.dumps(
+                {
+                    "action": "skipped_routine_heartbeat",
+                    "budgetDisplayName": payload.get("budgetDisplayName"),
+                    "costAmount": payload.get("costAmount"),
+                    "budgetAmount": payload.get("budgetAmount"),
+                    "alertThresholdExceeded": payload.get("alertThresholdExceeded"),
+                }
+            )
+        )
+        return
+
     webhook_url = os.environ["DISCORD_WARNING_WEBHOOK"].strip()
     if not webhook_url.startswith("https://discord.com/api/webhooks/"):
         raise ValueError("Invalid DISCORD_WARNING_WEBHOOK format")
 
-    payload = _extract_payload(cloud_event)
     body = json.dumps({"content": _format_message(payload)}).encode("utf-8")
     req = urllib.request.Request(
         webhook_url,
