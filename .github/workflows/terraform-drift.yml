@@ -27,6 +27,11 @@ jobs:
           workload_identity_provider: ${{ vars.WIF_PROVIDER }}
           service_account: ${{ vars.GCP_SA_EMAIL }}
 
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
+        with:
+          terraform_wrapper: false
+
       - name: Run read-only terraform plan
         if: ${{ vars.WIF_PROVIDER != '' && vars.GCP_SA_EMAIL != '' }}
         id: plan
@@ -42,8 +47,14 @@ jobs:
           exit 0
 
       - name: Alert Discord on detected drift
-        if: ${{ steps.plan.outputs.exitcode == '2' && secrets.DISCORD_WARNING_WEBHOOK != '' }}
+        if: steps.plan.outputs.exitcode == '2'
+        env:
+          DISCORD_WARNING_WEBHOOK: ${{ secrets.DISCORD_WARNING_WEBHOOK }}
         run: |
+          if [ -z "${DISCORD_WARNING_WEBHOOK}" ]; then
+            echo "DISCORD_WARNING_WEBHOOK not set; skipping Discord alert."
+            exit 0
+          fi
           curl -sS -X POST -H "Content-Type: application/json" \
             -d '{"content":"⚠️ **Terraform Drift Detected (`infrastructure/gcp`)**: nightly read-only plan found resource changes. Inspect GitHub Actions logs."}' \
-            "${{ secrets.DISCORD_WARNING_WEBHOOK }}"
+            "${DISCORD_WARNING_WEBHOOK}"

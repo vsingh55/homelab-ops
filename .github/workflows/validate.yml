@@ -39,17 +39,24 @@ jobs:
       - name: Validate Kustomize builds & kubeconform
         run: |
           set -euo pipefail
-          curl -sSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz | tar xz -C /usr/local/bin kubeconform
+          curl -sSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz | tar xz -C "$RUNNER_TEMP" kubeconform
+          "$RUNNER_TEMP/kubeconform" -v
+          kubectl version --client=true
           for path in kubernetes/platform kubernetes/apps; do
             echo "=== Building ${path} ==="
-            kubectl kustomize "$path" | kubeconform -strict -ignore-missing-schemas -skip Secret,Cluster,ScheduledBackup,Backup,HelmRelease,HelmRepository,Kustomization,GitRepository,AlertmanagerConfig,PodMonitor,Provider,Alert
+            kubectl kustomize "$path" | "$RUNNER_TEMP/kubeconform" -strict -ignore-missing-schemas -skip Secret,Cluster,ScheduledBackup,Backup,HelmRelease,HelmRepository,Kustomization,GitRepository,AlertmanagerConfig,PodMonitor,Provider,Alert
           done
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
+        with:
+          terraform_wrapper: false
 
       - name: Validate Terraform formatting & syntax
         run: |
           set -euo pipefail
           terraform fmt -check -recursive infrastructure/
-          for dir in infrastructure/gcp infrastructure/oci infrastructure/on-prem; do
+          for dir in infrastructure/gcp infrastructure/oci infrastructure/on-prem infrastructure/cloudflare; do
             echo "=== Validating ${dir} ==="
             terraform -chdir="$dir" init -backend=false -input=false >/dev/null
             terraform -chdir="$dir" validate
@@ -67,7 +74,7 @@ jobs:
 
       - name: YAML lint check
         run: |
-          pip install yamllint
+          sudo apt-get update -qq && sudo apt-get install -y -qq yamllint
           yamllint -d "{extends: relaxed, rules: {line-length: disable}}" .github/workflows kubernetes/ infrastructure/oci/observability/ infrastructure/oci/glance/
 
       - name: Data Diode sanitizer tests & auto-docs drift check
