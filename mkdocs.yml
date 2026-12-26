@@ -82,6 +82,7 @@ nav:
       - "Backup & Disaster Recovery": runbooks/01-backup-and-disaster-recovery.md
       - "Day-2 Cluster Operations": runbooks/02-cluster-operations.md
       - "Incident Response & Triage": runbooks/03-incident-response-and-triage.md
+      - "Phase 6: Multi-Node K3s Cutover": runbooks/04-phase-6-multinode-cutover.md
       - "DR Scenario 01: CNPG PITR Recovery": runbooks/dr-scenarios/01-cnpg-pitr-recovery.md
       - "DR Scenario 02: Restic File Recovery": runbooks/dr-scenarios/02-restic-file-recovery.md
       - "DR Scenario 03: Home Power / ISP Outage": runbooks/dr-scenarios/03-home-power-isp-outage.md

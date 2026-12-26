@@ -1,87 +1,82 @@
 terraform {
   required_providers {
     proxmox = {
-      source = "Telmate/proxmox"
+      source = "bpg/proxmox"
     }
   }
 }
 
-resource "proxmox_vm_qemu" "vm" {
-  target_node = var.target_node
-  name        = var.vm_name
-  vmid        = var.vmid
-  clone       = var.template_name
+resource "proxmox_virtual_environment_vm" "vm" {
+  node_name     = var.target_node
+  name          = var.vm_name
+  vm_id         = var.vmid
+  on_boot       = var.onboot
+  started       = var.onboot
+  scsi_hardware = "virtio-scsi-pci"
 
-  # Hardware & Display Configuration
+  clone {
+    vm_id = var.template_id
+    full  = true
+  }
+
+  agent {
+    enabled = var.agent_enabled
+  }
+
   cpu {
     cores = var.cores
+    type  = "host"
   }
-  memory = var.memory
-  scsihw = "virtio-scsi-pci"
-  agent  = var.agent_enabled # Exposed for K3s/Ops Center
+
+  memory {
+    dedicated = var.memory
+    floating  = 0 # Disable ballooning to prevent OOM deadlocks under K3s pressure
+  }
 
   vga {
     type = "std"
   }
 
-  # Network Configuration
-  network {
-    id     = 0
+  network_device {
     bridge = "vmbr0"
     model  = "virtio"
   }
 
-  # Boot & Disk Configuration
-  boot     = "order=scsi0;net0"
-  onboot   = var.onboot
-  vm_state = var.onboot ? "running" : "stopped"
-  startup  = var.startup_param
+  disk {
+    datastore_id = var.storage_pool
+    interface    = "scsi0"
+    size         = var.disk_size_gb
+    discard      = "on"
+    ssd          = true
+  }
 
-  disks {
-    scsi {
-      scsi0 {
-        disk {
-          storage = var.storage_pool
-          size    = var.disk_size
-        }
-      }
-
-      # block to only create scsi1 if size is not "0G"
-      dynamic "scsi1" {
-        for_each = var.data_disk_size != "0G" ? [1] : []
-        content {
-          disk {
-            storage = var.data_disk_storage
-            size    = var.data_disk_size
-            backup  = false
-          }
-        }
-      }
-    }
-
-    ide {
-      ide2 {
-        cloudinit {
-          storage = var.storage_pool
-        }
-      }
+  dynamic "disk" {
+    for_each = var.data_disk_size_gb > 0 ? [1] : []
+    content {
+      datastore_id = var.data_disk_storage
+      interface    = "scsi1"
+      size         = var.data_disk_size_gb
+      backup       = false
     }
   }
 
+  initialization {
+    datastore_id = var.storage_pool
 
-  # Cloud-Init & Auth
+    ip_config {
+      ipv4 {
+        address = "${var.ip_address}/24"
+        gateway = var.gateway_ip
+      }
+    }
 
-  ciuser    = var.ci_user
-  sshkeys   = var.ssh_key
-  ipconfig0 = "ip=${var.ip_address}/24,gw=${var.gateway_ip}"
+    user_account {
+      username = var.ci_user
+      keys     = [trimspace(var.ssh_key)]
+    }
+  }
 
-  # Disable ballooning to guarantee full dedicated RAM to k3s-prod and prevent OOM deadlocks
-  balloon = 0
-
-  # To fix tag drift issues with Proxmox UI and API
   lifecycle {
-    ignore_changes = [
-      tags,
-    ]
+    ignore_changes = [tags]
   }
 }

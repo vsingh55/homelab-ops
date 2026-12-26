@@ -3,24 +3,24 @@
 # ==============================================
 variable "proxmox_api_url" {
   type        = string
-  description = "The endpoint for the Proxmox API"
+  description = "The HTTPS endpoint for the Proxmox API (e.g. https://pve.vijaysingh.cloud:8006/)."
 }
 
 variable "proxmox_api_token_id" {
   type        = string
-  description = "API Token ID"
+  description = "API Token ID (user@realm!tokenname)."
 }
 
 variable "proxmox_api_token_secret" {
   type        = string
   sensitive   = true
-  description = "API Token Secret"
+  description = "API Token Secret."
 }
 
 variable "target_node" {
   type        = string
   default     = "pve"
-  description = "Target Proxmox Node Name"
+  description = "Target Proxmox Node Name."
 }
 
 # ==============================================
@@ -33,34 +33,26 @@ variable "ci_user" {
 
 variable "ssh_key" {
   type        = string
-  description = "Public SSH Key for VM access"
+  description = "Public SSH Key for VM access (keep real keys in gitignored terraform.tfvars)."
 }
 
+variable "vm_template_id" {
+  type        = number
+  default     = 9000
+  description = "Numeric VMID of the Ubuntu 24.04 cloud-init template on Proxmox."
+}
 
-variable "vm_template" {
+variable "gateway_ip" {
   type        = string
-  default     = "ubuntu-cloud-24.04"
-  description = "Name of the VM template to clone"
+  default     = "192.168.1.1"
+  description = "Default LAN gateway IPv4 (override in gitignored terraform.tfvars)."
 }
 
 # ==============================================
 # Resource Configurations
 # ==============================================
-
-variable "data_disk_size" {
-  description = "Size of the secondary data disk (e.g., 500G). Set to 0G to disable."
-  type        = string
-  default     = "0G"
-}
-
-variable "data_disk_storage" {
-  description = "Proxmox Storage ID for the secondary disk"
-  type        = string
-  default     = "local-lvm"
-}
-
 variable "k3s_prod_config" {
-  description = "Configuration for the Production K3s Node"
+  description = "Configuration for the existing single-node Production K3s VM (vmid 500)."
   type = object({
     vmid      = number
     ip        = string
@@ -69,4 +61,22 @@ variable "k3s_prod_config" {
     disk_size = string
     onboot    = bool
   })
+}
+
+variable "enable_multinode" {
+  description = "Enable Phase 6.3 3-VM K3s rollout (k3s-control-01 + 2 workers)."
+  type        = bool
+  default     = false
+}
+
+variable "multinode_vms" {
+  description = "Phase 6.3 3-VM K3s topology (IPs supplied via gitignored terraform.tfvars)."
+  type = map(object({
+    vmid         = number
+    ip           = string
+    cores        = number
+    memory       = number
+    disk_size_gb = number
+  }))
+  default = {}
 }

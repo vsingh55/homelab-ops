@@ -1,3 +1,3 @@
 output "ipv4_address" {
-  value = proxmox_vm_qemu.vm.default_ipv4_address
+  value = var.ip_address
 }
