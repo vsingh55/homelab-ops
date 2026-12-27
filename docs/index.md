@@ -148,7 +148,7 @@ All services are containerized, declared in Git, and routed through Cloudflare Z
 | **Platform & Security** | `monitoring-agent` | [`kubernetes/platform/monitoring-agent/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/monitoring-agent) | Lean Prometheus Agent (`remote_write`) + Fluent Bit + exporters shipping to OCI Mumbai |
 | | `flux-notifications` | [`kubernetes/platform/flux-notifications/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/flux-notifications) | Flux `notification-controller` alerts → Discord (`#ops-info`) |
 | | `kwatch` | [`kubernetes/platform/kwatch/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/kwatch) | Instant Discord notifier for crashed pods |
-| | `docs` | [`kubernetes/platform/docs/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/docs) | MkDocs Material engineering handbook (`docs.vijaysingh.cloud`) |
+| | `docs` | Cloudflare Pages (`docs-pages.yml`) | MkDocs Material engineering handbook (`docs.vijaysingh.cloud`) |
 | **Operations & Automation** | `n8n` | [`kubernetes/apps/n8n/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/n8n) | Hardened event-driven workflow automation engine |
 | **Sovereign Documents & Media** | `paperless-ngx` | [`kubernetes/apps/paperless/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/paperless) | OCR document ingestion, tagging, and search archive (1TB HDD) |
 | | `bookorbit` | [`kubernetes/apps/bookorbit/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/bookorbit) | Multi-user digital book library & sync manager (1TB HDD) |
@@ -163,10 +163,10 @@ All services are containerized, declared in Git, and routed through Cloudflare Z
 
 | Resource Domain | Allocated Hardware | Role & Engineering Purpose |
 | :--- | :--- | :--- |
-| **Host System RAM** | 15,869 MiB usable (16 GB DDR4) | Currently single-VM `k3s-prod`; Phase 6 target: `2.5 GiB` Proxmox + `3.0 GiB` CP + `2 × 4,864 MiB` workers (`15,360 MiB` total). |
-| **Compute Core Budget** | Intel Core i5 (4C / 8T) | 4 vCPUs dedicated to Kubernetes container scheduling and OCR worker spikes. |
-| **Tier 1: Hot NVMe Flash** | 256GB PCIe M.2 SSD | ~20GB Proxmox host root, 50GB VM root, CloudNativePG active database tables. |
-| **Tier 2: Cold Mechanical** | 1TB 2.5" SATA HDD | Attached storage for Paperless archives, BookOrbit media, and VM snapshots. |
+| **Host System RAM** | 15,869 MiB usable (16 GB DDR4) | Live 3-VM K3s cluster: `k3s-control-01` (`3,072 MiB`) + `k3s-worker-01` (`4,864 MiB`) + `k3s-worker-02` (`4,864 MiB`, `15,360 MiB` total). |
+| **Compute Core Budget** | Intel Core i5 (4C / 8T) | `2 vCPU` per VM across control plane and 2 workers. |
+| **Tier 1: Hot NVMe Flash** | 256GB PCIe M.2 SSD | Proxmox host root, all 3 VM disks, CNPG PostgreSQL, and **all active app PVCs** (`local-path`). |
+| **Tier 2: Cold Mechanical** | 1TB 2.5" SATA HDD | Regenerable local `vzdump` cache only (`03:00 IST`, `zstd: 1`, `keep-last=3`); baseline SMART alerts active. |
 
 ---
 
@@ -178,8 +178,8 @@ In alignment with production platform engineering standards and peer review, the
 | :--- | :--- | :--- | :--- |
 | **Out-of-Band Egress Origin Masking** | Routing *all* cluster egress through one VPS introduces a single outbound SPOF and double-hop latency. | **Deferred (Decision `#11`):** Keep direct CGNAT egress; enforce lateral isolation via K8s **`NetworkPolicy`**. | ⚪ Deferred |
 | **Hypervisor Lifecycle Upgrade (PVE 9)** | Proxmox VE 8 reached EOL. | Running **Proxmox VE 9.1.1** (`6.17.2-1-pve`) with `99-pve-fencing.conf`, `zstd: 1`, and `unattended-upgrades`. | ✅ Complete |
-| **Guest VM Memory & Eviction Hardening** | Unconstrained workloads risk OOM thrashing on a 16 GB node. | Moved heavy Prometheus/Grafana/Loki server stack off-cluster to OCI (**reclaims ~1.5 GiB RAM**); Kubelet `eviction-hard=memory.available<250Mi`. | 🟢 Live (Cutover Pending) |
-| **3-VM Multi-Node K3s Split** | Single K3s VM couples control plane, DB primary, and OCR bursts. | Split into `k3s-control-01` (3 GiB) + 2 workers (`4,864 MiB` each) + `pve` NFS for bulk files (DBs stay on NVMe). Rook-Ceph/Longhorn deferred to 3 physical hosts. | 🟡 Phase 6 |
+| **Guest VM Memory & Eviction Hardening** | Unconstrained workloads risk OOM thrashing on a 16 GB node. | Moved heavy Prometheus/Grafana/Loki server stack off-cluster to OCI (**reclaims ~1.5 GiB RAM**); Kubelet `eviction-hard=memory.available<250Mi` on all 3 VMs. | ✅ Complete |
+| **3-VM Multi-Node K3s Split** | Single K3s VM couples control plane, DB primary, and OCR bursts. | Live **3-VM cluster** (`k3s-control-01` 3 GiB + 2 workers `4,864 MiB` ea, `cloudflared` 2/2 HA, `traefik` 2/2 HA, all PVCs on NVMe `local-path`). Rook-Ceph/Longhorn deferred to 3 physical hosts. | ✅ Complete |
 
 ---
 
@@ -190,7 +190,7 @@ Following CNCF and enterprise platform standards, all architecture specification
 ### 1. Production System Architecture (Single Source of Truth)
 - **[01. System Architecture Overview](architecture/01-system-overview.md)** — High-level multi-cloud hybrid topology, design goals, and component boundaries.
 - **[02. Hardware & Virtualization](architecture/02-hardware-and-virtualization.md)** — Bare-metal Mini PC specifications and Proxmox VE 9 memory fencing.
-- **[03. Kubernetes & K3s Cluster](architecture/03-kubernetes-k3s-cluster.md)** — Single-node production K3s cluster architecture and namespaces.
+- **[03. Kubernetes & K3s Cluster](architecture/03-kubernetes-k3s-cluster.md)** — 3-VM multi-node K3s cluster architecture, HA ingress, and namespaces.
 - **[04. Zero-Trust Networking](architecture/04-zero-trust-networking.md)** — Cloudflare Zero Trust Anycast Tunnels and Tailscale administrative mesh.
 - **[05. Dual-Tier Storage Strategy](architecture/05-dual-tier-storage.md)** — Partitioning high-IOPS NVMe flash from bulk mechanical SATA storage.
 

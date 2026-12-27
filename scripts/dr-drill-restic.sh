@@ -33,7 +33,7 @@ START_EPOCH=$(date +%s)
 log "Running repository structural + 5% data integrity check..."
 restic check --read-data-subset=5%
 
-LATEST_ID=$(restic snapshots --json latest | python3 -c "import sys,json; s=json.load(sys.stdin); print(s[-1]['short_id'] if s else '')")
+LATEST_ID=$(restic snapshots --tag pve-etc --json latest | python3 -c "import sys,json; s=json.load(sys.stdin); print(s[-1]['short_id'] if s else '')")
 if [[ -z "$LATEST_ID" ]]; then
   echo "[ERROR] No restic snapshots found in repository!" >&2
   exit 1

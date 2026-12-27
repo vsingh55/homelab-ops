@@ -35,10 +35,10 @@ The platform enforces strict logical and physical boundaries between components 
 | Architectural Domain | Location / Host | Primary Responsibilities | Network Isolation & Access |
 | :--- | :--- | :--- | :--- |
 | **Public Edge Layer** | Cloudflare Edge (Global Anycast) | SSL termination, DDoS protection, Web Application Firewall (WAF), Anycast DNS routing. | External Public Internet (HTTPS/QUIC) |
-| **Out-of-Band Cloud Plane** | OCI Mumbai & GCP | External health probes (Uptime Kuma), S3 remote state locking, offsite encrypted backup replication. | Isolated Cloud VCNs / Dedicated Egress |
+| **Out-of-Band Cloud Plane** | OCI Mumbai & GCP | Off-cluster Prometheus/Alertmanager/Loki/Grafana (`oci-core-a1`), Uptime Kuma (`oci-uptime-kuma`), witness probe (`oci-witness`), S3 state/backups, GCP Cloud KMS/WIF & `e2-micro` IPv6-only. | Isolated Cloud VCNs / Tailscale Mesh |
 | **Zero-Trust Management Mesh**| Tailscale Overlay (P2P WireGuard) | Out-of-band administrative access directly from engineer laptop to Proxmox and K3s. | 100.64.0.0/10 Carrier-Grade Mesh |
 | **Bare-Metal Virtualization** | Proxmox VE 9 (Intel i5 Mini PC) | Hardware virtualization, storage pool management, VM lifecycle, and host-level snapshot backups. | 192.168.1.0/24 Local Management VLAN |
-| **Application & Platform Plane**| `k3s-prod` VM (K3s Kubernetes) | Container orchestration, operator lifecycle (CloudNativePG), automated GitOps delivery (Flux CD v2). | Calico / Flannel Overlay CIDR |
+| **Application & Platform Plane**| 3-VM K3s Cluster (`k3s-control-01`, `worker-01`, `worker-02`) | Container orchestration, operator lifecycle (CloudNativePG), HA ingress (`cloudflared` 2/2 + `traefik` 2/2), automated GitOps delivery (Flux CD v2). | Flannel Overlay CIDR |
 
 ---
 
@@ -114,8 +114,8 @@ The platform enforces strict logical and physical boundaries between components 
 
 Following production operational learnings and community peer review, the following four milestones define the platform's architectural evolution:
 
-1. **Out-of-Band Egress Origin Masking:** Route pod-initiated outbound traffic through an OCI/WireGuard cloud egress gateway, ensuring home ISP broadband is completely decoupled from cluster outbound telemetry and scrapers.
-2. **Hypervisor Lifecycle Upgrade (Proxmox VE 9):** Completed — running Proxmox VE 9.1.1 (Debian 13 Trixie, kernel `6.17.2-1-pve`) with `99-pve-fencing.conf` and `unattended-upgrades`.
-3. **Guest Memory Eviction Hardening:** Enforce strict container resource limits and Kubelet eviction thresholds (`memory.available<500Mi`) inside the `k3s-prod` VM to protect guest stability, with scale-to-zero (KEDA) evaluation for idle microservices.
-4. **Multi-Node Physical Clustering & Distributed CSI:** Scale from a single physical host to a 3-node physical cluster, migrating from Rancher `local-path` to distributed replicated storage (Rook-Ceph or Longhorn / Mayastor).
+1. **Out-of-Band Egress Origin Masking (Deferred — Decision `#11`):** Direct residential CGNAT egress is retained intentionally to avoid a single-VPS outbound SPOF and double-hop latency; lateral-movement isolation is enforced via internal Kubernetes `NetworkPolicy`.
+2. **Hypervisor Lifecycle Upgrade (Proxmox VE 9):** Completed — running Proxmox VE 9.1.1 (Debian 13 Trixie, kernel `6.17.2-1-pve`) with `99-pve-fencing.conf`, ACME TLS (`pve.vijaysingh.cloud`), and `unattended-upgrades`.
+3. **Guest Memory Eviction Hardening:** Completed — heavy Prometheus/Alertmanager/Loki/Grafana moved off-cluster to OCI (`oci-core-a1`), reclaiming ~1.5 GiB RAM; Kubelet enforces `eviction-hard=memory.available<250Mi` on all 3 VMs.
+4. **3-VM Multi-Node K3s & Storage Posture:** Live 3-VM cluster (`k3s-control-01` + `k3s-worker-01` + `k3s-worker-02`) provisioned via `bpg/proxmox`, with all active PVCs on healthy NVMe `local-path` (`₹0.00` hardware budget). Distributed CSI (Rook-Ceph / Longhorn) stays deferred to a future 3-physical-node cluster.
 

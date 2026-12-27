@@ -127,21 +127,21 @@ Auto-generated directly from `kubernetes/apps/` and `kubernetes/platform/` (`pyt
 ## Physical Hardware & Resource Budgeting
 
 ```mermaid
-pie title Mini PC 16GB RAM Allocation
- "k3s-prod Kubernetes Cluster" : 12
- "Proxmox VE Base OS & ZFS/Caches" : 3.5
- "Emergency Host Safety Buffer" : 0.5
+pie title Mini PC 16GB RAM Allocation (3-VM Multi-Node K3s)
+ "k3s-worker-01 (4.75 GiB)" : 4.75
+ "k3s-worker-02 (4.75 GiB)" : 4.75
+ "k3s-control-01 (3.0 GiB)" : 3.0
+ "Proxmox VE Host & QEMU Margin (~3.0 GiB)" : 3.0
 ```
 
 - **Physical Node:** Intel Core i5 Mini PC (4 Cores / 8 Threads)
-- **Total Host RAM:** 16,384 MB (16 GB DDR4)
-- **Production Cluster Allocation (`k3s-prod` VM 500):**
-- **Memory:** 12,288 MB (12 GB RAM) — gives >60% memory headroom for peak OCR ingestion and database queries.
-- **Compute:** 4 vCPUs dedicated to Kubernetes scheduler.
-- **Storage:** 50GB NVMe root disk + 1TB SATA HDD attached virtual disk.
-- **Proxmox VE Host OS Allocation:**
-- **Memory:** 3,500 MB (3.5 GB RAM) reserved for Debian kernel, KVM hypervisor daemons, and `vzdump` backup compression.
-- **Storage:** ~20GB NVMe root partition for hypervisor binaries and ISOs.
+- **Total Usable Host RAM:** `15,869 MiB` (16 GB DDR4)
+- **3-VM Multi-Node K3s Cluster (`bpg/proxmox`, `15,360 MiB` allocated):**
+  - **`k3s-control-01` (VM 501):** `2 vCPU`, `3,072 MiB`, `20 GB` thin NVMe, SQLite datastore, `CriticalAddonsOnly=true:NoSchedule`, `eviction-hard=memory.available<250Mi`.
+  - **`k3s-worker-01` (VM 502):** `2 vCPU`, `4,864 MiB`, `30 GB` thin NVMe — `homepage`, `miniflux`, `linkding`, `ryot`, `postgres-ha` standby, `cloudflared` #1, `traefik` #1.
+  - **`k3s-worker-02` (VM 503):** `2 vCPU`, `4,864 MiB`, `30 GB` thin NVMe — `n8n`, `paperless-ngx`, `paperless-redis`, `bookorbit`, `postgres-ha` primary, `cloudflared` #2, `traefik` #2.
+- **Storage Posture (`₹0.00` NVMe Plan):** All active K3s PVCs live on healthy NVMe (`local-path`, 18% wear, 0 errors). The aging 1 TB SATA HDD serves strictly as regenerable local `vzdump` cache (`03:00 IST`, `zstd: 1`, `keep-last=3`) with baseline-aware SMART alerts.
+- **Proxmox VE Host OS:** `99-pve-fencing.conf`, `zstd: 1`, `unattended-upgrades`, and ACME Let's Encrypt TLS (`pve.vijaysingh.cloud`).
 
 ---
 
@@ -153,8 +153,8 @@ In alignment with production platform engineering standards and peer review, the
 | :--- | :--- | :--- | :--- |
 | **Out-of-Band Egress Origin Masking** | While Cloudflare Tunnels provide zero-trust inbound without open ports, pod-initiated egress routes via residential CGNAT. Routing *all* cluster egress through one VPS introduces a single outbound SPOF and double-hop latency. | **Deferred / Pragmatic Trade-off (Decision `#11`):** Keep direct CGNAT egress and enforce real lateral-movement isolation via internal Kubernetes **`NetworkPolicy`**. | ⚪ Deferred |
 | **Hypervisor Lifecycle Upgrade (PVE 9)** | Proxmox VE 8 reached EOL. | Verified running **Proxmox VE 9.1.1** (`6.17.2-1-pve`) with `99-pve-fencing.conf`, `zstd: 1`, and `unattended-upgrades`. | ✅ Complete |
-| **Guest VM Memory & Eviction Hardening** | Unconstrained workloads inside a 16 GB Mini PC risk OOM thrashing. | Moved heavy Prometheus/Grafana/Loki server stack off-cluster to OCI (**reclaims ~1.5 GiB RAM**); configured Kubelet `eviction-hard=memory.available<250Mi`. | 🟢 Live (Cutover Pending) |
-| **3-VM Multi-Node K3s Split** | Single K3s VM couples control plane, DB primary, and OCR bursts. | Split into `k3s-control-01` (3 GiB) + 2 workers (`4,864 MiB` each, `15,360 MiB` total vs `15,869 MiB` usable) + `pve` NFS for bulk files (DBs stay on NVMe). Rook-Ceph/Longhorn stays deferred to 3 physical hosts. | 🟡 Phase 6 |
+| **Guest VM Memory & Eviction Hardening** | Unconstrained workloads inside a 16 GB Mini PC risk OOM thrashing. | Moved heavy Prometheus/Grafana/Loki server stack off-cluster to OCI (**reclaims ~1.5 GiB RAM**); configured Kubelet `eviction-hard=memory.available<250Mi` on all 3 VMs. | ✅ Complete |
+| **3-VM Multi-Node K3s Split** | Single K3s VM couples control plane, DB primary, and OCR bursts. | Live **3-VM cluster** (`k3s-control-01` 3 GiB + `k3s-worker-01/02` 4,864 MiB ea, `bpg/proxmox` verified TLS), `cloudflared` 2/2 HA + `traefik` 2/2 HA, all PVCs on healthy NVMe `local-path`, nightly `restic` across PVE + all 3 K3s nodes. Rook-Ceph/Longhorn stays deferred to 3 physical hosts. | ✅ Complete |
 
 ---
 
@@ -165,7 +165,7 @@ Following CNCF and enterprise platform standards, all architecture specification
 ### 1. Production System Architecture (Single Source of Truth)
 - **[01. System Architecture Overview](docs/architecture/01-system-overview.md)** — High-level multi-cloud hybrid topology, design goals, and component boundaries.
 - **[02. Hardware & Virtualization](docs/architecture/02-hardware-and-virtualization.md)** — Bare-metal Mini PC specifications and Proxmox VE 9 memory fencing.
-- **[03. Kubernetes & K3s Cluster](docs/architecture/03-kubernetes-k3s-cluster.md)** — Single-node production K3s cluster architecture and namespaces.
+- **[03. Kubernetes & K3s Cluster](docs/architecture/03-kubernetes-k3s-cluster.md)** — 3-VM multi-node K3s cluster architecture, HA ingress, and namespaces.
 - **[04. Zero-Trust Networking](docs/architecture/04-zero-trust-networking.md)** — Cloudflare Zero Trust Anycast Tunnels and Tailscale administrative mesh.
 - **[05. Dual-Tier Storage Strategy](docs/architecture/05-dual-tier-storage.md)** — Partitioning high-IOPS NVMe flash from bulk mechanical SATA storage.
 
@@ -238,7 +238,7 @@ ssh root@<tailscale-mesh-host>
 ssh devops@<k3s-node-lan-ip>
 
 # Inspect active Cloudflare tunnel connections
-kubectl logs -n platform -l app.kubernetes.io/name=cloudflared --tail=50
+kubectl logs -n cloudflared -l app.kubernetes.io/name=cloudflared --tail=50
 ```
 
 ---
@@ -248,6 +248,7 @@ kubectl logs -n platform -l app.kubernetes.io/name=cloudflared --tail=50
 **Vijay Singh** — DevOps & Platform Engineer 
 
 - **GitHub:** [@vsingh55](https://github.com/vsingh55) 
+- **Public Showcase (Glance + Data Diode):** [https://platform.vijaysingh.cloud](https://platform.vijaysingh.cloud) 
 - **Documentation Portal:** [https://docs.vijaysingh.cloud](https://docs.vijaysingh.cloud) 
 - **Homelab Command Center:** [https://hub.vijaysingh.cloud](https://hub.vijaysingh.cloud) 
 - **System Status & Uptime:** [https://status.vijaysingh.cloud](https://status.vijaysingh.cloud) 

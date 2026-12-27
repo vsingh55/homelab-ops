@@ -19,7 +19,7 @@
   <path id="f1" d="M 150 148 L 410 148 L 690 148 L 990 148" stroke="#fb923c" stroke-width="2" stroke-opacity="0.45" fill="none"/>
   <rect x="40" y="128" width="150" height="40" rx="8" fill="#1e293b" stroke="#fb923c"/><text x="115" y="153" text-anchor="middle" fill="#f8fafc" font-size="12">User / Webhook</text>
   <rect x="300" y="128" width="220" height="40" rx="8" fill="#1e293b" stroke="#fb923c"/><text x="410" y="153" text-anchor="middle" fill="#f8fafc" font-size="12">Cloudflare Access SSO / Bypass</text>
-  <rect x="590" y="128" width="200" height="40" rx="8" fill="#1e293b" stroke="#fb923c"/><text x="690" y="153" text-anchor="middle" fill="#f8fafc" font-size="12">cloudflared (2/2 HA) → Traefik</text>
+  <rect x="590" y="128" width="200" height="40" rx="8" fill="#1e293b" stroke="#fb923c"/><text x="690" y="153" text-anchor="middle" fill="#f8fafc" font-size="12">cloudflared + Traefik (2/2 HA)</text>
   <rect x="890" y="128" width="240" height="40" rx="8" fill="#1e293b" stroke="#fb923c"/><text x="1010" y="153" text-anchor="middle" fill="#f8fafc" font-size="12">App Pod (hub, ocr, hooks, rss…)</text>
   <circle r="5" fill="#fb923c" filter="url(#dotGlow)"><animateMotion dur="3.2s" repeatCount="indefinite"><mpath href="#f1"/></animateMotion></circle>
   <circle r="5" fill="#fdba74" filter="url(#dotGlow)"><animateMotion dur="3.2s" begin="1.6s" repeatCount="indefinite"><mpath href="#f1"/></animateMotion></circle>
