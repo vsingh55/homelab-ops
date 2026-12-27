@@ -42,6 +42,15 @@ class DataDiodeSanitizerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "age_key"):
             MOD.assert_sanitized({"key": "age1" + "a" * 58})
 
+    def test_guards_epoch_backup_age(self) -> None:
+        orig = MOD.prom_scalar
+        try:
+            MOD.prom_scalar = lambda _u, q, timeout=8: 1798392473.0 if "last_available_backup_timestamp" in q else 1.0
+            summary = MOD.build_summary("http://127.0.0.1:9090")
+            self.assertIsNone(summary["disaster_recovery"]["cnpg_last_backup_age_hours"])
+        finally:
+            MOD.prom_scalar = orig
+
 
 if __name__ == "__main__":
     unittest.main()
