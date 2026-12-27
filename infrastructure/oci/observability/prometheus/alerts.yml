@@ -66,14 +66,35 @@ groups:
           summary: "SMART critical warning on {{ $labels.device }}"
           description: "NVMe/SATA device {{ $labels.device }} on {{ $labels.host }} reported critical SMART warning {{ $value }}."
 
-      - alert: SmartPendingSectors
-        expr: smartctl_device_attribute{attribute_name="Current_Pending_Sector", attribute_value_type="raw"} > 0
+      # Baseline-aware SMART alerts (2026-12-27): known aging Toshiba HDD /dev/sda sits at
+      # Pending=56, Offline_Uncorrectable=7, Reallocated=0 while critical data lives on healthy
+      # NVMe + OCI offsite backups. Alerts stay quiet at baseline and fire on ANY new degradation.
+      - alert: SmartPendingSectorsGrowing
+        expr: smartctl_device_attribute{attribute_name="Current_Pending_Sector", attribute_value_type="raw"} > 56
         for: 5m
         labels:
           severity: warning
         annotations:
-          summary: "Pending bad sectors on {{ $labels.device }}"
-          description: "Device {{ $labels.device }} on {{ $labels.host }} has {{ $value }} pending sectors."
+          summary: "NEW pending bad sectors on {{ $labels.device }}"
+          description: "Device {{ $labels.device }} on {{ $labels.host }} increased above baseline (current={{ $value }}, baseline=56)."
+
+      - alert: SmartUncorrectableSectorsGrowing
+        expr: smartctl_device_attribute{attribute_name="Offline_Uncorrectable", attribute_value_type="raw"} > 7
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "NEW uncorrectable sectors on {{ $labels.device }}"
+          description: "Device {{ $labels.device }} on {{ $labels.host }} increased above baseline (current={{ $value }}, baseline=7)."
+
+      - alert: SmartReallocatedSectors
+        expr: smartctl_device_attribute{attribute_name="Reallocated_Sector_Ct", attribute_value_type="raw"} > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Reallocated sectors detected on {{ $labels.device }}"
+          description: "Device {{ $labels.device }} on {{ $labels.host }} has {{ $value }} reallocated sectors."
 
       - alert: ProxmoxStorageNearFull
         expr: (pve_disk_usage_bytes / pve_disk_size_bytes) > 0.85
