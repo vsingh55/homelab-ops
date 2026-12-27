@@ -11,10 +11,10 @@ metadata:
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: local-hdd
+  storageClassName: local-path
   resources:
     requests:
-      storage: 200Gi
+      storage: 20Gi
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -33,6 +33,8 @@ spec:
       labels:
         app.kubernetes.io/name: bookorbit
     spec:
+      nodeSelector:
+        kubernetes.io/hostname: k3s-worker-02
       containers:
       - name: bookorbit
         image: docker.io/jvmilazz0/kavita:0.9.1@sha256:31181a32f0dda73cae68721867028a7253d57881b58bea5754cd9e578e75421a

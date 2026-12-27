@@ -108,11 +108,11 @@ Auto-generated directly from `kubernetes/apps/` and `kubernetes/platform/` (`pyt
 <!-- BEGIN_AUTO:APP_FLEET -->
 | Component | Namespace | Pinned Image | Public Hostname | StorageClass |
 | :--- | :--- | :--- | :--- | :--- |
-| `apps/bookorbit` | `media` | `docker.io/jvmilazz0/kavita:0.9.1@sha256:31181a32f0dd…` | `books.vijaysingh.cloud` | `local-hdd` |
+| `apps/bookorbit` | `media` | `docker.io/jvmilazz0/kavita:0.9.1@sha256:31181a32f0dd…` | `books.vijaysingh.cloud` | `local-path` |
 | `apps/linkding` | `productivity` | `docker.io/sissbruecker/linkding:1.47.0@sha256:e35cb50e0581…` | `links.vijaysingh.cloud` | `local-path` |
 | `apps/miniflux` | `productivity` | `docker.io/miniflux/miniflux:2.3.7@sha256:7dee4a95e5b8…` | `rss.vijaysingh.cloud` | — |
 | `apps/n8n` | `automation` | `docker.io/n8nio/n8n:2.41.6@sha256:87e0bab2c931…` | `hooks.vijaysingh.cloud` | `local-path` |
-| `apps/paperless` | `documents` | `docker.io/library/redis:7.4.11-alpine@sha256:858f009f9709…`<br>`ghcr.io/paperless-ngx/paperless-ngx:3.5.1@sha256:8508853b8a0f…` | `ocr.vijaysingh.cloud` | `local-hdd` |
+| `apps/paperless` | `documents` | `docker.io/library/redis:7.4.11-alpine@sha256:858f009f9709…`<br>`ghcr.io/paperless-ngx/paperless-ngx:3.5.1@sha256:8508853b8a0f…` | `ocr.vijaysingh.cloud` | `local-path` |
 | `apps/ryot` | `health` | `ghcr.io/ignisda/ryot:v10.7.1@sha256:9c3fd6f34fe3…` | `health.vijaysingh.cloud` | `local-path` |
 | `platform/cloudflared` | `cloudflared` | `docker.io/cloudflare/cloudflared:2026.12.2@sha256:1984c699f486…` | — | — |
 | `platform/flux-notifications` | `cnpg-system`, `flux-system` | *(Helm/CRD)* | — | — |

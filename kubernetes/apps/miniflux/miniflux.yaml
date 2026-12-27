@@ -15,6 +15,8 @@ spec:
       labels:
         app.kubernetes.io/name: miniflux
     spec:
+      nodeSelector:
+        kubernetes.io/hostname: k3s-worker-01
       containers:
       - name: miniflux
         image: docker.io/miniflux/miniflux:2.3.7@sha256:7dee4a95e5b8a954f95568d5ac9dac4571e7ff41a4432cbe9d59d5f8e4b0a58a

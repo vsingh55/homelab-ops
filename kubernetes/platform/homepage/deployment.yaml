@@ -17,6 +17,8 @@ spec:
       annotations:
         theme.revision: "pic4-vkslogo-bold-v13"
     spec:
+      nodeSelector:
+        kubernetes.io/hostname: k3s-worker-01
       serviceAccountName: homepage
       volumes:
         - name: config-storage
