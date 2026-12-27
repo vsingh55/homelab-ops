@@ -70,7 +70,7 @@ def build_summary(prom_url: str, timeout: int = 8) -> dict[str, Any]:
         prom_url, 'count(ALERTS{alertstate="firing",alertname!="Watchdog"}) or vector(0)', timeout
     )
     cnpg_backup_age_s = prom_scalar(
-        prom_url, "time() - max(cnpg_collector_last_available_backup_timestamp)", timeout
+        prom_url, "time() - max(cnpg_collector_last_available_backup_timestamp > 0)", timeout
     )
     nvme_wear_pct = prom_scalar(
         prom_url, 'max(smartctl_device_percentage_used{device=~"nvme.*"})', timeout
@@ -110,7 +110,11 @@ def build_summary(prom_url: str, timeout: int = 8) -> dict[str, Any]:
             "fluentbit_logs_per_sec": round(log_rate_per_s, 2) if log_rate_per_s is not None else None,
         },
         "disaster_recovery": {
-            "cnpg_last_backup_age_hours": round(cnpg_backup_age_s / 3600.0, 2) if cnpg_backup_age_s is not None else None,
+            "cnpg_last_backup_age_hours": (
+                round(cnpg_backup_age_s / 3600.0, 2)
+                if cnpg_backup_age_s is not None and 0 <= cnpg_backup_age_s < 8760 * 3600
+                else None
+            ),
             "cnpg_rto_baseline_seconds": 182,
             "restic_rto_baseline_seconds": 21,
             "backup_schedule_ist": "03:00 vzdump | 04:00 restic | daily CNPG",

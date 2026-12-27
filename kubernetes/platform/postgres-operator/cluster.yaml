@@ -27,7 +27,7 @@ spec:
     barmanObjectStore:
       destinationPath: "s3://homelab-cnpg-immutable/"
       endpointURL: "https://bmbgdevnlqic.compat.objectstorage.ap-mumbai-1.oraclecloud.com"
-      serverName: "postgres-ha"
+      serverName: "postgres-ha-v2"
       s3Credentials:
         accessKeyId:
           name: oci-s3-creds
