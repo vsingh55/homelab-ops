@@ -73,6 +73,13 @@ resource "google_project_iam_member" "ci_viewer" {
   member  = "serviceAccount:${google_service_account.github_actions_sa.email}"
 }
 
+# Read-only IAM visibility so `terraform plan` can refresh bucket/SA/secret IAM bindings
+resource "google_project_iam_member" "ci_security_reviewer" {
+  project = var.gcp_project_id
+  role    = "roles/iam.securityReviewer"
+  member  = "serviceAccount:${google_service_account.github_actions_sa.email}"
+}
+
 resource "google_storage_bucket_iam_member" "ci_tfstate_reader" {
   bucket = google_storage_bucket.tfstate.name
   role   = "roles/storage.objectViewer"
