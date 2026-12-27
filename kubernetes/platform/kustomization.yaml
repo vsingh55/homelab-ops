@@ -10,3 +10,4 @@ resources:
   - kwatch
   - monitoring-agent
   - flux-notifications
+  - traefik/helm-chart-config.yaml

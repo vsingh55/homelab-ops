@@ -30,11 +30,12 @@ Running a production-grade Kubernetes cluster on a 16GB host requires discipline
 
 ### Strict Memory Allocation Breakdown
 
-| Memory Domain | Allocated Capacity | Percentage of Host RAM | Operational Responsibilities & Headroom |
+| Memory Domain | Allocated Capacity | Percentage of Usable RAM (`15,869 MiB`) | Operational Responsibilities & Headroom |
 | :--- | :--- | :--- | :--- |
-| **`k3s-prod` Virtual Machine (VM 500)** | **12,288 MB (12.0 GB)** | **75.0%** | Dedicated to all containerized workloads, K3s system daemons, CloudNativePG database, and Paperless OCR workers. Current active consumption is ~4.5GB, maintaining a >60% memory headroom buffer for indexing spikes. |
-| **Proxmox VE Host OS (Reserved)** | **3,500 MB (3.5 GB)** | **21.3%** | Reserved exclusively for Debian 12 base kernel, KVM hypervisor processes, QEMU overhead, network bridging, and in-memory buffer cache for `vzdump` backup compression. |
-| **Host Emergency Safety Buffer** | **~596 MB (0.6 GB)** | **3.7%** | Unallocated physical margin preventing host kernel starvation during heavy burst I/O or background storage flushes. |
+| **`k3s-control-01` (VM 501)** | **3,072 MiB (3.0 GiB)** | **19.4%** | SQLite K3s control plane (`CriticalAddonsOnly=true:NoSchedule`), CoreDNS, local-path provisioner, metrics-server. |
+| **`k3s-worker-01` (VM 502)** | **4,864 MiB (4.75 GiB)** | **30.6%** | `homepage`, `miniflux`, `linkding`, `ryot`, `postgres-ha` standby, `cloudflared` #1, `traefik` #1. |
+| **`k3s-worker-02` (VM 503)** | **4,864 MiB (4.75 GiB)** | **30.6%** | `n8n`, `paperless-ngx` OCR, `paperless-redis`, `bookorbit`, `postgres-ha` primary, `cloudflared` #2, `traefik` #2. |
+| **Proxmox VE Host & QEMU Overhead** | **~3,069 MiB (~3.0 GiB)** | **19.4%** | Debian 13 kernel, KVM/QEMU overhead across 3 VMs, `vzdump` (`zstd: 1`), and emergency buffer (`~2.8 GiB` available live). |
 
 ### Hypervisor Kernel Tuning
 To guarantee that the hypervisor never aggressively swaps host daemons to mechanical disk during high load, the following kernel parameters are codified on the Proxmox host:
@@ -60,15 +61,17 @@ To prevent disk I/O starvation, the host enforces a strict hardware boundary bet
 
 ```text
 Physical Host (Proxmox VE 9)
-├── /dev/nvme0n1 (256GB NVMe SSD - Tier 1 Hot Storage)
-│   ├── pve-root (20GB ext4)            --> Proxmox Base OS & Hypervisor Binaries
-│   └── local-lvm (LVM-Thin Pool)       --> High-IOPS Virtual Disks
-│       └── vm-500-disk-0 (50GB raw)    --> k3s-prod VM Root Virtual Disk (ext4)
+├── /dev/nvme0n1 (256GB NVMe SSD - Tier 1 Healthy Flash, 18% wear)
+│   ├── pve-root (ext4)                   --> Proxmox Base OS & Hypervisor Binaries
+│   └── local-lvm (LVM-Thin Pool)         --> Thin-Provisioned VM Disks (discard=on)
+│       ├── vm-501-disk-0 (20GB thin)     --> k3s-control-01 (SQLite control plane)
+│       ├── vm-502-disk-0 (30GB thin)     --> k3s-worker-01 (all worker PVCs on local-path)
+│       ├── vm-503-disk-0 (30GB thin)     --> k3s-worker-02 (all worker PVCs on local-path)
+│       └── vm-500-disk-0 (50GB, stopped) --> Legacy k3s-prod rollback copy (not running)
 │
-└── /dev/sda (1TB SATA Mechanical HDD - Tier 2 Cold Storage)
-    └── backup-hdd (/mnt/hdd ext4)      --> High-Capacity Bulk Directory Storage
-        ├── dump/                       --> vzdump Compressed VM Backup Snapshots (.vma.zst)
-        └── vm-500-disk-1 (250GB raw)   --> Attached to k3s-prod, mounted at /mnt/data
+└── /dev/sda (1TB SATA Mechanical HDD - Regenerable Local Cache Only)
+    └── backup-hdd (/mnt/hdd ext4)        --> vzdump Compressed VM Snapshots (.vma.zst, keep-last=3)
+                                              Zero live app data (baseline SMART alerts active)
 ```
 
 ### Storage Virtualization Configuration:
@@ -89,10 +92,10 @@ Physical Network (192.168.1.0/24 LAN)
                    |
        [ Linux Bridge: vmbr0 ] (<PVE_LAN_IP>/24)
          |               |
-         |               +--> [ Virtual Tap: tap500i0 ]
+         |               +--> [ tap501i0 / tap502i0 / tap503i0 ]
          |                            |
-         |                   [ Guest NIC: eth0 ] (<K3S_LAN_IP>/24)
-         |                   inside k3s-prod Virtual Machine
+         |                   [ k3s-control-01, k3s-worker-01, k3s-worker-02 ]
+         |                   (<K3S_CONTROL_IP>, <K3S_WORKER_1_IP>, <K3S_WORKER_2_IP>)
          |
          +--> [ Tailscale Encrypted Overlay Interface: tailscale0 ] (<PVE_TAILSCALE_IP>)
 ```
@@ -124,5 +127,5 @@ Physical Network (192.168.1.0/24 LAN)
 
 ### Host vs. Guest OOM Dynamics
 - **Host Protection:** Reserving 3.5GB strictly for the Debian hypervisor prevents host-level kernel panics and hypervisor freezes during background I/O operations (such as backup compression or disk replication).
-- **Guest-Level Constraint:** Fencing RAM at the hypervisor level does not prevent out-of-memory events *inside* the virtual machine if workloads spike beyond 12GB. To safeguard guest stability, Kubernetes-level eviction thresholds (`evictionHard: memory.available<500Mi`) and strict container `resources.limits` are enforced in GitOps manifests to evict non-critical pods before guest kernel OOM occurs.
+- **Guest-Level Constraint:** Fencing RAM at the hypervisor level does not prevent out-of-memory events *inside* a virtual machine if workloads spike. Kubelet enforces `eviction-hard=memory.available<250Mi` on all 3 VMs alongside container `resources.limits` in GitOps manifests to evict non-critical pods before guest kernel OOM occurs.
 

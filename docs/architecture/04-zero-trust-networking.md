@@ -76,7 +76,7 @@ flowchart TD
     Workstation["Administrator Laptop\n(Remote WAN or LAN)"]
     AuthPlane["Tailscale Coordination Server\n(Google Workspace MFA / SSO)"]
     HypervisorNode["Proxmox VE Host\n(<PVE_TAILSCALE_IP>)"]
-    K3sNode["k3s-prod Workload VM\n(100.x.x.x)"]
+    K3sNode["3-VM K3s Cluster\n(<K3S_TAILSCALE_IPS>)"]
 
     Workstation -. "1. Authenticates Identity" .-> AuthPlane
     AuthPlane -. "2. Exchanges WireGuard Public Keys" .-> Workstation
@@ -142,7 +142,6 @@ flowchart LR
 ### 2. Threat Model: Upstream CGNAT Saturation
 - While the residential ISP assigns private RFC 6598 addresses (`100.64.0.0/10`) pooling outbound traffic with thousands of homes, a motivated adversary who identifies the egress upstream IP could execute a volumetric flood against that shared ISP gateway, causing collateral disruption.
 
-### 3. Target Implementation: Out-of-Band Cloud Egress Gateway
-- **Roadmap Architecture:** Decouple all cluster pod egress from the residential connection by routing default egress through an encrypted WireGuard tunnel to the Oracle Cloud (OCI Mumbai) support VM, acting as a dedicated egress proxy / Tailscale Exit Node.
-- **Result:** Complete end-to-end anonymity: Zero-Trust Ingress via Cloudflare Edge, and Zero-Trust Egress via Out-of-Band Cloud Gateway.
+### 3. Pragmatic Trade-Off (Decision `#11` — Deferred)
+- Routing *all* cluster pod egress through a single cloud VPS introduces an outbound single point of failure and double-hop latency. Instead, direct CGNAT egress is retained intentionally while real lateral-movement security is enforced via internal Kubernetes **`NetworkPolicy`** rules blocking unauthorized pod-to-LAN / hypervisor traffic.
 

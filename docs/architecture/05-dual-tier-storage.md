@@ -17,31 +17,30 @@ To eliminate disk starvation on a single Mini PC, the storage architecture enfor
 
 ```mermaid
 flowchart TD
-    subgraph Tier1["Tier 1: Hot Flash Storage (256GB M.2 NVMe SSD)"]
+    subgraph Tier1["Tier 1: Healthy Flash Storage (256GB M.2 NVMe SSD • 18% wear)"]
         direction TB
-        NVMe_OS["Proxmox Host OS (~20GB ext4)"]
-        NVMe_Root["k3s-prod VM Root Disk (50GB raw)"]
-        NVMe_DB["CloudNativePG Active PostgreSQL Tables & WAL"]
-        NVMe_Cache["Redis & Miniflux Application Caches"]
+        NVMe_OS["Proxmox Host OS (ext4)"]
+        NVMe_Root["3 K3s VM Thin Disks (20G + 30G + 30G)"]
+        NVMe_DB["CNPG postgres-ha-1/2 (local-path)"]
+        NVMe_Apps["All Active App PVCs (paperless, n8n, bookorbit, ryot, linkding)"]
     end
 
-    subgraph Tier2["Tier 2: Cold Bulk Storage (1TB SATA Mechanical HDD)"]
+    subgraph Tier2["Tier 2: Local Cache Only (1TB SATA HDD • SMART Watch)"]
         direction TB
-        HDD_Docs["Paperless-ngx Ingested Documents & Search Index"]
-        HDD_Media["BookOrbit E-Books Archive"]
-        HDD_Snapshots["Proxmox vzdump VM Snapshots (ZSTD Compressed)"]
+        HDD_Snapshots["Proxmox vzdump VM Snapshots (zstd:1, keep-last=3)"]
+        HDD_Note["Zero live app data (₹0.00 hardware budget)"]
     end
 
-    subgraph Tier3["Tier 3: Offsite Disaster Recovery (OCI Mumbai S3 Storage)"]
+    subgraph Tier3["Tier 3: Offsite Disaster Recovery (OCI Mumbai S3 • <20 GB)"]
         direction TB
-        OCI_State["Terraform Remote State Backend (S3 + Locking)"]
-        OCI_WAL["CloudNativePG Continuous WAL Archive Stream"]
-        OCI_Restic["Nightly Encrypted Restic Snapshot Repository"]
+        OCI_State["Terraform Remote State (homelab-terraform-state)"]
+        OCI_WAL["CNPG Continuous WAL + Daily Backups (homelab-cnpg-immutable)"]
+        OCI_Restic["Nightly Encrypted Restic (homelab-backups: PVE + 3 K3s Nodes)"]
     end
 
-    Tier1 -->|Local Scheduled Snapshot Job| Tier2
+    Tier1 -->|Local Scheduled Snapshot Job 03:00 IST| Tier2
     Tier1 -.->|Continuous Stream| OCI_WAL
-    Tier2 -->|Nightly Encrypted Backup Sync| OCI_Restic
+    Tier1 -->|Nightly Encrypted Backup 04:00–04:20 IST| OCI_Restic
 ```
 
 ---
@@ -62,13 +61,12 @@ Storage tiers are mapped directly into Kubernetes using discrete StorageClasses 
 
 ```text
 Host Physical Drive
-├── /dev/nvme0n1 (NVMe)  --> k3s-prod /var/lib/rancher/k3s/storage --> StorageClass: local-path (Default)
-└── /dev/sda (SATA HDD)  --> Passthrough vm-500-disk-1 (/mnt/data)   --> StorageClass: local-hdd
+├── /dev/nvme0n1 (NVMe, healthy) --> k3s-worker-01/02 /var/lib/rancher/k3s/storage --> local-path (Default, ALL live PVCs)
+└── /dev/sda (SATA HDD, aging)   --> Proxmox /mnt/hdd/dump/ ONLY (regenerable local vzdump cache; zero live PVCs)
 ```
 
 ### StorageClass Capabilities:
-- **`local-path`:** Dynamically allocates persistent volume subdirectories on high-speed NVMe flash for every database or Redis StatefulSet.
-- **`local-hdd`:** Statically binds heavy document and media directories directly to the high-capacity SATA disk, shielding the NVMe flash drive from storage exhaustion and excessive write wear.
+- **`local-path`:** Allocates persistent volume subdirectories on healthy NVMe flash across `k3s-worker-01` and `k3s-worker-02` for PostgreSQL (`postgres-ha-1/2`) and all application PVCs (`paperless`, `n8n`, `bookorbit`, `ryot`, `linkding`). Because the aging Toshiba SATA HDD shows elevated SMART pending/uncorrectable sectors and the platform maintains a `₹0.00` hardware budget, all live data was migrated off the HDD onto healthy NVMe + encrypted offsite OCI Object Storage.
 
 ---
 
@@ -87,16 +85,13 @@ The platform adheres strictly to the industry **3-2-1 Backup Standard**:
 ## 5. Automated Disaster Recovery Playbooks
 
 1. **Daily Virtual Machine Snapshots:**
-   - Every morning at 03:00 UTC, Proxmox VE executes a live snapshot backup of VM 500 using `vzdump`.
-   - Backups are compressed using high-ratio **Zstandard (`zstd`)** and written to `/mnt/hdd/dump/`.
-   - Backup retention enforces `keep-daily: 7, keep-weekly: 4`.
+   - Every morning at **03:00 IST**, Proxmox VE executes live snapshot backups using `vzdump` compressed with single-threaded **Zstandard (`zstd: 1`)** to `/mnt/hdd/dump/` with **`keep-last=3`**.
 
 2. **Database Point-in-Time Recovery (PITR):**
-   - CloudNativePG continuously streams Write-Ahead Logs (WAL) to offsite S3 object storage.
-   - Enables restoring the database to any specific second within the last 7 days.
+   - CloudNativePG continuously streams Write-Ahead Logs (WAL) to versioned OCI Object Storage (`homelab-cnpg-immutable`, 14-day lifecycle rule) and runs daily backups at **03:00 IST** (measured RTO: **`182s`** via `scripts/dr-drill-cnpg.sh`).
 
-3. **Nightly Offsite Encrypted Synchronization:**
-   - At 04:00 UTC, an automated Restic job deduplicates, encrypts (AES-256), and replicates all persistent document volumes to OCI S3.
+3. **Nightly Offsite Encrypted Synchronization (`restic` → `homelab-backups`):**
+   - Staggered systemd timers encrypt (AES-256) and deduplicate critical configs and live PVCs with `--keep-daily 7 --keep-weekly 4 --prune`: **`pve`** (`04:00 IST`), **`k3s-worker-02`** (`04:10 IST`: `paperless`/`n8n`/`bookorbit`), **`k3s-worker-01`** (`04:15 IST`: `ryot`/`linkding`), and **`k3s-control-01`** (`04:20 IST`: atomic `sqlite3 .backup` of `state.db` + TLS/token). Measured file restore drill: **`21s`** via `scripts/dr-drill-restic.sh`.
 
 ---
 

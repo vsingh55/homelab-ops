@@ -74,20 +74,22 @@ def build_architecture_svg() -> str:
   <text x="836" y="240" fill="#e2e8f0" font-size="12">• Alertmanager v0.28.1 → Discord (3 channels)</text>
   <text x="836" y="262" fill="#e2e8f0" font-size="12">• Loki 3.4.2 (14d TSDB, all 12 namespaces)</text>
   <text x="836" y="284" fill="#e2e8f0" font-size="12">• Grafana 11.5.2 (telemetry.vijaysingh.cloud)</text>
-  <text x="836" y="306" fill="#e2e8f0" font-size="12">• cloudflared (host-mode connector)</text>
-  <text x="836" y="332" fill="#7dd3fc" font-size="11">50 GB boot + 50 GB decoupled oci-data-obs (ext4)</text>
+  <text x="836" y="306" fill="#e2e8f0" font-size="12">• Glance + Data Diode (platform.vijaysingh.cloud)</text>
+  <text x="836" y="328" fill="#e2e8f0" font-size="12">• cloudflared (host-mode connector)</text>
+  <text x="836" y="348" fill="#7dd3fc" font-size="11">50 GB boot + 50 GB decoupled oci-data-obs (ext4)</text>
 
-  <rect x="820" y="380" width="320" height="96" rx="8" fill="#1e293b" stroke="#22d3ee" stroke-width="1"/>
-  <text x="836" y="404" fill="#67e8f9" font-size="13" font-weight="700">oci-uptime-kuma (E2.1.Micro • DMZ)</text>
-  <text x="836" y="426" fill="#e2e8f0" font-size="12">• Uptime Kuma (status.vijaysingh.cloud)</text>
-  <text x="836" y="448" fill="#e2e8f0" font-size="12">• Glance + Data Diode (platform.vijaysingh.cloud)</text>
+  <rect x="820" y="376" width="320" height="104" rx="8" fill="#1e293b" stroke="#22d3ee" stroke-width="1"/>
+  <text x="836" y="400" fill="#67e8f9" font-size="13" font-weight="700">2 × E2.1.Micro (DMZ &amp; Witness • 4×50 GB)</text>
+  <text x="836" y="422" fill="#e2e8f0" font-size="12">• oci-uptime-kuma: status.vijaysingh.cloud (DMZ)</text>
+  <text x="836" y="444" fill="#e2e8f0" font-size="12">• oci-witness: Tailscale + 2m synthetic probes</text>
+  <text x="836" y="466" fill="#7dd3fc" font-size="11">200 GB / 200 GB Always-Free Block Storage quota</text>
 
   <rect x="820" y="494" width="320" height="140" rx="8" fill="#064e3b" stroke="#34d399" stroke-width="1"/>
   <text x="836" y="518" fill="#6ee7b7" font-size="13" font-weight="700">OCI Object Storage (&lt; 20 GB Free Tier)</text>
   <text x="836" y="542" fill="#d1fae5" font-size="12">• homelab-cnpg-immutable (versioned + 14d rule)</text>
   <text x="836" y="564" fill="#d1fae5" font-size="12">  CNPG Barman WAL + daily backups (RTO 182s)</text>
   <text x="836" y="588" fill="#d1fae5" font-size="12">• homelab-backups (restic, 04:00 / 04:10 IST)</text>
-  <text x="836" y="610" fill="#d1fae5" font-size="12">  Critical files &amp; /etc configs (RTO 21s)</text>
+  <text x="836" y="610" fill="#d1fae5" font-size="12">  PVE + 3 K3s nodes (04:00–04:20 IST, RTO 21s)</text>
 
   <!-- Sovereign Home Lab -->
   <rect x="40" y="346" width="710" height="310" rx="12" fill="#0f172a" stroke="#22c55e" stroke-width="2"/>
@@ -95,27 +97,27 @@ def build_architecture_svg() -> str:
   <text x="60" y="392" fill="#94a3b8" font-size="11">Host fencing (99-pve-fencing.conf) • Exporters bound strictly to Tailscale (:9100 / :9633 / :9221) • Zero inbound NAT</text>
 
   <rect x="60" y="410" width="320" height="224" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1"/>
-  <text x="76" y="434" fill="#f8fafc" font-size="13" font-weight="700">K3s Cluster (Flux CD v2 + SOPS)</text>
-  <text x="76" y="458" fill="#cbd5e1" font-size="12">• cloudflared (2/2 HA) → Traefik Ingress</text>
+  <text x="76" y="434" fill="#f8fafc" font-size="13" font-weight="700">3-VM K3s Cluster (Flux CD v2 + SOPS)</text>
+  <text x="76" y="458" fill="#cbd5e1" font-size="12">• cloudflared (2/2 HA) → Traefik (2/2 HA)</text>
   <text x="76" y="480" fill="#cbd5e1" font-size="12">• CNPG postgres-ha (2/2 • dedicated app DBs)</text>
-  <text x="76" y="502" fill="#cbd5e1" font-size="12">• Paperless OCR • n8n • Kavita (BookOrbit)</text>
-  <text x="76" y="524" fill="#cbd5e1" font-size="12">• Miniflux • Linkding • Ryot • Homepage</text>
+  <text x="76" y="502" fill="#cbd5e1" font-size="12">• worker-01: Homepage, Miniflux, Linkding, Ryot</text>
+  <text x="76" y="524" fill="#cbd5e1" font-size="12">• worker-02: n8n, Paperless OCR, BookOrbit</text>
   <text x="76" y="546" fill="#cbd5e1" font-size="12">• kwatch + Flux notification-controller</text>
   <text x="76" y="572" fill="#7dd3fc" font-size="12">• Lean agents: prom-agent + fluent-bit</text>
   <text x="76" y="594" fill="#94a3b8" font-size="11">  + kube-state-metrics + node-exporter</text>
-  <text x="76" y="616" fill="#94a3b8" font-size="11">Target Phase 6: 1 CP (3G) + 2 Workers (4.75G ea)</text>
+  <text x="76" y="616" fill="#6ee7b7" font-size="11">Live: 1 CP (3G) + 2 Workers (4.75G ea) • bpg/proxmox</text>
 
   <rect x="404" y="410" width="326" height="106" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1"/>
-  <text x="420" y="434" fill="#f8fafc" font-size="13" font-weight="700">Tier 1: 256 GB NVMe (local-path)</text>
+  <text x="420" y="434" fill="#f8fafc" font-size="13" font-weight="700">Tier 1: 256 GB NVMe (local-path • ALL PVCs)</text>
   <text x="420" y="458" fill="#cbd5e1" font-size="12">• Proxmox OS, K3s state, PostgreSQL data</text>
-  <text x="420" y="480" fill="#cbd5e1" font-size="12">• SQLite app configs (never on NFS!)</text>
+  <text x="420" y="480" fill="#cbd5e1" font-size="12">• All app PVCs (paperless, n8n, books, ryot, links)</text>
   <text x="420" y="502" fill="#6ee7b7" font-size="11">SMART: 18% wear • 100% spare • 0 media errors</text>
 
   <rect x="404" y="530" width="326" height="104" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
-  <text x="420" y="554" fill="#fcd34d" font-size="13" font-weight="700">Tier 2: 1 TB SATA HDD (local-hdd)</text>
-  <text x="420" y="578" fill="#cbd5e1" font-size="12">• Paperless originals, BookOrbit archive</text>
-  <text x="420" y="600" fill="#cbd5e1" font-size="12">• vzdump 03:00 IST (zstd=1, keep-last=3)</text>
-  <text x="420" y="620" fill="#fbbf24" font-size="11">Active SMART watch (Current_Pending_Sector alert)</text>
+  <text x="420" y="554" fill="#fcd34d" font-size="13" font-weight="700">Tier 2: 1 TB SATA HDD (Local Cache Only)</text>
+  <text x="420" y="578" fill="#cbd5e1" font-size="12">• vzdump cache (03:00 IST, zstd=1, keep-last=3)</text>
+  <text x="420" y="600" fill="#cbd5e1" font-size="12">• Zero live app data (₹0.00 hardware budget)</text>
+  <text x="420" y="620" fill="#fbbf24" font-size="11">Baseline SMART alerts (&gt;56 pending / &gt;7 uncorr)</text>
 
   <!-- Connectors -->
   <path d="M 200 298 L 200 410" stroke="#fb923c" stroke-width="2.5" fill="none" marker-end="url(#arrowOrange)" filter="url(#glow)"/>
@@ -158,7 +160,7 @@ def build_traffic_flow_svg() -> str:
   <path id="f1" d="M 150 148 L 410 148 L 690 148 L 990 148" stroke="#fb923c" stroke-width="2" stroke-opacity="0.45" fill="none"/>
   <rect x="40" y="128" width="150" height="40" rx="8" fill="#1e293b" stroke="#fb923c"/><text x="115" y="153" text-anchor="middle" fill="#f8fafc" font-size="12">User / Webhook</text>
   <rect x="300" y="128" width="220" height="40" rx="8" fill="#1e293b" stroke="#fb923c"/><text x="410" y="153" text-anchor="middle" fill="#f8fafc" font-size="12">Cloudflare Access SSO / Bypass</text>
-  <rect x="590" y="128" width="200" height="40" rx="8" fill="#1e293b" stroke="#fb923c"/><text x="690" y="153" text-anchor="middle" fill="#f8fafc" font-size="12">cloudflared (2/2 HA) → Traefik</text>
+  <rect x="590" y="128" width="200" height="40" rx="8" fill="#1e293b" stroke="#fb923c"/><text x="690" y="153" text-anchor="middle" fill="#f8fafc" font-size="12">cloudflared + Traefik (2/2 HA)</text>
   <rect x="890" y="128" width="240" height="40" rx="8" fill="#1e293b" stroke="#fb923c"/><text x="1010" y="153" text-anchor="middle" fill="#f8fafc" font-size="12">App Pod (hub, ocr, hooks, rss…)</text>
   <circle r="5" fill="#fb923c" filter="url(#dotGlow)"><animateMotion dur="3.2s" repeatCount="indefinite"><mpath href="#f1"/></animateMotion></circle>
   <circle r="5" fill="#fdba74" filter="url(#dotGlow)"><animateMotion dur="3.2s" begin="1.6s" repeatCount="indefinite"><mpath href="#f1"/></animateMotion></circle>

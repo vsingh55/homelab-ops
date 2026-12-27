@@ -1,9 +1,9 @@
 # 03. Kubernetes & K3s Cluster Architecture
 
-> **Platform Standard:** Single-Node Production Kubernetes (CNCF Certified K3s)  
-> **Node Identity:** `k3s-prod` (Virtual Machine 500)  
-> **Compute Budget:** 12GB RAM, 4 vCPUs, Debian 12 Guest OS  
-> **Runtime Engine:** containerd v1.7+ with native cgroups v2 enforcement  
+> **Platform Standard:** 3-VM Multi-Node Production Kubernetes (CNCF Certified K3s `v1.33.6+k3s1`)  
+> **Nodes:** `k3s-control-01` (VM 501, SQLite, `NoSchedule`) • `k3s-worker-01` (VM 502) • `k3s-worker-02` (VM 503)  
+> **Compute Budget:** `3,072 MiB` CP + `2 × 4,864 MiB` Workers (`2 vCPU` each, Ubuntu 24.04 LTS)  
+> **Runtime Engine:** containerd with native cgroups v2 & `eviction-hard=memory.available<250Mi`  
 
 ---
 
@@ -28,40 +28,38 @@ The cluster isolates platform infrastructure from end-user workloads using stric
 
 ```mermaid
 flowchart TD
-    subgraph K3sCluster["k3s-prod Cluster Architecture"]
+    subgraph K3sCluster["3-VM K3s Cluster Architecture"]
         direction TB
 
-        subgraph NS_Cloudflared["Namespace: cloudflared"]
-            CF_Daemon["cloudflared Tunnel Daemon\n(Outbound QUIC Tunnel to Cloudflare Edge)"]
+        subgraph NS_Cloudflared["Namespace: cloudflared & kube-system"]
+            CF_Daemon["cloudflared (2/2 HA) → Traefik (2/2 HA)\n(required podAntiAffinity across both workers)"]
         end
 
         subgraph NS_Flux["Namespace: flux-system (GitOps Engine)"]
-            Flux_Source["Source Controller\n(GitRepository Sync)"]
-            Flux_Kust["Kustomize Controller\n(SOPS Decryption & Apply)"]
+            Flux_Source["Source Controller\n(GitRepository Sync 1m)"]
+            Flux_Kust["Kustomize Controller\n(SOPS age Decryption 10m)"]
         end
 
-        subgraph NS_Platform["Namespace: platform (Foundation Services)"]
+        subgraph NS_Platform["Platform Namespaces (platform / monitoring-agent / kwatch)"]
             direction LR
-            Prometheus["Prometheus Telemetry"]
-            Grafana["Grafana Dashboards"]
+            Agents["prom-agent + fluent-bit\n(remote_write → OCI)"]
             KWatch["kwatch Event Watcher"]
-            Homepage["Homepage Dashboard"]
-            Docs["MkDocs Documentation"]
+            Homepage["Homepage (hub)"]
         end
 
         subgraph NS_Database["Namespace: database (Stateful Persistence)"]
             CNPG_Op["CloudNativePG Operator"]
-            PG_Cluster["PostgreSQL Production Cluster\n(High-IOPS NVMe Storage)"]
+            PG_Cluster["postgres-ha (2/2 HA across workers)\n(NVMe local-path + OCI Barman PITR)"]
         end
 
-        subgraph NS_Apps["Namespace: apps (Workload Layer)"]
+        subgraph NS_Apps["Workload Namespaces (automation / documents / media / productivity / health)"]
             direction LR
-            n8n["n8n Workflow Engine"]
-            Paperless["Paperless-ngx (OCR)"]
-            BookOrbit["BookOrbit Library"]
-            Miniflux["Miniflux RSS"]
-            Linkding["Linkding Bookmarks"]
-            Ryot["Ryot Tracker"]
+            n8n["n8n (worker-02)"]
+            Paperless["Paperless OCR (worker-02)"]
+            BookOrbit["BookOrbit (worker-02)"]
+            Miniflux["Miniflux RSS (worker-01)"]
+            Linkding["Linkding (worker-01)"]
+            Ryot["Ryot Tracker (worker-01)"]
         end
     end
 
@@ -79,26 +77,25 @@ flowchart TD
 
 | Workload Name | Namespace | In-Repo Manifests | Public Ingress URL | Storage Tier | Workload Function |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Homepage** | `platform` | [`kubernetes/platform/homepage/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/homepage) | `https://home.vijaysingh.cloud` | NVMe (Tier 1) | Centralized platform navigation portal and real-time service health board. |
-| **Platform Docs** | `platform` | [`kubernetes/platform/docs/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/docs) | `https://docs.vijaysingh.cloud` | NVMe (Tier 1) | Material MkDocs documentation portal and architecture handbook. |
-| **PostgreSQL** | `database` | [`kubernetes/platform/postgres-operator/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/postgres-operator) | Internal Service Only | NVMe (Tier 1) | Centralized, operator-managed database cluster for applications. |
-| **Paperless-ngx** | `apps` | [`kubernetes/apps/paperless/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/paperless) | `https://ocr.vijaysingh.cloud` | Hybrid (NVMe + SATA) | Document indexing, Optical Character Recognition (OCR), and searchable archive. |
-| **n8n** | `apps` | [`kubernetes/apps/n8n/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/n8n) | `https://hooks.vijaysingh.cloud` | NVMe (Tier 1) | Event-driven workflow automation engine and webhook ingestion handler. |
-| **BookOrbit** | `apps` | [`kubernetes/apps/bookorbit/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/bookorbit) | `https://books.vijaysingh.cloud` | SATA HDD (Tier 2) | Digital book catalog, metadata fetcher, and reading companion. |
-| **Miniflux** | `apps` | [`kubernetes/apps/miniflux/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/miniflux) | `https://rss.vijaysingh.cloud` | NVMe (Tier 1) | Lightweight, privacy-focused RSS news aggregator. |
-| **Linkding** | `apps` | [`kubernetes/apps/linkding/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/linkding) | `https://links.vijaysingh.cloud` | NVMe (Tier 1) | Minimalist bookmark manager with automatic archive caching. |
-| **Ryot** | `health` | [`kubernetes/apps/ryot/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/ryot) | `https://health.vijaysingh.cloud` | NVMe (Tier 1) | Personal life-tracking and fitness metrics tracker. |
+| **Homepage** | `platform` | [`kubernetes/platform/homepage/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/homepage) | `https://hub.vijaysingh.cloud` | Stateless | Centralized platform navigation portal and internal health board (`worker-01`). |
+| **Platform Docs** | *(Edge)* | Cloudflare Pages (`docs-pages.yml`) | `https://docs.vijaysingh.cloud` | Edge CDN | Material MkDocs documentation portal (always up during home outages). |
+| **PostgreSQL** | `database` | [`kubernetes/platform/postgres-operator/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/postgres-operator) | Internal Service Only | NVMe (`local-path`) | CloudNativePG `2/2` cluster split across `worker-01`/`worker-02` with dedicated app DBs & OCI WAL PITR. |
+| **Paperless-ngx** | `documents` | [`kubernetes/apps/paperless/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/paperless) | `https://ocr.vijaysingh.cloud` | NVMe (`local-path`) | Document indexing, OCR, and searchable archive (`worker-02`). |
+| **n8n** | `automation` | [`kubernetes/apps/n8n/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/n8n) | `https://hooks.vijaysingh.cloud` | NVMe (`local-path`) | Event-driven workflow automation engine and webhook handler (`worker-02`). |
+| **Kavita (BookOrbit)** | `media` | [`kubernetes/apps/bookorbit/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/bookorbit) | `https://books.vijaysingh.cloud` | NVMe (`local-path`) | Digital book catalog, metadata fetcher, and reading companion (`worker-02`). |
+| **Miniflux** | `productivity` | [`kubernetes/apps/miniflux/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/miniflux) | `https://rss.vijaysingh.cloud` | Stateless (PG) | Lightweight RSS reader (`worker-01`). |
+| **Linkding** | `productivity` | [`kubernetes/apps/linkding/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/linkding) | `https://links.vijaysingh.cloud` | NVMe (`local-path`) | Minimalist bookmark manager (`worker-01`). |
+| **Ryot** | `health` | [`kubernetes/apps/ryot/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/ryot) | `https://health.vijaysingh.cloud` | NVMe (`local-path`) | Personal life-tracking and fitness metrics tracker (`worker-01`). |
 
 ---
 
 ## 4. Storage Provisioning inside Kubernetes
 
-Storage volumes are dynamically and statically mapped to the physical storage tiers:
+All active PersistentVolumeClaims run on healthy NVMe flash via Rancher `local-path` (with aging 1 TB SATA HDD kept strictly for regenerable local `vzdump` cache under the `₹0.00` hardware constraint):
 
-| Storage Class | Physical Media | Path on Host | Workloads Bound | IOPS Profile |
+| Storage Class | Physical Media | Path on Worker Nodes | Workloads Bound | IOPS Profile |
 | :--- | :--- | :--- | :--- | :--- |
-| **`local-path`** (Default) | 256GB NVMe SSD | `/var/lib/rancher/k3s/storage` | PostgreSQL database tables, Redis caches, Homepage configuration, Miniflux DB. | High Random Read/Write (>150k IOPS) |
-| **`local-hdd`** | 1TB SATA HDD | `/mnt/data/` | Paperless media originals, BookOrbit e-book archive. | High Sequential Throughput (~120MB/s) |
+| **`local-path`** (Default) | 256GB NVMe SSD | `/var/lib/rancher/k3s/storage` | `postgres-ha-1/2`, `paperless-pvc`, `n8n-pvc`, `bookorbit-pvc`, `linkding-pvc`, `ryot-pvc`. | High Random Read/Write (>150k IOPS) |
 
 ---
 

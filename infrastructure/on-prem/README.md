@@ -3,7 +3,7 @@
 Declarative Proxmox VE 9 VM definitions using **OCI Object Storage** (S3-compatible) as the remote state backend (`homelab-terraform-state`).
 
 ## Structure
-* **`main.tf`** — Provisioned VM definitions on Proxmox VE 9 (`k3s-prod`, transitioning to 3-VM `1 CP + 2 Workers` in Phase 6).
+* **`main.tf`** — Declarative Proxmox VE 9 VM definitions for the live **3-VM K3s cluster** (`k3s-control-01`, `k3s-worker-01`, `k3s-worker-02`; legacy VM `500` retained stopped for rollback).
 * **`modules/compute/vm/`** — Reusable QEMU VM module.
 * **`provider.tf`** — Proxmox provider configuration (**`bpg/proxmox ~> 0.127`**, verified TLS `insecure = false`).
 * **`backend.tf`** — Remote S3 backend pointing to OCI Object Storage (no static creds in Git).
