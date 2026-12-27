@@ -87,7 +87,7 @@ def build_architecture_svg() -> str:
   <rect x="820" y="494" width="320" height="140" rx="8" fill="#064e3b" stroke="#34d399" stroke-width="1"/>
   <text x="836" y="518" fill="#6ee7b7" font-size="13" font-weight="700">OCI Object Storage (&lt; 20 GB Free Tier)</text>
   <text x="836" y="542" fill="#d1fae5" font-size="12">• homelab-cnpg-immutable (versioned + 14d rule)</text>
-  <text x="836" y="564" fill="#d1fae5" font-size="12">  CNPG Barman WAL + daily backups (RTO 182s)</text>
+  <text x="836" y="564" fill="#d1fae5" font-size="12">  CNPG Barman WAL + daily backups (RTO 130s)</text>
   <text x="836" y="588" fill="#d1fae5" font-size="12">• homelab-backups (restic, 04:00 / 04:10 IST)</text>
   <text x="836" y="610" fill="#d1fae5" font-size="12">  PVE + 3 K3s nodes (04:00–04:20 IST, RTO 21s)</text>
 
@@ -185,7 +185,7 @@ def build_traffic_flow_svg() -> str:
   <circle r="5" fill="#67e8f9" filter="url(#dotGlow)"><animateMotion dur="2.8s" begin="1.4s" repeatCount="indefinite"><mpath href="#f3"/></animateMotion></circle>
 
   <!-- Flow 4: 3-2-1 Backups & CNPG PITR -->
-  <text x="40" y="426" fill="#34d399" font-size="13" font-weight="700">4. 3-2-1 OFFSITE BACKUPS &amp; CNPG PITR (Measured RTO: 182s DB / 21s Files)</text>
+  <text x="40" y="426" fill="#34d399" font-size="13" font-weight="700">4. 3-2-1 OFFSITE BACKUPS &amp; CNPG PITR (Measured RTO: 130s DB / 21s Files)</text>
   <path id="f4" d="M 150 460 L 410 460 L 690 460 L 990 460" stroke="#34d399" stroke-width="2" stroke-opacity="0.45" fill="none"/>
   <rect x="40" y="440" width="180" height="40" rx="8" fill="#1e293b" stroke="#34d399"/><text x="130" y="465" text-anchor="middle" fill="#f8fafc" font-size="12">CNPG WAL + Files / /etc</text>
   <rect x="300" y="440" width="220" height="40" rx="8" fill="#1e293b" stroke="#34d399"/><text x="410" y="465" text-anchor="middle" fill="#f8fafc" font-size="12">Barman + restic (04:00 IST)</text>

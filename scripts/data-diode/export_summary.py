@@ -64,7 +64,26 @@ def prom_scalar(prom_url: str, expr: str, timeout: int = 8) -> float | None:
 def build_summary(prom_url: str, timeout: int = 8) -> dict[str, Any]:
     """Assemble strictly allow-listed aggregate telemetry fields."""
     pve_up = prom_scalar(prom_url, 'max(up{job="pve-node"})', timeout)
+    pve_uptime_s = prom_scalar(
+        prom_url, 'node_time_seconds{job="pve-node"} - node_boot_time_seconds{job="pve-node"}', timeout
+    )
+    pve_cpu_pct = prom_scalar(
+        prom_url, '100 * avg(1 - rate(node_cpu_seconds_total{mode="idle",job="pve-node"}[5m]))', timeout
+    )
+    pve_mem_pct = prom_scalar(
+        prom_url,
+        '100 * (1 - (node_memory_MemAvailable_bytes{job="pve-node"} / node_memory_MemTotal_bytes{job="pve-node"}))',
+        timeout,
+    )
+    nodes_ready = prom_scalar(
+        prom_url, 'count(kube_node_status_condition{condition="Ready",status="true"} == 1)', timeout
+    )
+    nodes_total = prom_scalar(prom_url, "count(kube_node_info)", timeout)
     k3s_series = prom_scalar(prom_url, 'count(node_load1{cluster="k3s-prod"})', timeout)
+    k3s_cpu_pct = prom_scalar(
+        prom_url, '100 * avg(1 - rate(node_cpu_seconds_total{mode="idle",cluster="k3s-prod"}[5m]))', timeout
+    )
+    k3s_load_avg = prom_scalar(prom_url, 'avg(node_load1{cluster="k3s-prod"})', timeout)
     running_pods = prom_scalar(prom_url, 'count(kube_pod_status_phase{phase="Running"} == 1)', timeout)
     firing_alerts = prom_scalar(
         prom_url, 'count(ALERTS{alertstate="firing",alertname!="Watchdog"}) or vector(0)', timeout
@@ -72,12 +91,31 @@ def build_summary(prom_url: str, timeout: int = 8) -> dict[str, Any]:
     cnpg_backup_age_s = prom_scalar(
         prom_url, "time() - max(cnpg_collector_last_available_backup_timestamp > 0)", timeout
     )
+    cnpg_wal_24h = prom_scalar(
+        prom_url, "sum(increase(cnpg_pg_stat_archiver_archived_count[24h]))", timeout
+    )
     nvme_wear_pct = prom_scalar(
         prom_url, 'max(smartctl_device_percentage_used{device=~"nvme.*"})', timeout
+    )
+    nvme_temp_c = prom_scalar(
+        prom_url, 'max(smartctl_device_temperature{device=~"nvme.*",temperature_type="current"})', timeout
+    )
+    sata_temp_c = prom_scalar(
+        prom_url, 'max(smartctl_device_temperature{device="sda",temperature_type="current"})', timeout
     )
     sata_pending_sectors = prom_scalar(
         prom_url,
         'max(smartctl_device_attribute{device="sda",attribute_name="Current_Pending_Sector",attribute_value_type="raw"}) or vector(0)',
+        timeout,
+    )
+    sata_uncorrectable = prom_scalar(
+        prom_url,
+        'max(smartctl_device_attribute{device="sda",attribute_name="Offline_Uncorrectable",attribute_value_type="raw"}) or vector(0)',
+        timeout,
+    )
+    sata_reallocated = prom_scalar(
+        prom_url,
+        'max(smartctl_device_attribute{device="sda",attribute_name="Reallocated_Sector_Ct",attribute_value_type="raw"}) or vector(0)',
         timeout,
     )
     mem_used_pct = prom_scalar(
@@ -96,18 +134,38 @@ def build_summary(prom_url: str, timeout: int = 8) -> dict[str, Any]:
         "updated_ist": now_ist,
         "observer_location": "OCI Mumbai",
         "availability": {
+            "overall_status": (
+                "Operational"
+                if (pve_up == 1 and (k3s_series or 0) >= 1 and (firing_alerts or 0) == 0)
+                else "Degraded"
+            ),
             "hypervisor_telemetry": "up" if pve_up == 1 else "degraded",
             "k3s_remote_write": "up" if (k3s_series or 0) >= 1 else "stale",
+            "nodes_ready": int(nodes_ready) if nodes_ready is not None else None,
+            "nodes_total": int(nodes_total) if nodes_total is not None else None,
             "running_pods": int(running_pods) if running_pods is not None else None,
             "firing_alerts_non_watchdog": int(firing_alerts) if firing_alerts is not None else None,
+            "pve_uptime_days": round(pve_uptime_s / 86400.0, 1) if pve_uptime_s is not None else None,
+        },
+        "compute": {
+            "k3s_cpu_percent": round(k3s_cpu_pct, 1) if k3s_cpu_pct is not None else None,
+            "k3s_load_avg": round(k3s_load_avg, 2) if k3s_load_avg is not None else None,
+            "k3s_memory_used_percent": round(mem_used_pct, 1) if mem_used_pct is not None else None,
+            "pve_cpu_percent": round(pve_cpu_pct, 1) if pve_cpu_pct is not None else None,
+            "pve_memory_used_percent": round(pve_mem_pct, 1) if pve_mem_pct is not None else None,
         },
         "storage_and_hardware": {
-            "nvme_wear_percent": round(nvme_wear_pct, 1) if nvme_wear_pct is not None else None,
-            "sata_pending_sectors": int(sata_pending_sectors) if sata_pending_sectors is not None else None,
             "k3s_memory_used_percent": round(mem_used_pct, 1) if mem_used_pct is not None else None,
+            "nvme_wear_percent": round(nvme_wear_pct, 1) if nvme_wear_pct is not None else None,
+            "nvme_temp_c": int(nvme_temp_c) if nvme_temp_c is not None else None,
+            "sata_temp_c": int(sata_temp_c) if sata_temp_c is not None else None,
+            "sata_pending_sectors": int(sata_pending_sectors) if sata_pending_sectors is not None else None,
+            "sata_uncorrectable_sectors": int(sata_uncorrectable) if sata_uncorrectable is not None else None,
+            "sata_reallocated_sectors": int(sata_reallocated) if sata_reallocated is not None else None,
         },
         "observability": {
             "fluentbit_logs_per_sec": round(log_rate_per_s, 2) if log_rate_per_s is not None else None,
+            "cnpg_wal_archived_24h": int(cnpg_wal_24h) if cnpg_wal_24h is not None else None,
         },
         "disaster_recovery": {
             "cnpg_last_backup_age_hours": (
@@ -115,9 +173,9 @@ def build_summary(prom_url: str, timeout: int = 8) -> dict[str, Any]:
                 if cnpg_backup_age_s is not None and 0 <= cnpg_backup_age_s < 8760 * 3600
                 else None
             ),
-            "cnpg_rto_baseline_seconds": 182,
+            "cnpg_rto_baseline_seconds": 130,
             "restic_rto_baseline_seconds": 21,
-            "backup_schedule_ist": "03:00 vzdump | 04:00 restic | daily CNPG",
+            "backup_schedule_ist": "03:00 vzdump | 04:00–04:20 restic | daily CNPG",
         },
         "links": {
             "docs": "https://docs.vijaysingh.cloud",

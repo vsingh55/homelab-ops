@@ -11,7 +11,10 @@ services:
       - "127.0.0.1:8080:8080"
     volumes:
       - ./config/glance.yml:/app/config/glance.yml:ro
+      - ./config/custom.css:/app/assets/custom.css:ro
       - ./config/summary.json:/app/assets/summary.json:ro
+      - ./config/homelab-architecture.svg:/app/assets/homelab-architecture.svg:ro
+      - ./config/homelab-traffic-flow.svg:/app/assets/homelab-traffic-flow.svg:ro
     mem_limit: 64m
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/"]
