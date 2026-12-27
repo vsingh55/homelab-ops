@@ -28,6 +28,8 @@ spec:
       labels:
         app.kubernetes.io/name: linkding
     spec:
+      nodeSelector:
+        kubernetes.io/hostname: k3s-worker-01
       containers:
       - name: linkding
         image: docker.io/sissbruecker/linkding:1.47.0@sha256:e35cb50e0581178f245125ffaa909c565416c94c9f22ace305a7d234a4345522

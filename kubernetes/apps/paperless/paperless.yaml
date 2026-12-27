@@ -11,10 +11,10 @@ metadata:
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: local-hdd
+  storageClassName: local-path
   resources:
     requests:
-      storage: 150Gi
+      storage: 20Gi
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -31,6 +31,8 @@ spec:
       labels:
         app: paperless-redis
     spec:
+      nodeSelector:
+        kubernetes.io/hostname: k3s-worker-02
       containers:
       - name: redis
         image: docker.io/library/redis:7.4.11-alpine@sha256:858f009f9709ce576febc734aa78b8f6d624b82571f9ddb6bda4377c833b3499
@@ -76,6 +78,8 @@ spec:
       labels:
         app.kubernetes.io/name: paperless-ngx
     spec:
+      nodeSelector:
+        kubernetes.io/hostname: k3s-worker-02
       containers:
       - name: paperless-ngx
         image: ghcr.io/paperless-ngx/paperless-ngx:3.5.1@sha256:8508853b8a0f8394074260957d0be186c8c64f346973b24a7583de4580f306b9

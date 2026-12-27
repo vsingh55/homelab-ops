@@ -33,6 +33,8 @@ spec:
       labels:
         app.kubernetes.io/name: ryot
     spec:
+      nodeSelector:
+        kubernetes.io/hostname: k3s-worker-01
       containers:
       - name: ryot
         image: ghcr.io/ignisda/ryot:v10.7.1@sha256:9c3fd6f34fe395671d9f2a8156213ff52ba91e8ab0642ccf56775c2bf654b143

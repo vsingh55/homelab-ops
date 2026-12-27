@@ -16,6 +16,8 @@ spec:
         app: n8n
         app.kubernetes.io/name: n8n
     spec:
+      nodeSelector:
+        kubernetes.io/hostname: k3s-worker-02
       securityContext:
         runAsUser: 1000
         runAsGroup: 1000
