@@ -3,6 +3,8 @@ server:
   assets-path: /app/assets
 
 branding:
+  logo-text: "Homelab-Ops"
+  favicon-url: /assets/favicon.svg
   custom-footer: |
     <div class="hl-footer">
       Homelab-Ops · Observed read-only from OCI Mumbai via one-way Data Diode ·
@@ -13,11 +15,24 @@ branding:
 
 theme:
   background-color: 213 29 6
-  contrast-multiplier: 1.15
   primary-color: 199 93 60
-  positive-color: 160 84 39
   negative-color: 0 84 60
+  contrast-multiplier: 1.0
+  disable-picker: false
   custom-css-file: /assets/custom.css
+  presets:
+    default-dark:
+      background-color: 213 29 6
+      primary-color: 199 93 60
+      negative-color: 0 84 60
+      contrast-multiplier: 1.0
+    default-light:
+      light: true
+      background-color: 210 40 98
+      primary-color: 201 96 32
+      negative-color: 347 77 45
+      contrast-multiplier: 1.3
+      text-saturation-multiplier: 0.5
 
 pages:
   # ============================================================================
@@ -73,16 +88,16 @@ pages:
                   <div class="hl-kpi-grid-4" style="grid-template-columns:1fr 1fr; gap:10px;">
                     <div>
                       <div class="hl-kpi-label">ADRs</div>
-                      <div class="hl-kpi-value" style="font-size:20px;">16</div>
+                      <div class="hl-kpi-value" style="font-size:22px;">16</div>
                       <div class="hl-kpi-note">documented</div>
                     </div>
                     <div>
                       <div class="hl-kpi-label">Commits</div>
-                      <div class="hl-kpi-value" style="font-size:20px;">42</div>
+                      <div class="hl-kpi-value" style="font-size:22px;">42</div>
                       <div class="hl-kpi-note">last 30 days</div>
                     </div>
                   </div>
-                  <p class="hl-caption" style="margin-top:10px;">No cookies, no trackers, no third-party JS. Public data is allow-listed and regex-checked before write.</p>
+                  <p class="hl-caption" style="margin-top:10px;">No cookies, no trackers, no third-party JS. Use the theme switcher in the header for Auto / Dark / Light.</p>
                 </div>
               </div>
 
@@ -100,7 +115,7 @@ pages:
                   <div class="hl-status-left">
                     <span class="hl-dot {{ if gt $alerts 0 }}warn{{ end }}"></span>
                     <strong>{{ if eq $status "Operational" }}All systems operational{{ else }}Attention required{{ end }}</strong>
-                    <span style="opacity:.82;">· cluster, monitoring, backups &amp; alerting checked {{ .JSON.String "updated_short" }}</span>
+                    <span style="opacity:.86;">· cluster, monitoring, backups &amp; alerting checked {{ .JSON.String "updated_short" }}</span>
                   </div>
                   <span class="hl-pill {{ if eq $alerts 0 }}ok{{ else }}warn{{ end }}">{{ $alerts }} Alerts</span>
                 </div>
@@ -138,7 +153,7 @@ pages:
               <div class="hl-section">
                 <div class="hl-sec-head">
                   <h2 class="hl-sec-title">Live status</h2>
-                  <span class="hl-pill ok">Live · Updated {{ .JSON.String "updated_short" }}</span>
+                  <span class="hl-pill ok">Live · {{ .JSON.String "updated_short" }}</span>
                 </div>
                 <div class="hl-kpi-grid-4">
                   <div class="hl-kpi">
@@ -154,36 +169,36 @@ pages:
                   <div class="hl-kpi">
                     <div class="hl-kpi-label">Alerts Firing</div>
                     <div class="hl-kpi-value">{{ .JSON.Int "availability.firing_alerts_non_watchdog" }}</div>
-                    <div class="hl-kpi-note">excluding Watchdog heartbeat</div>
+                    <div class="hl-kpi-note">excluding Watchdog</div>
                   </div>
                   <div class="hl-kpi">
-                    <div class="hl-kpi-label">Scrape Targets Up</div>
+                    <div class="hl-kpi-label">Targets Up</div>
                     <div class="hl-kpi-value">{{ .JSON.Int "availability.scrape_targets_up" }}<span> / {{ .JSON.Int "availability.scrape_targets_total" }}</span></div>
-                    <div class="hl-kpi-note">OCI Prometheus over Tailscale</div>
+                    <div class="hl-kpi-note">OCI Prom over mesh</div>
                   </div>
                   <div class="hl-kpi">
                     <div class="hl-kpi-label">Kubernetes</div>
                     <div class="hl-kpi-value" style="font-size:19px;">{{ .JSON.String "availability.k3s_version" }}</div>
-                    <div class="hl-kpi-note">bpg/proxmox · Ubuntu 24.04</div>
+                    <div class="hl-kpi-note">bpg/proxmox · 24.04</div>
                   </div>
                   <div class="hl-kpi">
                     <div class="hl-kpi-label">DB Restore RTO</div>
                     <div class="hl-kpi-value">{{ .JSON.Int "disaster_recovery.cnpg_rto_baseline_seconds" }}<span>s</span></div>
-                    <div class="hl-kpi-note">CNPG PITR · Files {{ .JSON.Int "disaster_recovery.restic_rto_baseline_seconds" }}s</div>
+                    <div class="hl-kpi-note">PITR · Files {{ .JSON.Int "disaster_recovery.restic_rto_baseline_seconds" }}s</div>
                   </div>
                   <div class="hl-kpi">
-                    <div class="hl-kpi-label">Host / NVMe Temp</div>
+                    <div class="hl-kpi-label">Host Temp</div>
                     <div class="hl-kpi-value">{{ .JSON.Int "availability.pve_cpu_temp_c" }}<span>°C</span></div>
-                    <div class="hl-kpi-note">NVMe {{ .JSON.Int "storage_and_hardware.nvme_temp_c" }}°C · SATA {{ .JSON.Int "storage_and_hardware.sata_temp_c" }}°C</div>
+                    <div class="hl-kpi-note">NVMe {{ .JSON.Int "storage_and_hardware.nvme_temp_c" }}° · SATA {{ .JSON.Int "storage_and_hardware.sata_temp_c" }}°</div>
                   </div>
                   <div class="hl-kpi">
                     <div class="hl-kpi-label">Host Uptime</div>
                     <div class="hl-kpi-value">{{ .JSON.Float "availability.pve_uptime_days" }}<span>d</span></div>
-                    <div class="hl-kpi-note">Proxmox VE 9.1.1 hypervisor</div>
+                    <div class="hl-kpi-note">Proxmox VE 9.1.1</div>
                   </div>
                 </div>
 
-                <span class="hl-eyebrow" style="margin-top:6px;">Capacity</span>
+                <span class="hl-eyebrow" style="margin-top:4px;">Capacity</span>
                 <div class="hl-donut-grid">
                   <div class="hl-donut-card">
                     <div class="hl-donut-wrap">
@@ -252,7 +267,7 @@ pages:
                     <div class="hl-donut-sub">0 media errors</div>
                   </div>
                 </div>
-                <p class="hl-caption">Host RAM runs high by design (~82%): three K3s VMs hold 15.0 GiB of dedicated RAM on a 15.5 GiB Mini PC with <code>99-pve-fencing.conf</code> protecting the hypervisor.</p>
+                <p class="hl-caption">Host RAM runs high by design (~81%): three K3s VMs reserve 15.0 GiB on a 15.5 GiB Mini PC with <code>99-pve-fencing.conf</code> protecting the hypervisor.</p>
               </div>
 
           - type: custom-api
@@ -263,43 +278,43 @@ pages:
               <div class="hl-section">
                 <div class="hl-sec-head">
                   <h2 class="hl-sec-title">How it fits together</h2>
-                  <span class="hl-pill info">How this page gets its numbers</span>
+                  <span class="hl-pill info">One-way data feed</span>
                 </div>
                 <div class="hl-flow-grid">
                   <div class="hl-flow-card">
                     <div>
-                      <div class="hl-flow-eyebrow">At home · behind CGNAT</div>
+                      <div class="hl-flow-eyebrow">Home · CGNAT</div>
                       <div class="hl-flow-title">Home Lab</div>
-                      <p class="hl-flow-desc">Proxmox VE 9, 3-VM K3s cluster, Flux CD v2, CNPG HA, and lean telemetry agents.</p>
+                      <p class="hl-flow-desc">Proxmox VE 9, 3-VM K3s, Flux CD v2, CNPG HA, lean agents.</p>
                     </div>
-                    <div class="hl-flow-foot">● {{ .JSON.Int "availability.nodes_ready" }}/{{ .JSON.Int "availability.nodes_total" }} nodes · {{ .JSON.Int "availability.running_pods" }} pods</div>
+                    <div class="hl-flow-foot">● {{ .JSON.Int "availability.nodes_ready" }}/{{ .JSON.Int "availability.nodes_total" }} · {{ .JSON.Int "availability.running_pods" }} pods</div>
                   </div>
-                  <div class="hl-flow-arrow">⇄<span>metrics &amp; logs over WireGuard</span></div>
+                  <div class="hl-flow-arrow"><span class="hl-arrow-glyph">⇄</span><span class="hl-arrow-text">metrics &amp; logs</span></div>
                   <div class="hl-flow-card">
                     <div>
-                      <div class="hl-flow-eyebrow">OCI Mumbai · :22 closed</div>
+                      <div class="hl-flow-eyebrow">OCI Mumbai</div>
                       <div class="hl-flow-title">Observer Core</div>
-                      <p class="hl-flow-desc">Prometheus, Alertmanager, Loki, Grafana, Uptime Kuma, and synthetic witness probes.</p>
+                      <p class="hl-flow-desc">Prometheus, Alertmanager, Loki, Grafana, Uptime Kuma.</p>
                     </div>
-                    <div class="hl-flow-foot">● {{ .JSON.Int "availability.scrape_targets_up" }}/{{ .JSON.Int "availability.scrape_targets_total" }} targets · {{ .JSON.Int "availability.firing_alerts_non_watchdog" }} alerts</div>
+                    <div class="hl-flow-foot">● {{ .JSON.Int "availability.scrape_targets_up" }}/{{ .JSON.Int "availability.scrape_targets_total" }} up · {{ .JSON.Int "availability.firing_alerts_non_watchdog" }} alerts</div>
                   </div>
-                  <div class="hl-flow-arrow">→<span>allow-list JSON, fail-closed</span></div>
+                  <div class="hl-flow-arrow"><span class="hl-arrow-glyph">→</span><span class="hl-arrow-text">sanitized JSON</span></div>
                   <div class="hl-flow-card">
                     <div>
-                      <div class="hl-flow-eyebrow">One-way emitter · 60s</div>
+                      <div class="hl-flow-eyebrow">60s timer</div>
                       <div class="hl-flow-title">Data Diode</div>
-                      <p class="hl-flow-desc">Strips labels, blocks IPs/DNS/secrets via deny-regex, writes sanitized summary.json.</p>
+                      <p class="hl-flow-desc">Allow-list only, deny-regex checked, atomic write.</p>
                     </div>
-                    <div class="hl-flow-foot">● Glance serving live</div>
+                    <div class="hl-flow-foot">● live feed</div>
                   </div>
-                  <div class="hl-flow-arrow">→<span>outbound QUIC tunnel</span></div>
+                  <div class="hl-flow-arrow"><span class="hl-arrow-glyph">→</span><span class="hl-arrow-text">QUIC tunnel</span></div>
                   <div class="hl-flow-card">
                     <div>
-                      <div class="hl-flow-eyebrow">Cloudflare Edge</div>
+                      <div class="hl-flow-eyebrow">Cloudflare</div>
                       <div class="hl-flow-title">You</div>
-                      <p class="hl-flow-desc">Edge TLS, WAF, HSTS, CSP &amp; Access SSO protect apps; this showcase is read-only public.</p>
+                      <p class="hl-flow-desc">Edge WAF, HSTS, CSP &amp; SSO gate apps; status stays public.</p>
                     </div>
-                    <div class="hl-flow-foot">● 0 open home ports</div>
+                    <div class="hl-flow-foot">● 0 open ports</div>
                   </div>
                 </div>
               </div>
@@ -310,9 +325,14 @@ pages:
               <div class="hl-section">
                 <div class="hl-sec-head">
                   <span class="hl-eyebrow">Architecture · Everything drawn runs today</span>
-                  <span class="hl-pill">Generated as code</span>
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <span class="hl-diagram-hint">Scroll sideways →</span>
+                    <a class="hl-pill" style="text-decoration:none;" href="/assets/homelab-architecture.svg" target="_blank" rel="noopener">Open full size ↗</a>
+                  </div>
                 </div>
-                <img class="hl-svg-frame" src="/assets/homelab-architecture.svg" alt="Homelab-Ops Hybrid-Cloud Architecture" />
+                <div class="hl-diagram-scroll">
+                  <img class="hl-diagram-wide" src="/assets/homelab-architecture.svg" alt="Homelab-Ops Hybrid-Cloud Architecture" />
+                </div>
               </div>
 
           - type: html
@@ -323,18 +343,14 @@ pages:
                   <h2 class="hl-sec-title">How it is built</h2>
                   <span class="hl-pill">Design facts</span>
                 </div>
-                <div class="hl-panel" style="padding:4px 18px;">
-                  <div class="hl-table-wrap">
-                    <table class="hl-table">
-                      <tbody>
-                        <tr><td class="kv-key">Delivery</td><td class="muted">Flux CD v2 reconciling <code>main</code> (1m source / 10m apply); images pinned by tag + SHA digest; Renovate PR quarantine; SHA-pinned <code>node24</code> GitHub Actions.</td></tr>
-                        <tr><td class="kv-key">Edge &amp; Ingress</td><td class="muted">Cloudflare Zero Trust QUIC tunnels (2/2 HA) → Traefik (2/2 HA) across workers; Cloudflare Pages hosts <code>docs.vijaysingh.cloud</code>.</td></tr>
-                        <tr><td class="kv-key">Apps &amp; Data</td><td class="muted">CNPG PostgreSQL HA (2/2, isolated app DBs), Paperless OCR, n8n, Kavita, Miniflux, Linkding, Ryot, Homepage — all live PVCs on healthy NVMe.</td></tr>
-                        <tr><td class="kv-key">Security</td><td class="muted">Dual-key SOPS (age + GCP Cloud KMS), Cloudflare Access SSO + <code>/webhook*</code> bypass, Tailscale WireGuard + OCI Bastion, zero public SSH or home ports.</td></tr>
-                        <tr><td class="kv-key">Observability</td><td class="muted">Off-cluster Prometheus, Alertmanager (3-channel Discord), Loki &amp; Grafana on OCI Mumbai + Watchdog push heartbeat to Uptime Kuma.</td></tr>
-                        <tr><td class="kv-key">Recovery</td><td class="muted">CNPG continuous WAL + daily backup to versioned OCI S3 (verified RTO <strong>130s</strong>) + nightly staggered <code>restic</code> across PVE &amp; all 3 K3s nodes (<strong>21s</strong> drill).</td></tr>
-                      </tbody>
-                    </table>
+                <div class="hl-panel" style="padding:4px 20px;">
+                  <div class="hl-kv-list">
+                    <div class="hl-kv-row"><div class="hl-kv-key">Delivery</div><div class="hl-kv-val">Flux CD v2 reconciling <code>main</code> (1m source / 10m apply); images pinned by tag + SHA digest; Renovate PR quarantine; SHA-pinned <code>node24</code> GitHub Actions.</div></div>
+                    <div class="hl-kv-row"><div class="hl-kv-key">Edge &amp; Ingress</div><div class="hl-kv-val">Cloudflare Zero Trust QUIC tunnels (2/2 HA) → Traefik (2/2 HA) across workers; Cloudflare Pages hosts <code>docs.vijaysingh.cloud</code>.</div></div>
+                    <div class="hl-kv-row"><div class="hl-kv-key">Apps &amp; Data</div><div class="hl-kv-val">CNPG PostgreSQL HA (2/2, isolated app DBs), Paperless OCR, n8n, Kavita, Miniflux, Linkding, Ryot, Homepage — all live PVCs on healthy NVMe.</div></div>
+                    <div class="hl-kv-row"><div class="hl-kv-key">Security</div><div class="hl-kv-val">Dual-key SOPS (age + GCP Cloud KMS), Cloudflare Access SSO + <code>/webhook*</code> bypass, Tailscale WireGuard + OCI Bastion, zero public SSH or home ports.</div></div>
+                    <div class="hl-kv-row"><div class="hl-kv-key">Observability</div><div class="hl-kv-val">Off-cluster Prometheus, Alertmanager (3-channel Discord), Loki &amp; Grafana on OCI Mumbai + Watchdog push heartbeat to Uptime Kuma.</div></div>
+                    <div class="hl-kv-row"><div class="hl-kv-key">Recovery</div><div class="hl-kv-val">CNPG continuous WAL + daily backup to versioned OCI S3 (verified RTO <strong>130s</strong>) + nightly staggered <code>restic</code> across PVE &amp; all 3 K3s nodes (<strong>21s</strong> drill).</div></div>
                   </div>
                 </div>
               </div>
@@ -354,11 +370,11 @@ pages:
               <div class="hl-section">
                 <div class="hl-sec-head">
                   <h2 class="hl-sec-title">Observability</h2>
-                  <span class="hl-pill ok">Live · Updated {{ .JSON.String "updated_short" }}</span>
+                  <span class="hl-pill ok">Live · {{ .JSON.String "updated_short" }}</span>
                 </div>
                 <div class="hl-kpi-grid-4">
                   <div class="hl-kpi">
-                    <div class="hl-kpi-label">Scrape Targets Up</div>
+                    <div class="hl-kpi-label">Targets Up</div>
                     <div class="hl-kpi-value">{{ .JSON.Int "availability.scrape_targets_up" }}<span> / {{ .JSON.Int "availability.scrape_targets_total" }}</span></div>
                     <div class="hl-kpi-note">nodes, K3s agents, PVE</div>
                   </div>
@@ -373,77 +389,77 @@ pages:
                     <div class="hl-kpi-note">Fluent Bit → OCI Loki</div>
                   </div>
                   <div class="hl-kpi">
-                    <div class="hl-kpi-label">WAL Archived (24h)</div>
+                    <div class="hl-kpi-label">WALs (24h)</div>
                     <div class="hl-kpi-value">{{ .JSON.Int "observability.cnpg_wal_archived_24h" }}</div>
                     <div class="hl-kpi-note">Last base {{ .JSON.Float "disaster_recovery.cnpg_last_backup_age_hours" }}h ago</div>
                   </div>
                 </div>
 
-                <span class="hl-eyebrow" style="margin-top:6px;">Last 6 hours · 5-minute steps · each axis fitted to its data</span>
+                <span class="hl-eyebrow" style="margin-top:4px;">Last 6 hours · 5-minute steps · each axis fitted to its data</span>
                 <div class="hl-spark-grid">
                   <div class="hl-spark-card">
                     <div class="hl-spark-head">
-                      <div><div class="hl-spark-label">Cluster CPU</div><div class="hl-spark-val">{{ .JSON.Float "sparklines.k3s_cpu.current" }}<span style="font-size:13px; color:#667385;">%</span></div></div>
+                      <div><div class="hl-spark-label">Cluster CPU</div><div class="hl-spark-val">{{ .JSON.Float "sparklines.k3s_cpu.current" }}<span style="font-size:13px; color:var(--hl-dim);">%</span></div></div>
                       <div class="hl-spark-range">6h range<br>{{ .JSON.Float "sparklines.k3s_cpu.min" }}–{{ .JSON.Float "sparklines.k3s_cpu.max" }}%</div>
                     </div>
                     <svg class="hl-spark-svg" viewBox="0 0 240 58" preserveAspectRatio="none">
-                      <polygon points="{{ .JSON.String "sparklines.k3s_cpu.area_points" }}" fill="#38bdf8" fill-opacity="0.14"/>
-                      <polyline points="{{ .JSON.String "sparklines.k3s_cpu.line_points" }}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+                      <polygon points="{{ .JSON.String "sparklines.k3s_cpu.area_points" }}" fill="var(--hl-accent)" fill-opacity="0.16"/>
+                      <polyline points="{{ .JSON.String "sparklines.k3s_cpu.line_points" }}" fill="none" stroke="var(--hl-accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
                     </svg>
                     <div class="hl-spark-axis"><span>6h ago</span><span>axis {{ .JSON.Float "sparklines.k3s_cpu.axis_min" }}–{{ .JSON.Float "sparklines.k3s_cpu.axis_max" }}%</span><span>now</span></div>
                   </div>
                   <div class="hl-spark-card">
                     <div class="hl-spark-head">
-                      <div><div class="hl-spark-label">Cluster Memory</div><div class="hl-spark-val">{{ .JSON.Float "sparklines.k3s_mem.current" }}<span style="font-size:13px; color:#667385;">%</span></div></div>
+                      <div><div class="hl-spark-label">Cluster Memory</div><div class="hl-spark-val">{{ .JSON.Float "sparklines.k3s_mem.current" }}<span style="font-size:13px; color:var(--hl-dim);">%</span></div></div>
                       <div class="hl-spark-range">6h range<br>{{ .JSON.Float "sparklines.k3s_mem.min" }}–{{ .JSON.Float "sparklines.k3s_mem.max" }}%</div>
                     </div>
                     <svg class="hl-spark-svg" viewBox="0 0 240 58" preserveAspectRatio="none">
-                      <polygon points="{{ .JSON.String "sparklines.k3s_mem.area_points" }}" fill="#10b981" fill-opacity="0.14"/>
-                      <polyline points="{{ .JSON.String "sparklines.k3s_mem.line_points" }}" fill="none" stroke="#10b981" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+                      <polygon points="{{ .JSON.String "sparklines.k3s_mem.area_points" }}" fill="var(--hl-ok)" fill-opacity="0.16"/>
+                      <polyline points="{{ .JSON.String "sparklines.k3s_mem.line_points" }}" fill="none" stroke="var(--hl-ok)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
                     </svg>
                     <div class="hl-spark-axis"><span>6h ago</span><span>axis {{ .JSON.Float "sparklines.k3s_mem.axis_min" }}–{{ .JSON.Float "sparklines.k3s_mem.axis_max" }}%</span><span>now</span></div>
                   </div>
                   <div class="hl-spark-card">
                     <div class="hl-spark-head">
-                      <div><div class="hl-spark-label">Hypervisor CPU</div><div class="hl-spark-val">{{ .JSON.Float "sparklines.pve_cpu.current" }}<span style="font-size:13px; color:#667385;">%</span></div></div>
+                      <div><div class="hl-spark-label">Hypervisor CPU</div><div class="hl-spark-val">{{ .JSON.Float "sparklines.pve_cpu.current" }}<span style="font-size:13px; color:var(--hl-dim);">%</span></div></div>
                       <div class="hl-spark-range">6h range<br>{{ .JSON.Float "sparklines.pve_cpu.min" }}–{{ .JSON.Float "sparklines.pve_cpu.max" }}%</div>
                     </div>
                     <svg class="hl-spark-svg" viewBox="0 0 240 58" preserveAspectRatio="none">
-                      <polygon points="{{ .JSON.String "sparklines.pve_cpu.area_points" }}" fill="#38bdf8" fill-opacity="0.14"/>
-                      <polyline points="{{ .JSON.String "sparklines.pve_cpu.line_points" }}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+                      <polygon points="{{ .JSON.String "sparklines.pve_cpu.area_points" }}" fill="var(--hl-accent)" fill-opacity="0.16"/>
+                      <polyline points="{{ .JSON.String "sparklines.pve_cpu.line_points" }}" fill="none" stroke="var(--hl-accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
                     </svg>
                     <div class="hl-spark-axis"><span>6h ago</span><span>axis {{ .JSON.Float "sparklines.pve_cpu.axis_min" }}–{{ .JSON.Float "sparklines.pve_cpu.axis_max" }}%</span><span>now</span></div>
                   </div>
                   <div class="hl-spark-card">
                     <div class="hl-spark-head">
-                      <div><div class="hl-spark-label">Hypervisor Memory</div><div class="hl-spark-val">{{ .JSON.Float "sparklines.pve_mem.current" }}<span style="font-size:13px; color:#667385;">%</span></div></div>
+                      <div><div class="hl-spark-label">Hypervisor Memory</div><div class="hl-spark-val">{{ .JSON.Float "sparklines.pve_mem.current" }}<span style="font-size:13px; color:var(--hl-dim);">%</span></div></div>
                       <div class="hl-spark-range">6h range<br>{{ .JSON.Float "sparklines.pve_mem.min" }}–{{ .JSON.Float "sparklines.pve_mem.max" }}%</div>
                     </div>
                     <svg class="hl-spark-svg" viewBox="0 0 240 58" preserveAspectRatio="none">
-                      <polygon points="{{ .JSON.String "sparklines.pve_mem.area_points" }}" fill="#f59e0b" fill-opacity="0.14"/>
-                      <polyline points="{{ .JSON.String "sparklines.pve_mem.line_points" }}" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+                      <polygon points="{{ .JSON.String "sparklines.pve_mem.area_points" }}" fill="var(--hl-warn)" fill-opacity="0.16"/>
+                      <polyline points="{{ .JSON.String "sparklines.pve_mem.line_points" }}" fill="none" stroke="var(--hl-warn)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
                     </svg>
                     <div class="hl-spark-axis"><span>6h ago</span><span>axis {{ .JSON.Float "sparklines.pve_mem.axis_min" }}–{{ .JSON.Float "sparklines.pve_mem.axis_max" }}%</span><span>now</span></div>
                   </div>
                   <div class="hl-spark-card">
                     <div class="hl-spark-head">
-                      <div><div class="hl-spark-label">Hypervisor Temp</div><div class="hl-spark-val">{{ .JSON.Float "sparklines.pve_temp.current" }}<span style="font-size:13px; color:#667385;">°C</span></div></div>
+                      <div><div class="hl-spark-label">Hypervisor Temp</div><div class="hl-spark-val">{{ .JSON.Float "sparklines.pve_temp.current" }}<span style="font-size:13px; color:var(--hl-dim);">°C</span></div></div>
                       <div class="hl-spark-range">6h range<br>{{ .JSON.Float "sparklines.pve_temp.min" }}–{{ .JSON.Float "sparklines.pve_temp.max" }}°C</div>
                     </div>
                     <svg class="hl-spark-svg" viewBox="0 0 240 58" preserveAspectRatio="none">
-                      <polygon points="{{ .JSON.String "sparklines.pve_temp.area_points" }}" fill="#38bdf8" fill-opacity="0.14"/>
-                      <polyline points="{{ .JSON.String "sparklines.pve_temp.line_points" }}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+                      <polygon points="{{ .JSON.String "sparklines.pve_temp.area_points" }}" fill="var(--hl-accent)" fill-opacity="0.16"/>
+                      <polyline points="{{ .JSON.String "sparklines.pve_temp.line_points" }}" fill="none" stroke="var(--hl-accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
                     </svg>
                     <div class="hl-spark-axis"><span>6h ago</span><span>axis {{ .JSON.Float "sparklines.pve_temp.axis_min" }}–{{ .JSON.Float "sparklines.pve_temp.axis_max" }}°C</span><span>now</span></div>
                   </div>
                   <div class="hl-spark-card">
                     <div class="hl-spark-head">
-                      <div><div class="hl-spark-label">Loki Log Rate</div><div class="hl-spark-val">{{ .JSON.Float "sparklines.logs_rate.current" }}<span style="font-size:13px; color:#667385;">/s</span></div></div>
+                      <div><div class="hl-spark-label">Loki Log Rate</div><div class="hl-spark-val">{{ .JSON.Float "sparklines.logs_rate.current" }}<span style="font-size:13px; color:var(--hl-dim);">/s</span></div></div>
                       <div class="hl-spark-range">6h range<br>{{ .JSON.Float "sparklines.logs_rate.min" }}–{{ .JSON.Float "sparklines.logs_rate.max" }}/s</div>
                     </div>
                     <svg class="hl-spark-svg" viewBox="0 0 240 58" preserveAspectRatio="none">
-                      <polygon points="{{ .JSON.String "sparklines.logs_rate.area_points" }}" fill="#10b981" fill-opacity="0.14"/>
-                      <polyline points="{{ .JSON.String "sparklines.logs_rate.line_points" }}" fill="none" stroke="#10b981" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+                      <polygon points="{{ .JSON.String "sparklines.logs_rate.area_points" }}" fill="var(--hl-ok)" fill-opacity="0.16"/>
+                      <polyline points="{{ .JSON.String "sparklines.logs_rate.line_points" }}" fill="none" stroke="var(--hl-ok)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
                     </svg>
                     <div class="hl-spark-axis"><span>6h ago</span><span>axis {{ .JSON.Float "sparklines.logs_rate.axis_min" }}–{{ .JSON.Float "sparklines.logs_rate.axis_max" }}/s</span><span>now</span></div>
                   </div>
@@ -460,67 +476,58 @@ pages:
                   <h2 class="hl-sec-title">Recovery objectives &amp; hardware health</h2>
                   <span class="hl-pill info">RTO · RPO · SMART</span>
                 </div>
-                <div class="hl-panel" style="padding:4px 18px;">
-                  <div class="hl-table-wrap">
-                    <table class="hl-table">
-                      <thead>
-                        <tr><th>Component</th><th>Target RTO</th><th>Proven Drill</th><th>Target RPO</th><th>Schedule (IST)</th></tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td><strong>PostgreSQL HA (CNPG)</strong></td>
-                          <td class="hl-mono">15 min</td>
-                          <td class="muted"><span class="hl-pill ok">130s</span> Isolated restore of <code>postgres-ha-v2-verified</code> from OCI S3 (27 Dec 2026); WAL archive verified live.</td>
-                          <td class="hl-mono">&lt; 5 min</td>
-                          <td class="hl-mono muted">Continuous + 03:00</td>
-                        </tr>
-                        <tr>
-                          <td><strong>Proxmox Host Configs</strong></td>
-                          <td class="hl-mono">30 min</td>
-                          <td class="muted"><span class="hl-pill ok">21s</span> <code>dr-drill-restic.sh</code> integrity + 5% read check + SHA-256 parity match.</td>
-                          <td class="hl-mono">24 h</td>
-                          <td class="hl-mono muted">04:00 daily</td>
-                        </tr>
-                        <tr>
-                          <td><strong>Worker App PVCs</strong></td>
-                          <td class="hl-mono">30 min</td>
-                          <td class="muted"><span class="hl-pill ok">Passed</span> Encrypted <code>restic</code> backups active across worker-01 &amp; worker-02 (all PVCs on NVMe).</td>
-                          <td class="hl-mono">24 h</td>
-                          <td class="hl-mono muted">04:10 / 04:15</td>
-                        </tr>
-                        <tr>
-                          <td><strong>K3s Control Plane</strong></td>
-                          <td class="hl-mono">30 min</td>
-                          <td class="muted"><span class="hl-pill ok">Passed</span> Atomic <code>sqlite3 .backup</code> of <code>state.db</code> + TLS + token to OCI S3.</td>
-                          <td class="hl-mono">24 h</td>
-                          <td class="hl-mono muted">04:20 daily</td>
-                        </tr>
-                        <tr>
-                          <td><strong>Dual-Key Secrets (SOPS)</strong></td>
-                          <td class="hl-mono">15 min</td>
-                          <td class="muted"><span class="hl-pill ok">Passed</span> Decrypted all 8 secrets with <code>SOPS_AGE_KEY_FILE=/dev/null</code> (pure GCP KMS recovery).</td>
-                          <td class="hl-mono">0 lost</td>
-                          <td class="hl-mono muted">Versioned in Git</td>
-                        </tr>
-                        <tr>
-                          <td><strong>Local VM Snapshots</strong></td>
-                          <td class="hl-mono">15 min</td>
-                          <td class="muted"><span class="hl-pill ok">Active</span> <code>vzdump</code> (<code>zstd=1</code>, <code>keep-last=3</code>) on local SATA cache only.</td>
-                          <td class="hl-mono">24 h</td>
-                          <td class="hl-mono muted">03:00 daily</td>
-                        </tr>
-                      </tbody>
-                    </table>
+                <div class="hl-panel" style="padding:10px 20px;">
+                  <div class="hl-rto-row hl-rto-head">
+                    <div>Component</div><div>Target RTO</div><div>Proven Drill</div><div>RPO</div><div>Schedule (IST)</div>
+                  </div>
+                  <div class="hl-rto-row">
+                    <div><strong>PostgreSQL HA</strong></div>
+                    <div class="hl-mono">15 min</div>
+                    <div class="hl-rto-proof hl-caption"><span class="hl-pill ok">130s</span> Isolated restore of <code>postgres-ha-v2-verified</code> from OCI S3 (27 Dec 2026); WAL archive live.</div>
+                    <div class="hl-mono">&lt; 5 min</div>
+                    <div class="hl-mono" style="color:var(--hl-muted);">Cont. + 03:00</div>
+                  </div>
+                  <div class="hl-rto-row">
+                    <div><strong>Proxmox Configs</strong></div>
+                    <div class="hl-mono">30 min</div>
+                    <div class="hl-rto-proof hl-caption"><span class="hl-pill ok">21s</span> <code>dr-drill-restic.sh</code> integrity + 5% read check + SHA-256 parity match.</div>
+                    <div class="hl-mono">24 h</div>
+                    <div class="hl-mono" style="color:var(--hl-muted);">04:00 daily</div>
+                  </div>
+                  <div class="hl-rto-row">
+                    <div><strong>Worker App PVCs</strong></div>
+                    <div class="hl-mono">30 min</div>
+                    <div class="hl-rto-proof hl-caption"><span class="hl-pill ok">Passed</span> Encrypted <code>restic</code> active on worker-01 &amp; worker-02 (healthy NVMe).</div>
+                    <div class="hl-mono">24 h</div>
+                    <div class="hl-mono" style="color:var(--hl-muted);">04:10 / 04:15</div>
+                  </div>
+                  <div class="hl-rto-row">
+                    <div><strong>K3s Control Plane</strong></div>
+                    <div class="hl-mono">30 min</div>
+                    <div class="hl-rto-proof hl-caption"><span class="hl-pill ok">Passed</span> Atomic <code>sqlite3 .backup</code> of <code>state.db</code> + TLS/token to OCI S3.</div>
+                    <div class="hl-mono">24 h</div>
+                    <div class="hl-mono" style="color:var(--hl-muted);">04:20 daily</div>
+                  </div>
+                  <div class="hl-rto-row">
+                    <div><strong>Dual-Key Secrets</strong></div>
+                    <div class="hl-mono">15 min</div>
+                    <div class="hl-rto-proof hl-caption"><span class="hl-pill ok">Passed</span> All 8 secrets decrypted via <code>SOPS_AGE_KEY_FILE=/dev/null</code> (pure GCP KMS).</div>
+                    <div class="hl-mono">0 lost</div>
+                    <div class="hl-mono" style="color:var(--hl-muted);">Git versioned</div>
+                  </div>
+                  <div class="hl-rto-row">
+                    <div><strong>Local VM Snapshots</strong></div>
+                    <div class="hl-mono">15 min</div>
+                    <div class="hl-rto-proof hl-caption"><span class="hl-pill ok">Active</span> <code>vzdump</code> (<code>zstd=1</code>, <code>keep-last=3</code>) on local SATA cache only.</div>
+                    <div class="hl-mono">24 h</div>
+                    <div class="hl-mono" style="color:var(--hl-muted);">03:00 daily</div>
                   </div>
                 </div>
 
-                <div class="hl-panel-tight" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; font-size:12px;">
-                  <span class="hl-pill ok">NVMe Healthy</span>
-                  <span class="hl-mono">{{ .JSON.Float "storage_and_hardware.nvme_wear_percent" }}% wear · {{ .JSON.Int "storage_and_hardware.nvme_temp_c" }}°C · 0 media errors</span>
-                  <span style="color:#334155;">|</span>
-                  <span class="hl-pill warn">SATA Cache Watch</span>
-                  <span class="hl-mono">{{ .JSON.Int "storage_and_hardware.sata_pending_sectors" }} pending · {{ .JSON.Int "storage_and_hardware.sata_uncorrectable_sectors" }} uncorr · {{ .JSON.Int "storage_and_hardware.sata_reallocated_sectors" }} realloc · {{ .JSON.Int "storage_and_hardware.sata_temp_c" }}°C</span>
-                  <span class="hl-caption">(zero live app data on SATA)</span>
+                <div class="hl-sep-strip">
+                  <span class="hl-sep-item"><span class="hl-pill ok">NVMe Healthy</span> <span class="hl-mono">{{ .JSON.Float "storage_and_hardware.nvme_wear_percent" }}% wear · {{ .JSON.Int "storage_and_hardware.nvme_temp_c" }}°C · 0 errors</span></span>
+                  <span class="hl-sep-item"><span class="hl-pill warn">SATA Cache Only</span> <span class="hl-mono">{{ .JSON.Int "storage_and_hardware.sata_pending_sectors" }} pend · {{ .JSON.Int "storage_and_hardware.sata_uncorrectable_sectors" }} uncorr · {{ .JSON.Int "storage_and_hardware.sata_reallocated_sectors" }} realloc · {{ .JSON.Int "storage_and_hardware.sata_temp_c" }}°C</span></span>
+                  <span class="hl-sep-item">Zero live app data on SATA</span>
                 </div>
               </div>
 
@@ -532,17 +539,13 @@ pages:
                   <h2 class="hl-sec-title">How the estate is watched</h2>
                   <span class="hl-pill">Design</span>
                 </div>
-                <div class="hl-panel" style="padding:4px 18px;">
-                  <div class="hl-table-wrap">
-                    <table class="hl-table">
-                      <tbody>
-                        <tr><td class="kv-key">Metrics</td><td class="muted">Prometheus on OCI Mumbai receives K3s <code>remote_write</code> and scrapes Proxmox exporters over Tailscale (30d / 20 GB retention on decoupled Block Volume).</td></tr>
-                        <tr><td class="kv-key">Logs</td><td class="muted">Fluent Bit ships filtered container logs (dropping <code>/healthz</code> &amp; <code>/ready</code>) to OCI Loki (14d TSDB retention); alerts if silent &gt; 30m.</td></tr>
-                        <tr><td class="kv-key">Alerts</td><td class="muted">Alertmanager routes 14 rules across 3 Discord channels (<code>#alerts-critical</code>, <code>#alerts-warning</code>, <code>#ops-info</code>) + 2m Watchdog heartbeat.</td></tr>
-                        <tr><td class="kv-key">Outside-in</td><td class="muted">Uptime Kuma + <code>oci-witness</code> probe public HTTPS routes every 60–120s independently of the home LAN.</td></tr>
-                        <tr><td class="kv-key">PITR Guard</td><td class="muted"><code>CnpgContinuousArchivingFailing</code> &amp; <code>CnpgBackupStale</code> catch broken WAL streams or missed backups automatically.</td></tr>
-                      </tbody>
-                    </table>
+                <div class="hl-panel" style="padding:4px 20px;">
+                  <div class="hl-kv-list">
+                    <div class="hl-kv-row"><div class="hl-kv-key">Metrics</div><div class="hl-kv-val">Prometheus on OCI Mumbai receives K3s <code>remote_write</code> and scrapes Proxmox exporters over Tailscale (30d / 20 GB on decoupled Block Volume).</div></div>
+                    <div class="hl-kv-row"><div class="hl-kv-key">Logs</div><div class="hl-kv-val">Fluent Bit ships filtered container logs (dropping <code>/healthz</code> &amp; <code>/ready</code>) to OCI Loki (14d TSDB); alerts if silent &gt; 30m.</div></div>
+                    <div class="hl-kv-row"><div class="hl-kv-key">Alerts</div><div class="hl-kv-val">Alertmanager routes 14 rules across 3 Discord channels (<code>#alerts-critical</code>, <code>#alerts-warning</code>, <code>#ops-info</code>) + 2m Watchdog heartbeat.</div></div>
+                    <div class="hl-kv-row"><div class="hl-kv-key">Outside-in</div><div class="hl-kv-val">Uptime Kuma + <code>oci-witness</code> probe public HTTPS routes every 60–120s independently of the home LAN.</div></div>
+                    <div class="hl-kv-row"><div class="hl-kv-key">PITR Guard</div><div class="hl-kv-val"><code>CnpgContinuousArchivingFailing</code> &amp; <code>CnpgBackupStale</code> catch broken WAL streams or missed backups automatically.</div></div>
                   </div>
                 </div>
               </div>
@@ -555,7 +558,7 @@ pages:
               <div class="hl-section">
                 <span class="hl-eyebrow">Running Versions</span>
                 <div class="hl-panel-tight">
-                  <div style="font-size:20px; font-weight:700; font-family:var(--font-mono); color:var(--hl-text);">17 <span style="font-size:12px; font-weight:500; color:var(--hl-dim);">pinned</span></div>
+                  <div style="font-size:22px; font-weight:700; font-family:var(--font-mono); color:var(--hl-text);">17 <span style="font-size:12px; font-weight:500; color:var(--hl-dim);">pinned</span></div>
                   <div class="hl-caption" style="margin:2px 0 10px;">active stack tags (no <code>:latest</code>)</div>
                   <div class="hl-ver-row"><span class="hl-ver-name">Proxmox VE</span><span class="hl-ver-tag">9.1.1</span></div>
                   <div class="hl-ver-row"><span class="hl-ver-name">K3s</span><span class="hl-ver-tag">v1.33.6+k3s1</span></div>
@@ -567,7 +570,7 @@ pages:
                   <div class="hl-ver-row"><span class="hl-ver-name">Fluent Bit</span><span class="hl-ver-tag">3.2.8</span></div>
                   <div class="hl-ver-row"><span class="hl-ver-name">cloudflared</span><span class="hl-ver-tag">2026.12.2</span></div>
                   <div class="hl-ver-row"><span class="hl-ver-name">Traefik</span><span class="hl-ver-tag">3.5.1</span></div>
-                  <div class="hl-ver-row"><span class="hl-ver-name">Glance</span><span class="hl-ver-tag">v0.7.10</span></div>
+                  <div class="hl-ver-row"><span class="hl-ver-name">Glance</span><span class="hl-ver-tag">v0.8.8</span></div>
                   <div class="hl-ver-row"><span class="hl-ver-name">n8n</span><span class="hl-ver-tag">2.41.6</span></div>
                   <div class="hl-ver-row"><span class="hl-ver-name">Paperless-ngx</span><span class="hl-ver-tag">3.5.1</span></div>
                   <div class="hl-ver-row"><span class="hl-ver-name">Kavita</span><span class="hl-ver-tag">0.9.1</span></div>
@@ -592,7 +595,7 @@ pages:
               </div>
 
   # ============================================================================
-  # PAGE 3: INFRASTRUCTURE — 3 Env Cards, Live Bars, Categorized Fleet
+  # PAGE 3: INFRASTRUCTURE — Equal-Height Cards, Unified Healthy Bars, Fleet
   # ============================================================================
   - name: Infrastructure
     columns:
@@ -616,15 +619,15 @@ pages:
                 </div>
 
                 <div class="hl-grid-3">
-                  <div class="hl-panel">
-                    <div class="hl-sec-head"><h3 class="hl-sec-title" style="font-size:15px;">Home Lab</h3><span class="hl-pill ok">Proxmox VE 9</span></div>
+                  <div class="hl-env-card">
+                    <div class="hl-sec-head"><h3 class="hl-sec-title" style="font-size:15.5px;">Home Lab</h3><span class="hl-pill ok">Proxmox VE 9</span></div>
                     <div class="hl-chip-row">
                       <span class="hl-chip">i5 · 4C/8T</span>
                       <span class="hl-chip">16 GB RAM</span>
                       <span class="hl-chip">256 GB NVMe</span>
                       <span class="hl-chip">1 TB Cache HDD</span>
                     </div>
-                    <p class="hl-caption">Runs 3-VM K3s cluster (<code>bpg/proxmox</code>, verified ACME TLS). Legacy VM 500 retired; NVMe pool at ~21% used.</p>
+                    <p class="hl-caption">Runs 3-VM K3s cluster (<code>bpg/proxmox</code>, verified ACME TLS). Legacy VM 500 retired; NVMe thin pool at ~21% used.</p>
                     <div class="hl-bar-group">
                       <div>
                         <div class="hl-bar-label"><span class="name">Cluster CPU</span><span class="val">{{ .JSON.Float "compute.k3s_cpu_percent" }}%</span></div>
@@ -641,40 +644,40 @@ pages:
                     </div>
                   </div>
 
-                  <div class="hl-panel">
-                    <div class="hl-sec-head"><h3 class="hl-sec-title" style="font-size:15px;">Oracle Cloud Mumbai</h3><span class="hl-pill ok">A1.Flex + 2 Micro</span></div>
+                  <div class="hl-env-card">
+                    <div class="hl-sec-head"><h3 class="hl-sec-title" style="font-size:15.5px;">Oracle Cloud Mumbai</h3><span class="hl-pill ok">A1.Flex + 2 Micro</span></div>
                     <div class="hl-chip-row">
                       <span class="hl-chip">2 OCPU / 12 GB</span>
                       <span class="hl-chip">50 GB obs vol</span>
                       <span class="hl-chip">2 × E2.1.Micro</span>
                       <span class="hl-chip">3 S3 buckets</span>
                     </div>
-                    <p class="hl-caption">Isolated DMZ &amp; Core VCN subnets. Hosts off-cluster observability, Glance Data Diode, Uptime Kuma, Witness &amp; Bastion.</p>
+                    <p class="hl-caption">Isolated DMZ &amp; Core VCN subnets. Hosts observability hub, Glance Data Diode, Uptime Kuma, Witness &amp; Bastion.</p>
                     <div class="hl-bar-group">
                       <div>
                         <div class="hl-bar-label"><span class="name">Core A1 Memory</span><span class="val">{{ .JSON.Float "compute.oci_memory_used_percent" }}%</span></div>
-                        <div class="hl-bar-track"><div class="hl-bar-fill {{ .JSON.String "compute.oci_memory_tone" }}" style="width:{{ .JSON.Float "compute.oci_memory_used_percent" }}%"></div></div>
+                        <div class="hl-bar-track"><div class="hl-bar-fill ok" style="width:{{ .JSON.Float "compute.oci_memory_used_percent" }}%"></div></div>
                       </div>
                       <div>
                         <div class="hl-bar-label"><span class="name">Core OS Disk</span><span class="val">{{ .JSON.Float "compute.oci_root_disk_percent" }}%</span></div>
-                        <div class="hl-bar-track"><div class="hl-bar-fill info" style="width:{{ .JSON.Float "compute.oci_root_disk_percent" }}%"></div></div>
+                        <div class="hl-bar-track"><div class="hl-bar-fill ok" style="width:{{ .JSON.Float "compute.oci_root_disk_percent" }}%"></div></div>
                       </div>
                       <div>
                         <div class="hl-bar-label"><span class="name">oci-data-obs (50 GB)</span><span class="val">{{ .JSON.Float "compute.oci_obs_disk_percent" }}%</span></div>
-                        <div class="hl-bar-track"><div class="hl-bar-fill info" style="width:{{ .JSON.Float "compute.oci_obs_disk_percent" }}%"></div></div>
+                        <div class="hl-bar-track"><div class="hl-bar-fill ok" style="width:{{ .JSON.Float "compute.oci_obs_disk_percent" }}%"></div></div>
                       </div>
                     </div>
                   </div>
 
-                  <div class="hl-panel">
-                    <div class="hl-sec-head"><h3 class="hl-sec-title" style="font-size:15px;">GCP &amp; Cloudflare Edge</h3><span class="hl-pill info">Control Plane</span></div>
+                  <div class="hl-env-card">
+                    <div class="hl-sec-head"><h3 class="hl-sec-title" style="font-size:15.5px;">GCP &amp; Cloudflare Edge</h3><span class="hl-pill info">Control Plane</span></div>
                     <div class="hl-chip-row">
                       <span class="hl-chip">Cloud KMS</span>
                       <span class="hl-chip">GCS tfstate</span>
                       <span class="hl-chip">WIF Drift CI</span>
                       <span class="hl-chip">e2-micro IPv6</span>
                     </div>
-                    <p class="hl-caption">GCP handles dual-key SOPS KMS (~$0.06/mo), Billing→Discord relay &amp; GCS remote state. Cloudflare handles WAF, SSO &amp; Pages docs.</p>
+                    <p class="hl-caption">GCP handles dual-key SOPS KMS (~$0.06/mo), Billing→Discord relay &amp; remote state. Cloudflare handles WAF, SSO &amp; Pages docs.</p>
                     <div class="hl-bar-group">
                       <div>
                         <div class="hl-bar-label"><span class="name">Free-Tier Guardrail</span><span class="val">100%</span></div>
@@ -701,7 +704,7 @@ pages:
                   <h2 class="hl-sec-title">Workload Fleet</h2>
                   <span class="hl-pill">Grouped by layer</span>
                 </div>
-                <div class="hl-panel" style="padding:4px 18px;">
+                <div class="hl-panel" style="padding:4px 20px;">
                   <div class="hl-table-wrap">
                     <table class="hl-table">
                       <thead>
@@ -725,7 +728,7 @@ pages:
               </div>
 
   # ============================================================================
-  # PAGE 4: NETWORK & ACCESS — Traffic Flow, Zones, Rules Matrix, Zero-Trust
+  # PAGE 4: NETWORK & ACCESS — Scrollable Animated Flow, Zones, Rules Matrix
   # ============================================================================
   - name: Network & Access
     columns:
@@ -746,24 +749,33 @@ pages:
                   <div class="hl-kpi"><div class="hl-kpi-label">SOPS Secrets</div><div class="hl-kpi-value">8<span> / 8</span></div><div class="hl-kpi-note">age + GCP Cloud KMS</div></div>
                 </div>
 
-                <img class="hl-svg-frame" src="/assets/homelab-traffic-flow.svg" alt="4 Active Animated Traffic & Control Flows" />
+                <div class="hl-sec-head">
+                  <span class="hl-eyebrow">4 Active Traffic &amp; Control Flows</span>
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <span class="hl-diagram-hint">Scroll sideways →</span>
+                    <a class="hl-pill" style="text-decoration:none;" href="/assets/homelab-traffic-flow.svg" target="_blank" rel="noopener">Open full size ↗</a>
+                  </div>
+                </div>
+                <div class="hl-diagram-scroll">
+                  <img class="hl-diagram-wide" src="/assets/homelab-traffic-flow.svg" alt="4 Active Animated Traffic & Control Flows" />
+                </div>
 
                 <div class="hl-grid-3">
                   <div class="hl-panel">
-                    <div class="hl-sec-head"><h3 class="hl-sec-title" style="font-size:14.5px;">On-Prem Zone</h3><span class="hl-pill info">CGNAT</span></div>
+                    <div class="hl-sec-head" style="margin-bottom:8px;"><h3 class="hl-sec-title" style="font-size:14.5px;">On-Prem Zone</h3><span class="hl-pill info">CGNAT</span></div>
                     <p class="hl-caption">Zero inbound NAT or router port-forwards. Public web enters solely through outbound QUIC tunnels; pods enforce <code>NetworkPolicy</code> isolation.</p>
                   </div>
                   <div class="hl-panel">
-                    <div class="hl-sec-head"><h3 class="hl-sec-title" style="font-size:14.5px;">OCI Mumbai VCN</h3><span class="hl-pill info">DMZ + Core</span></div>
+                    <div class="hl-sec-head" style="margin-bottom:8px;"><h3 class="hl-sec-title" style="font-size:14.5px;">OCI Mumbai VCN</h3><span class="hl-pill info">DMZ + Core</span></div>
                     <p class="hl-caption">Separate subnets for Uptime Kuma (DMZ) and Observability/Witness (Core NSG). Prometheus/Alertmanager/Loki bind strictly to Tailscale interface.</p>
                   </div>
                   <div class="hl-panel">
-                    <div class="hl-sec-head"><h3 class="hl-sec-title" style="font-size:14.5px;">GCP &amp; Edge Zone</h3><span class="hl-pill ok">IPv6 + IAP</span></div>
+                    <div class="hl-sec-head" style="margin-bottom:8px;"><h3 class="hl-sec-title" style="font-size:14.5px;">GCP &amp; Edge Zone</h3><span class="hl-pill ok">IPv6 + IAP</span></div>
                     <p class="hl-caption">Standby <code>e2-micro</code> has zero external IPv4 (IAP SSH only). Cloud Run billing relay is private IAM-authenticated Pub/Sub push.</p>
                   </div>
                 </div>
 
-                <div class="hl-panel" style="padding:4px 18px;">
+                <div class="hl-panel" style="padding:4px 20px;">
                   <div class="hl-sec-head" style="padding:12px 0 6px;">
                     <span class="hl-eyebrow">Who may talk to whom (by role)</span>
                     <span class="hl-pill">Least privilege</span>
@@ -791,7 +803,7 @@ pages:
               </div>
 
   # ============================================================================
-  # PAGE 5: DOCS — All 16 ADRs in even 4x4 grid + Handbook / Runbooks
+  # PAGE 5: DOCS — 4 Portal Cards, Even 4x4 ADR Grid, Scrollable Diagram Carousel
   # ============================================================================
   - name: Docs
     columns:
@@ -814,7 +826,7 @@ pages:
 
                 <div class="hl-sec-head" style="margin-top:8px;">
                   <span class="hl-eyebrow">Architecture Decision Records (ADR-001 through ADR-016)</span>
-                  <a class="hl-btn" style="padding:4px 10px; font-size:11px;" href="https://docs.vijaysingh.cloud/adr/" target="_blank" rel="noopener">Read all ADRs ↗</a>
+                  <a class="hl-btn" style="padding:5px 11px; font-size:11.5px;" href="https://docs.vijaysingh.cloud/adr/" target="_blank" rel="noopener">Read all ADRs ↗</a>
                 </div>
                 <div class="hl-grid-4">
                   <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/#adr-001" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-001</div><div class="hl-adr-title">Proxmox VE Bare-Metal Virtualization</div><div class="hl-adr-sub">Isolated logical zones</div></a>
@@ -833,5 +845,22 @@ pages:
                   <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/#adr-014" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-014</div><div class="hl-adr-title">Progressive Delivery Scoping</div><div class="hl-adr-sub">No unnecessary canary overhead</div></a>
                   <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/#adr-015" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-015</div><div class="hl-adr-title">Retire ops-center VM</div><div class="hl-adr-sub">S3 remote state + direct CLI</div></a>
                   <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/#adr-016" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-016</div><div class="hl-adr-title">Academy / Lab Zone Purge</div><div class="hl-adr-sub">Clean production focus</div></a>
+                </div>
+
+                <div class="hl-sec-head" style="margin-top:8px;">
+                  <span class="hl-eyebrow">Diagrams Carousel (swipe or scroll horizontally)</span>
+                  <span class="hl-pill">2 vector SVGs</span>
+                </div>
+                <div class="hl-carousel">
+                  <div class="hl-carousel-slide">
+                    <div class="hl-diagram-scroll">
+                      <img class="hl-diagram-wide" src="/assets/homelab-architecture.svg" alt="Homelab-Ops Architecture Diagram" />
+                    </div>
+                  </div>
+                  <div class="hl-carousel-slide">
+                    <div class="hl-diagram-scroll">
+                      <img class="hl-diagram-wide" src="/assets/homelab-traffic-flow.svg" alt="Homelab-Ops Animated Traffic Flow Diagram" />
+                    </div>
+                  </div>
                 </div>
               </div>

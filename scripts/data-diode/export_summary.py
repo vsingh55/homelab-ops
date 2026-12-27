@@ -280,11 +280,15 @@ def build_summary(prom_url: str, timeout: int = 8, include_probes: bool = True) 
 
     oci = local_oci_vitals()
     ist = dt.timezone(dt.timedelta(hours=5, minutes=30))
-    now_ist = dt.datetime.now(tz=ist).strftime("%Y-%m-%d %H:%M IST")
-    now_short = dt.datetime.now(tz=ist).strftime("%H:%M IST")
+    now_utc = dt.datetime.now(tz=dt.timezone.utc)
+    now_ist = now_utc.astimezone(ist).strftime("%Y-%m-%d %H:%M IST")
+    now_short = now_utc.astimezone(ist).strftime("%H:%M IST")
+    generated_at = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
 
     return {
         "schema": "homelab-data-diode-v2",
+        "generated_at": generated_at,
+        "fresh": True,
         "updated_ist": now_ist,
         "updated_short": now_short,
         "observer_location": "OCI Mumbai",
