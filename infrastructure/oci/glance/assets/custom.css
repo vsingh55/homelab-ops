@@ -47,15 +47,27 @@
   }
 }
 
-/* Glance Theme Picker labels & split chip */
-.theme-preset {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+/* Glance Theme Picker labels strictly inside popover, positioned below each swatch */
+.theme-choices {
+  padding-bottom: 18px;
 }
-.theme-preset[data-key="default"]::after       { content: "Auto"; font-size: 11px; color: var(--hl-muted); }
-.theme-preset[data-key="default-dark"]::after  { content: "Dark"; font-size: 11px; color: var(--hl-muted); }
-.theme-preset[data-key="default-light"]::after { content: "Light"; font-size: 11px; color: var(--hl-muted); }
+.theme-choices .theme-preset {
+  position: relative;
+}
+.theme-choices .theme-preset::after {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--hl-muted);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.theme-choices .theme-preset[data-key="default"]::after       { content: "Auto"; }
+.theme-choices .theme-preset[data-key="default-dark"]::after  { content: "Dark"; }
+.theme-choices .theme-preset[data-key="default-light"]::after { content: "Light"; }
 
 body, .widget, .header, .nav {
   font-family: var(--font-sans) !important;

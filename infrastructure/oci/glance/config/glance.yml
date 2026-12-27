@@ -327,11 +327,11 @@ pages:
                   <span class="hl-eyebrow">Architecture · Everything drawn runs today</span>
                   <div style="display:flex; align-items:center; gap:10px;">
                     <span class="hl-diagram-hint">Scroll sideways →</span>
-                    <a class="hl-pill" style="text-decoration:none;" href="/assets/homelab-architecture.svg" target="_blank" rel="noopener">Open full size ↗</a>
+                    <a class="hl-pill" style="text-decoration:none;" href="/assets/homelab-architecture.svg?v=20261228" target="_blank" rel="noopener">Open full size ↗</a>
                   </div>
                 </div>
                 <div class="hl-diagram-scroll">
-                  <img class="hl-diagram-wide" src="/assets/homelab-architecture.svg" alt="Homelab-Ops Hybrid-Cloud Architecture" />
+                  <img class="hl-diagram-wide" src="/assets/homelab-architecture.svg?v=20261228" alt="Homelab-Ops Hybrid-Cloud Architecture" />
                 </div>
               </div>
 
@@ -524,7 +524,7 @@ pages:
                   </div>
                 </div>
 
-                <div class="hl-sep-strip">
+                <div class="hl-sep-strip" style="margin-bottom:10px;">
                   <span class="hl-sep-item"><span class="hl-pill ok">NVMe Healthy</span> <span class="hl-mono">{{ .JSON.Float "storage_and_hardware.nvme_wear_percent" }}% wear · {{ .JSON.Int "storage_and_hardware.nvme_temp_c" }}°C · 0 errors</span></span>
                   <span class="hl-sep-item"><span class="hl-pill warn">SATA Cache Only</span> <span class="hl-mono">{{ .JSON.Int "storage_and_hardware.sata_pending_sectors" }} pend · {{ .JSON.Int "storage_and_hardware.sata_uncorrectable_sectors" }} uncorr · {{ .JSON.Int "storage_and_hardware.sata_reallocated_sectors" }} realloc · {{ .JSON.Int "storage_and_hardware.sata_temp_c" }}°C</span></span>
                   <span class="hl-sep-item">Zero live app data on SATA</span>
@@ -753,11 +753,11 @@ pages:
                   <span class="hl-eyebrow">4 Active Traffic &amp; Control Flows</span>
                   <div style="display:flex; align-items:center; gap:10px;">
                     <span class="hl-diagram-hint">Scroll sideways →</span>
-                    <a class="hl-pill" style="text-decoration:none;" href="/assets/homelab-traffic-flow.svg" target="_blank" rel="noopener">Open full size ↗</a>
+                    <a class="hl-pill" style="text-decoration:none;" href="/assets/homelab-traffic-flow.svg?v=20261228" target="_blank" rel="noopener">Open full size ↗</a>
                   </div>
                 </div>
                 <div class="hl-diagram-scroll">
-                  <img class="hl-diagram-wide" src="/assets/homelab-traffic-flow.svg" alt="4 Active Animated Traffic & Control Flows" />
+                  <img class="hl-diagram-wide" src="/assets/homelab-traffic-flow.svg?v=20261228" alt="4 Active Animated Traffic & Control Flows" />
                 </div>
 
                 <div class="hl-grid-3">
@@ -854,12 +854,12 @@ pages:
                 <div class="hl-carousel">
                   <div class="hl-carousel-slide">
                     <div class="hl-diagram-scroll">
-                      <img class="hl-diagram-wide" src="/assets/homelab-architecture.svg" alt="Homelab-Ops Architecture Diagram" />
+                      <img class="hl-diagram-wide" src="/assets/homelab-architecture.svg?v=20261228" alt="Homelab-Ops Architecture Diagram" />
                     </div>
                   </div>
                   <div class="hl-carousel-slide">
                     <div class="hl-diagram-scroll">
-                      <img class="hl-diagram-wide" src="/assets/homelab-traffic-flow.svg" alt="Homelab-Ops Animated Traffic Flow Diagram" />
+                      <img class="hl-diagram-wide" src="/assets/homelab-traffic-flow.svg?v=20261228" alt="Homelab-Ops Animated Traffic Flow Diagram" />
                     </div>
                   </div>
                 </div>
