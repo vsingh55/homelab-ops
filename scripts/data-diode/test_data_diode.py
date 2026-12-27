@@ -48,6 +48,8 @@ class DataDiodeSanitizerTests(unittest.TestCase):
             MOD.prom_scalar = lambda _u, q, timeout=8: 1798392473.0 if "last_available_backup_timestamp" in q else 1.0
             summary = MOD.build_summary("http://127.0.0.1:9090")
             self.assertIsNone(summary["disaster_recovery"]["cnpg_last_backup_age_hours"])
+            self.assertEqual(summary["disaster_recovery"]["cnpg_rto_baseline_seconds"], 130)
+            MOD.assert_sanitized(summary)
         finally:
             MOD.prom_scalar = orig
 

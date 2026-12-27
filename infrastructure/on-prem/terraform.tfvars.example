@@ -18,25 +18,31 @@ proxmox_api_token_secret = ""
 ssh_key = ""
 
 # ==========================================================
-# ZONE P: PRODUCTION (APPLICATION PLANE)
+# 3-VM MULTI-NODE K3S CLUSTER (LIVE)
 # ==========================================================
 
-k3s_prod_config = {
-  # The unique VM ID in Proxmox (e.g., 500).
-  vmid = 0
-  
-  # Static IP address for the Production K3s node.
-  ip = ""
-  
-  # Number of CPU cores to allocate.
-  cores = 0
-  
-  # RAM allocation in MB.
-  memory = 0
-  
-  # Disk size string (e.g., "20G").
-  disk_size = ""
-  
-  # Boolean (true/false). Should likely be true for production workloads.
-  onboot = false
+enable_multinode = true
+
+multinode_vms = {
+  "k3s-control-01" = {
+    vmid         = 501
+    ip           = "<CONTROL_NODE_IP>"
+    cores        = 2
+    memory       = 3072
+    disk_size_gb = 20
+  }
+  "k3s-worker-01" = {
+    vmid         = 502
+    ip           = "<WORKER_1_IP>"
+    cores        = 2
+    memory       = 4864
+    disk_size_gb = 30
+  }
+  "k3s-worker-02" = {
+    vmid         = 503
+    ip           = "<WORKER_2_IP>"
+    cores        = 2
+    memory       = 4864
+    disk_size_gb = 30
+  }
 }

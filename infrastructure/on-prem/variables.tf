@@ -51,22 +51,10 @@ variable "gateway_ip" {
 # ==============================================
 # Resource Configurations
 # ==============================================
-variable "k3s_prod_config" {
-  description = "Configuration for the existing single-node Production K3s VM (vmid 500)."
-  type = object({
-    vmid      = number
-    ip        = string
-    cores     = number
-    memory    = number
-    disk_size = string
-    onboot    = bool
-  })
-}
-
 variable "enable_multinode" {
-  description = "Enable Phase 6.3 3-VM K3s rollout (k3s-control-01 + 2 workers)."
+  description = "Enable Phase 6.3 3-VM K3s topology (k3s-control-01 + 2 workers)."
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "multinode_vms" {

@@ -70,7 +70,7 @@
   <rect x="820" y="494" width="320" height="140" rx="8" fill="#064e3b" stroke="#34d399" stroke-width="1"/>
   <text x="836" y="518" fill="#6ee7b7" font-size="13" font-weight="700">OCI Object Storage (&lt; 20 GB Free Tier)</text>
   <text x="836" y="542" fill="#d1fae5" font-size="12">• homelab-cnpg-immutable (versioned + 14d rule)</text>
-  <text x="836" y="564" fill="#d1fae5" font-size="12">  CNPG Barman WAL + daily backups (RTO 182s)</text>
+  <text x="836" y="564" fill="#d1fae5" font-size="12">  CNPG Barman WAL + daily backups (RTO 130s)</text>
   <text x="836" y="588" fill="#d1fae5" font-size="12">• homelab-backups (restic, 04:00 / 04:10 IST)</text>
   <text x="836" y="610" fill="#d1fae5" font-size="12">  PVE + 3 K3s nodes (04:00–04:20 IST, RTO 21s)</text>
 
