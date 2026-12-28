@@ -4,7 +4,7 @@ services:
     container_name: uptime-kuma
     restart: always
     volumes:
-      - ./uptime-kuma-data:/app/data
+      - ./data:/app/data
     ports:
       - "127.0.0.1:3001:3001"
     environment:
@@ -26,5 +26,6 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./caddy_data:/data
       - ./caddy_config:/config
+      - ./caddy_logs:/var/log/caddy
     depends_on:
       - uptime-kuma
