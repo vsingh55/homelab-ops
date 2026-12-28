@@ -1,120 +1,56 @@
-# 03. Kubernetes & K3s Cluster Architecture
+# 03. K3s Cluster Architecture
 
-> **Platform Standard:** 3-VM Multi-Node Production Kubernetes (CNCF Certified K3s `v1.33.6+k3s1`)  
-> **Nodes:** `k3s-control-01` (VM 501, SQLite, `NoSchedule`) • `k3s-worker-01` (VM 502) • `k3s-worker-02` (VM 503)  
-> **Compute Budget:** `3,072 MiB` CP + `2 × 4,864 MiB` Workers (`2 vCPU` each, Ubuntu 24.04 LTS)  
-> **Runtime Engine:** containerd with native cgroups v2 & `eviction-hard=memory.available<250Mi`  
+The cluster runs **K3s `v1.33.6+k3s1`** across three Ubuntu 24.04 VMs on Proxmox VE 9, managed declaratively by **Flux CD v2** (public HTTPS `GitRepository` polled every `1m`, `Kustomization` reconciled every `10m`, `prune: true`).
 
----
-
-## 1. Cluster Overview & Engineering Rationale
-
-The core application platform runs on **K3s**, a lightweight, fully compliant Kubernetes distribution optimized for resource efficiency, operational simplicity, and low memory footprint:
-
-| Architectural Component | Engine / Implementation | Engineering Rationale |
-| :--- | :--- | :--- |
-| **Control Plane Datastore** | Embedded SQLite Datastore | Eliminates the 500MB+ RAM overhead of running a full etcd cluster on a single node, while providing atomic transaction guarantees and instant recovery. |
-| **Container Runtime** | `containerd` v1.7+ | Industry-standard OCI runtime enforcing strict cgroup v2 memory limits and CPU throttling across all pods. |
-| **Network CNI** | Flannel (Host-Gateway / VXLAN) | Minimal overhead container networking providing seamless pod-to-pod routing across cluster namespaces. |
-| **Ingress Controller** | Embedded Traefik Ingress Controller | Lightweight reverse proxy terminating in-cluster routing from the `cloudflared` edge daemon to Kubernetes Services. |
-| **Storage Provisioner** | Rancher Local Path Provisioner | Dynamically provisions PersistentVolumes directly on host NVMe and SATA block mounts with zero distributed storage overhead. |
-| **Continuous Delivery** | Flux CD v2 (GitOps) | Reconciles cluster state every 5 minutes directly from [`kubernetes/bootstrap/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/bootstrap), decrypting secrets in-memory via [`.sops.yaml`](https://github.com/vsingh55/homelab-ops/blob/main/.sops.yaml). |
+![Proxmox VE 9 3-VM K3s topology](../diagrams/k3s-3vm-topology.svg)
 
 ---
 
-## 2. Namespace Topology & Isolation
+## Node Roles
 
-The cluster isolates platform infrastructure from end-user workloads using strict namespace boundaries:
+| Node | VM | Spec | Key Traits |
+| :--- | :--- | :--- | :--- |
+| **`k3s-control-01`** | VM 501 | `2 vCPU`, `3,072 MiB`, `20 GB` thin NVMe | Embedded SQLite (saves ~500 MiB vs etcd), tainted `CriticalAddonsOnly=true:NoSchedule`, `eviction-hard=memory.available<250Mi` |
+| **`k3s-worker-01`** | VM 502 | `2 vCPU`, `4,864 MiB`, `30 GB` thin NVMe | Runs `cloudflared #1`, `traefik #1`, `postgres-ha` peer, `homepage`, `miniflux`, `linkding`, `ryot`, `prom-agent`, `kwatch` |
+| **`k3s-worker-02`** | VM 503 | `2 vCPU`, `4,864 MiB`, `30 GB` thin NVMe | Runs `cloudflared #2`, `traefik #2`, `postgres-ha` peer, `n8n`, `paperless-ngx` + Redis, `bookorbit` (Kavita) |
 
-```mermaid
-flowchart TD
-    subgraph K3sCluster["3-VM K3s Cluster Architecture"]
-        direction TB
-
-        subgraph NS_Cloudflared["Namespace: cloudflared & kube-system"]
-            CF_Daemon["cloudflared (2/2 HA) → Traefik (2/2 HA)\n(required podAntiAffinity across both workers)"]
-        end
-
-        subgraph NS_Flux["Namespace: flux-system (GitOps Engine)"]
-            Flux_Source["Source Controller\n(GitRepository Sync 1m)"]
-            Flux_Kust["Kustomize Controller\n(SOPS age Decryption 10m)"]
-        end
-
-        subgraph NS_Platform["Platform Namespaces (platform / monitoring-agent / kwatch)"]
-            direction LR
-            Agents["prom-agent + fluent-bit\n(remote_write → OCI)"]
-            KWatch["kwatch Event Watcher"]
-            Homepage["Homepage (hub)"]
-        end
-
-        subgraph NS_Database["Namespace: database (Stateful Persistence)"]
-            CNPG_Op["CloudNativePG Operator"]
-            PG_Cluster["postgres-ha (2/2 HA across workers)\n(NVMe local-path + OCI Barman PITR)"]
-        end
-
-        subgraph NS_Apps["Workload Namespaces (automation / documents / media / productivity / health)"]
-            direction LR
-            n8n["n8n (worker-02)"]
-            Paperless["Paperless OCR (worker-02)"]
-            BookOrbit["BookOrbit (worker-02)"]
-            Miniflux["Miniflux RSS (worker-01)"]
-            Linkding["Linkding (worker-01)"]
-            Ryot["Ryot Tracker (worker-01)"]
-        end
-    end
-
-    CF_Daemon -->|Forward Ingress Traffic| NS_Platform
-    CF_Daemon -->|Forward Ingress Traffic| NS_Apps
-    NS_Flux -. "Reconciles Foundation" .-> NS_Platform
-    NS_Flux -. "Reconciles Database" .-> NS_Database
-    NS_Flux -. "Reconciles Workloads" .-> NS_Apps
-    NS_Apps <-->|TCP 5432 Direct Queries| PG_Cluster
-```
+> **Why HA pods matter even on one physical box:** `cloudflared` (`2/2`), `traefik` (`2/2`), and `postgres-ha` (`2/2`) use `required` `podAntiAffinity` across both workers with `maxUnavailable: 1, maxSurge: 0` (for ingress) so draining one worker for Ubuntu kernel updates keeps web apps and Postgres online without downtime. They do **not** protect against losing the physical Mini PC.
 
 ---
 
-## 3. Production Workload Fleet Inventory
+## Core Components
 
-| Workload Name | Namespace | In-Repo Manifests | Public Ingress URL | Storage Tier | Workload Function |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Homepage** | `platform` | [`kubernetes/platform/homepage/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/homepage) | `https://hub.vijaysingh.cloud` | Stateless | Centralized platform navigation portal and internal health board (`worker-01`). |
-| **Platform Docs** | *(Edge)* | Cloudflare Pages (`docs-pages.yml`) | `https://docs.vijaysingh.cloud` | Edge CDN | Material MkDocs documentation portal (always up during home outages). |
-| **PostgreSQL** | `database` | [`kubernetes/platform/postgres-operator/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/platform/postgres-operator) | Internal Service Only | NVMe (`local-path`) | CloudNativePG `2/2` cluster split across `worker-01`/`worker-02` with dedicated app DBs & OCI WAL PITR. |
-| **Paperless-ngx** | `documents` | [`kubernetes/apps/paperless/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/paperless) | `https://ocr.vijaysingh.cloud` | NVMe (`local-path`) | Document indexing, OCR, and searchable archive (`worker-02`). |
-| **n8n** | `automation` | [`kubernetes/apps/n8n/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/n8n) | `https://hooks.vijaysingh.cloud` | NVMe (`local-path`) | Event-driven workflow automation engine and webhook handler (`worker-02`). |
-| **Kavita (BookOrbit)** | `media` | [`kubernetes/apps/bookorbit/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/bookorbit) | `https://books.vijaysingh.cloud` | NVMe (`local-path`) | Digital book catalog, metadata fetcher, and reading companion (`worker-02`). |
-| **Miniflux** | `productivity` | [`kubernetes/apps/miniflux/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/miniflux) | `https://rss.vijaysingh.cloud` | Stateless (PG) | Lightweight RSS reader (`worker-01`). |
-| **Linkding** | `productivity` | [`kubernetes/apps/linkding/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/linkding) | `https://links.vijaysingh.cloud` | NVMe (`local-path`) | Minimalist bookmark manager (`worker-01`). |
-| **Ryot** | `health` | [`kubernetes/apps/ryot/`](https://github.com/vsingh55/homelab-ops/tree/main/kubernetes/apps/ryot) | `https://health.vijaysingh.cloud` | NVMe (`local-path`) | Personal life-tracking and fitness metrics tracker (`worker-01`). |
+- **CNI:** Flannel (default K3s overlay).
+- **Ingress:** Traefik (`2/2` workers only, `dashboard: false`, `persistence: false`) receiving internal HTTP `:80` from `cloudflared` (`2/2`).
+- **Database:** CloudNativePG (`chart 0.29.2`, operator `1.30.2`) running `postgres-ha` (`2/2`) with dedicated DBs/roles for `n8n`, `paperless`, `miniflux`, and `ryot`.
+- **Storage:** Rancher `local-path` on healthy NVMe for every active PVC.
+- **Monitoring agents:** Lean `prometheus-agent` (`remote_write`), `kube-state-metrics`, `node-exporter`, and `fluent-bit` (drops `/healthz` and `/ready`) shipping over Tailscale to OCI Mumbai.
+- **Notifications:** `flux-notifications` + `kwatch` post sync and pod-crash events to Discord `#ops-info` / `#alerts-critical`.
+- **Docs:** Moved off K3s to Cloudflare Pages (`docs-pages.yml`), removing `KUBECONFIG` secrets from GitHub Actions.
 
 ---
 
-## 4. Storage Provisioning inside Kubernetes
+## GitOps Delivery Flow
 
-All active PersistentVolumeClaims run on healthy NVMe flash via Rancher `local-path` (with aging 1 TB SATA HDD kept strictly for regenerable local `vzdump` cache under the `₹0.00` hardware constraint):
+![GitOps Delivery, CI Gates & Dual-Key SOPS Pipeline](../diagrams/gitops-sops-pipeline.svg)
 
-| Storage Class | Physical Media | Path on Worker Nodes | Workloads Bound | IOPS Profile |
+---
+
+## Workload Fleet (Auto-Generated)
+
+<!-- BEGIN_AUTO:APP_FLEET -->
+| Component | Namespace | Pinned Image | Public Hostname | StorageClass |
 | :--- | :--- | :--- | :--- | :--- |
-| **`local-path`** (Default) | 256GB NVMe SSD | `/var/lib/rancher/k3s/storage` | `postgres-ha-1/2`, `paperless-pvc`, `n8n-pvc`, `bookorbit-pvc`, `linkding-pvc`, `ryot-pvc`. | High Random Read/Write (>150k IOPS) |
-
----
-
-## 5. In-Cluster Self-Healing & Event Monitoring
-
-To ensure complete operational visibility into container health, the `platform` namespace runs **`kwatch`**:
-
-```mermaid
-flowchart LR
-    KubeAPI["Kubernetes API Event Stream"]
-    KWatchPod["kwatch Event Watcher\n(platform namespace)"]
-    FilterEngine["Event Classifier & Filter\n(OOMKilled, CrashLoopBackOff)"]
-    DiscordNotification["Discord Webhooks\n(#alerts-critical / #alerts-warning / #ops-info)"]
-
-    KubeAPI -->|Watch Pod Events| KWatchPod
-    KWatchPod --> FilterEngine
-    FilterEngine -->|Dispatch Detailed Crash Dump| DiscordNotification
-```
-
-- **Instant Alert Dispatch:** Monitors all pod status changes across every namespace; alerts dispatch within 3 seconds of a crash.
-- **Log Extraction:** Automatically captures the last 50 lines of container stdout/stderr before restart, enabling immediate triage without requiring manual `kubectl logs` commands.
-- **Operator Integration:** Works alongside CloudNativePG automated failover to guarantee immediate notice of database failover events.
+| `apps/bookorbit` | `media` | `docker.io/jvmilazz0/kavita:0.9.1@sha256:31181a32f0dd…` | `books.vijaysingh.cloud` | `local-path` |
+| `apps/linkding` | `productivity` | `docker.io/sissbruecker/linkding:1.47.0@sha256:e35cb50e0581…` | `links.vijaysingh.cloud` | `local-path` |
+| `apps/miniflux` | `productivity` | `docker.io/miniflux/miniflux:2.3.7@sha256:7dee4a95e5b8…` | `rss.vijaysingh.cloud` | — |
+| `apps/n8n` | `automation` | `docker.io/n8nio/n8n:2.41.6@sha256:87e0bab2c931…` | `hooks.vijaysingh.cloud` | `local-path` |
+| `apps/paperless` | `documents` | `docker.io/library/redis:7.4.11-alpine@sha256:858f009f9709…`<br>`ghcr.io/paperless-ngx/paperless-ngx:3.5.1@sha256:8508853b8a0f…` | `ocr.vijaysingh.cloud` | `local-path` |
+| `apps/ryot` | `health` | `ghcr.io/ignisda/ryot:v10.7.1@sha256:9c3fd6f34fe3…` | `health.vijaysingh.cloud` | `local-path` |
+| `platform/cloudflared` | `cloudflared` | `docker.io/cloudflare/cloudflared:2026.12.2@sha256:1984c699f486…` | — | — |
+| `platform/flux-notifications` | `cnpg-system`, `flux-system` | *(Helm/CRD)* | — | — |
+| `platform/homepage` | `platform` | `ghcr.io/gethomepage/homepage:v2.9.1@sha256:62d91aa40aaa…` | `hub.vijaysingh.cloud` | — |
+| `platform/kwatch` | `kwatch` | `ghcr.io/abahmed/kwatch:v0.10.5@sha256:99db6a2cd103…` | — | — |
+| `platform/monitoring-agent` | `monitoring-agent` | `cr.fluentbit.io/fluent/fluent-bit:3.2.8`<br>`prom/node-exporter:v1.9.0` | — | — |
+| `platform/postgres-operator` | `database`, `flux-system` | *(Helm/CRD)* | — | — |
+<!-- END_AUTO:APP_FLEET -->

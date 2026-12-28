@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" font-family="Inter, ui-sans-serif, system-ui, sans-serif">
+  <defs>
+    <linearGradient id="k3_bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <marker id="k3_arrowSky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="k3_arrowIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#818cf8"/>
+    </marker>
+    <marker id="k3_arrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#34d399"/>
+    </marker>
+    <marker id="k3_arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="k3_arrowSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="660" rx="16" fill="url(#k3_bg)"/>
+  <text x="40" y="46" fill="#f1f5f9" font-size="22" font-weight="700">Proxmox VE 9 — 3-VM K3s Topology, Memory Fencing &amp; Storage</text>
+  <text x="40" y="68" fill="#94a3b8" font-size="12">Single Intel Core i5 Mini PC (4C/8T • 15,869 MiB usable DDR4) • Legacy VM 500 retired • All live PVCs on healthy NVMe</text>
+
+  <!-- Outer Host Box -->
+  <rect x="40" y="96" width="1120" height="534" rx="14" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+  <text x="64" y="124" fill="#cbd5e1" font-size="13" font-weight="700">HOST: pve (Proxmox VE 9.1.1 • Kernel 6.17.2 • LVM/ext4 • ACME TLS pve.vijaysingh.cloud)</text>
+  <text x="64" y="143" fill="#94a3b8" font-size="11">99-pve-fencing.conf (swappiness=10, dirty_ratio=10, overcommit=0) • unattended-upgrades • Tailscale-only exporters (:9100 / :9633 / :9221)</text>
+
+  <!-- RAM Budget Bar (15,869 MiB total) -->
+  <text x="64" y="176" fill="#94a3b8" font-size="11.5" font-weight="600">RAM ALLOCATION — 15,869 MiB USABLE (12,800 MiB VMs • 3,069 MiB Proxmox host + QEMU overhead)</text>
+  <rect x="64" y="186" width="1072" height="28" rx="6" fill="#1e293b"/>
+  <rect x="64" y="186" width="208" height="28" rx="6" fill="#6366f1"/>
+  <rect x="272" y="186" width="328" height="28" fill="#0284c7"/>
+  <rect x="600" y="186" width="328" height="28" fill="#0ea5e9"/>
+  <rect x="928" y="186" width="208" height="28" rx="6" fill="#334155"/>
+  <text x="168" y="205" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="600">control-01 · 3,072 MiB</text>
+  <text x="436" y="205" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="600">worker-01 · 4,864 MiB</text>
+  <text x="764" y="205" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="600">worker-02 · 4,864 MiB</text>
+  <text x="1032" y="205" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="600">PVE + QEMU · ~3.0 GiB</text>
+
+  <!-- Connector lines (BEHIND VM boxes) -->
+  <path d="M 380 345 L 418 345" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4,3" fill="none" marker-end="url(#k3_arrowSky)"/>
+  <path d="M 754 345 L 792 345" stroke="#10b981" stroke-width="2" stroke-dasharray="4,3" fill="none" marker-start="url(#k3_arrowEmerald)" marker-end="url(#k3_arrowEmerald)"/>
+  <path d="M 222 456 L 222 496" stroke="#818cf8" stroke-width="2" fill="none" marker-end="url(#k3_arrowIndigo)"/>
+  <path d="M 586 456 L 586 496" stroke="#38bdf8" stroke-width="2" fill="none" marker-end="url(#k3_arrowSky)"/>
+  <path d="M 964 456 L 964 496" stroke="#38bdf8" stroke-width="2" fill="none" marker-end="url(#k3_arrowSky)"/>
+
+  <!-- VM 501: Control Plane -->
+  <rect x="64" y="238" width="316" height="218" rx="10" fill="#162032" stroke="#818cf8" stroke-width="1.8"/>
+  <text x="82" y="264" fill="#a5b4fc" font-size="13.5" font-weight="700">k3s-control-01 (VM 501)</text>
+  <text x="82" y="283" fill="#94a3b8" font-size="11">2 vCPU • 3,072 MiB • 20 GB thin NVMe</text>
+  <rect x="82" y="296" width="280" height="24" rx="5" fill="#1e293b"/>
+  <text x="94" y="312" fill="#e2e8f0" font-size="11">K3s v1.33.6 · Embedded SQLite (no etcd)</text>
+  <rect x="82" y="328" width="280" height="24" rx="5" fill="#1e293b"/>
+  <text x="94" y="344" fill="#e2e8f0" font-size="11">Taint: CriticalAddonsOnly=true:NoSchedule</text>
+  <rect x="82" y="360" width="280" height="24" rx="5" fill="#1e293b"/>
+  <text x="94" y="376" fill="#e2e8f0" font-size="11">Flux CD v2 • CoreDNS • metrics-server</text>
+  <rect x="82" y="392" width="280" height="24" rx="5" fill="#1e293b"/>
+  <text x="94" y="408" fill="#cbd5e1" font-size="11">eviction-hard=memory.available&lt;250Mi</text>
+  <text x="82" y="438" fill="#a5b4fc" font-size="10.5">restic 04:20 IST: atomic sqlite3 .backup + TLS</text>
+
+  <!-- VM 502: Worker 01 -->
+  <rect x="418" y="238" width="336" height="218" rx="10" fill="#162032" stroke="#38bdf8" stroke-width="1.8"/>
+  <text x="436" y="264" fill="#7dd3fc" font-size="13.5" font-weight="700">k3s-worker-01 (VM 502)</text>
+  <text x="436" y="283" fill="#94a3b8" font-size="11">2 vCPU • 4,864 MiB • 30 GB thin NVMe</text>
+  <rect x="436" y="296" width="300" height="24" rx="5" fill="#0c2d48"/>
+  <text x="448" y="312" fill="#bae6fd" font-size="11">HA: cloudflared #1 • Traefik #1 (anti-affinity)</text>
+  <rect x="436" y="328" width="300" height="24" rx="5" fill="#062c22"/>
+  <text x="448" y="344" fill="#6ee7b7" font-size="11">DB: CNPG postgres-ha peer (NVMe local-path)</text>
+  <rect x="436" y="360" width="300" height="24" rx="5" fill="#1e293b"/>
+  <text x="448" y="376" fill="#e2e8f0" font-size="11">Apps: Homepage, Miniflux, Linkding, Ryot</text>
+  <rect x="436" y="392" width="300" height="24" rx="5" fill="#1e293b"/>
+  <text x="448" y="408" fill="#cbd5e1" font-size="11">Agents: prom-agent • fluent-bit • kwatch</text>
+  <text x="436" y="438" fill="#7dd3fc" font-size="10.5">restic 04:15 IST: ryot/linkding + /etc/rancher/k3s</text>
+
+  <!-- VM 503: Worker 02 -->
+  <rect x="792" y="238" width="344" height="218" rx="10" fill="#162032" stroke="#38bdf8" stroke-width="1.8"/>
+  <text x="810" y="264" fill="#7dd3fc" font-size="13.5" font-weight="700">k3s-worker-02 (VM 503)</text>
+  <text x="810" y="283" fill="#94a3b8" font-size="11">2 vCPU • 4,864 MiB • 30 GB thin NVMe</text>
+  <rect x="810" y="296" width="308" height="24" rx="5" fill="#0c2d48"/>
+  <text x="822" y="312" fill="#bae6fd" font-size="11">HA: cloudflared #2 • Traefik #2 (anti-affinity)</text>
+  <rect x="810" y="328" width="308" height="24" rx="5" fill="#062c22"/>
+  <text x="822" y="344" fill="#6ee7b7" font-size="11">DB: CNPG postgres-ha peer (NVMe local-path)</text>
+  <rect x="810" y="360" width="308" height="24" rx="5" fill="#1e293b"/>
+  <text x="822" y="376" fill="#e2e8f0" font-size="11">Apps: n8n, Paperless OCR + Redis, Kavita</text>
+  <rect x="810" y="392" width="308" height="24" rx="5" fill="#1e293b"/>
+  <text x="822" y="408" fill="#cbd5e1" font-size="11">Agents: fluent-bit • node-exporter (DS)</text>
+  <text x="810" y="438" fill="#7dd3fc" font-size="10.5">restic 04:10 IST: paperless/n8n/kavita + k3s cfg</text>
+
+  <!-- Pill on CNPG replication line -->
+  <rect x="752" y="330" width="42" height="16" rx="4" fill="#0b1120"/>
+  <text x="773" y="341" text-anchor="middle" fill="#6ee7b7" font-size="8.5" font-weight="600">WAL</text>
+
+  <!-- Bottom Storage Row -->
+  <rect x="64" y="496" width="690" height="110" rx="10" fill="#062c22" stroke="#10b981" stroke-width="1.8"/>
+  <text x="84" y="523" fill="#6ee7b7" font-size="13.5" font-weight="700">TIER 1 — 256 GB M.2 NVMe SSD (/dev/nvme0n1 • local-lvm thin pool)</text>
+  <text x="84" y="547" fill="#d1fae5" font-size="12">• Proxmox root OS + 3 VM disks (20G + 30G + 30G thin, discard=on, ~20.55% used, ~112 GB free)</text>
+  <text x="84" y="570" fill="#d1fae5" font-size="12">• ALL live Kubernetes PVCs use local-path on healthy NVMe (no live data on SATA HDD)</text>
+  <text x="84" y="593" fill="#6ee7b7" font-size="11">SMART: 18% wear • 47°C • 0 media errors — Note: single host (no Rook-Ceph/Longhorn without 3 physical nodes)</text>
+
+  <rect x="776" y="496" width="360" height="110" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.8"/>
+  <text x="796" y="523" fill="#fcd34d" font-size="13.5" font-weight="700">TIER 2 — 1 TB SATA HDD (Cache Only)</text>
+  <text x="796" y="547" fill="#e2e8f0" font-size="12">• /mnt/hdd/dump: vzdump zstd:1 (03:00 IST)</text>
+  <text x="796" y="570" fill="#e2e8f0" font-size="12">• keep-last=3 • regenerable local cache only</text>
+  <text x="796" y="593" fill="#fbbf24" font-size="11">Toshiba MQ01ABD100: 56 pend / 7 uncorr watch</text>
+</svg>

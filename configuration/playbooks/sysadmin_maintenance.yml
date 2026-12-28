@@ -1,6 +1,6 @@
 ---
 # ==============================================================================
-# Homelab-Ops: Autonomous Sysadmin Maintenance & Safe Patching Engine
+# Homelab-Ops: Automated Host OS Maintenance & Patching Playbook
 # ==============================================================================
 # Targets (real IPs live in gitignored configuration/inventory/hosts.yml):
 #   - hypervisor     (Proxmox VE 9: <PVE_LAN_IP>)
@@ -22,7 +22,7 @@
 #   7. Discord webhook summary notification
 # ==============================================================================
 
-- name: "Autonomous Sysadmin Maintenance: Host & OS Patching"
+- name: "Automated Host Maintenance: OS Patching & Drain"
   hosts: all
   become: true
   serial: 1
@@ -115,7 +115,7 @@
 
     - name: "Reboot Execution | Reboot host if required"
       ansible.builtin.reboot:
-        msg: "Homelab Autonomous Sysadmin: Rebooting following kernel/security updates"
+        msg: "Homelab Maintenance: Rebooting following kernel/security updates"
         connect_timeout: 10
         reboot_timeout: 300
         pre_reboot_delay: 2
@@ -173,8 +173,8 @@
         method: POST
         body_format: json
         body:
-          username: "Homelab Autonomous Sysadmin"
-          avatar_url: "https://raw.githubusercontent.com/vsingh55/homelab-ops/main/images/v.3.0.0/gitops-pipeline.png"
+          username: "Homelab Maintenance Bot"
+          avatar_url: "https://raw.githubusercontent.com/vsingh55/homelab-ops/main/docs/images/v.3.0.0/gitops-pipeline.png"
           embeds:
             - title: "🛠️ System Maintenance Completed: {{ inventory_hostname }}"
               color: "{{ 3066993 if not reboot_required_file.stat.exists else 15105570 }}"

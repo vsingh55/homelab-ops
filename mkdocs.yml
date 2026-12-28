@@ -1,5 +1,5 @@
-site_name: "Vijay Kumar Singh | Homelab Ops & Platform Engineering"
-site_description: "Production Homelab, Hybrid Cloud Architecture, Disaster Recovery & FinOps Engineering Handbook"
+site_name: "Homelab-Ops Handbook | Vijay Kumar Singh"
+site_description: "A self-hosted hybrid-cloud homelab built with production habits."
 site_author: "Vijay Kumar Singh"
 repo_url: "https://github.com/vsingh55/homelab-ops"
 repo_name: "vsingh55/homelab-ops"
@@ -38,7 +38,6 @@ theme:
     - content.code.annotate
     - content.tooltips
 
-
 markdown_extensions:
   - admonition
   - md_in_html
@@ -55,48 +54,43 @@ markdown_extensions:
 
 nav:
   - "Overview": index.md
-  - "System Architecture":
+  - "Architecture":
       - "01. System Overview": architecture/01-system-overview.md
-      - "02. Hardware & Virtualization": architecture/02-hardware-and-virtualization.md
-      - "03. Kubernetes & K3s Cluster": architecture/03-kubernetes-k3s-cluster.md
-      - "04. Zero-Trust Networking": architecture/04-zero-trust-networking.md
-      - "05. Dual-Tier Storage": architecture/05-dual-tier-storage.md
-  - "Featured Projects (Case Studies)":
-      - "01. Zero-Trust Hybrid Ingress": projects/01-zero-trust-ingress.md
-      - "02. GitOps & In-Git Secrets": projects/02-gitops-and-sops.md # pragma: allowlist secret
-      - "03. Stateful PostgreSQL HA": projects/03-cloudnativepg-ha.md
-      - "04. Multi-Cloud Resilience & DR": projects/04-multicloud-observability-dr.md
-      - "05. Autonomous Sysadmin & Patch Engine": projects/05-autonomous-sysadmin-patching.md
-  - "Architecture Decisions (ADRs)":
-      - "Enterprise ADR Register": adr/README.md
-  - "Execution Phases":
-      - "Execution Master Index": execution-phases/README.md
-      - "01. Architecture Baseline": execution-phases/01-architecture-baseline.md
-      - "02. Codebase Pruning": execution-phases/02-codebase-pruning.md
-      - "03. Remote State Migration": execution-phases/03-remote-state-migration.md
-      - "04. Hypervisor Consolidation": execution-phases/04-proxmox-consolidation.md
-      - "05. Edge Ingress & Registry": execution-phases/05-edge-ingress-and-registry.md
-      - "06. GitOps & SOPS Secrets": execution-phases/06-gitops-bootstrap-sops.md # pragma: allowlist secret
-      - "07. Fleet Deployment & ChatOps": execution-phases/07-application-fleet-deployment.md
-  - "Operations & Runbooks":
+      - "02. Hardware & Proxmox": architecture/02-hardware-and-virtualization.md
+      - "03. K3s Cluster": architecture/03-kubernetes-k3s-cluster.md
+      - "04. Networking & Access": architecture/04-zero-trust-networking.md
+      - "05. Storage & Backups": architecture/05-dual-tier-storage.md
+  - "Case Studies":
+      - "01. Zero-Trust Ingress": projects/01-zero-trust-ingress.md
+      - "02. GitOps & SOPS": projects/02-gitops-and-sops.md # pragma: allowlist secret
+      - "03. CloudNativePG HA": projects/03-cloudnativepg-ha.md
+      - "04. Off-Cluster Observability & DR": projects/04-multicloud-observability-dr.md
+      - "05. Automated OS Patching & Renovate": projects/05-autonomous-sysadmin-patching.md
+  - "Decisions (ADRs)":
+      - "Index (16 ADRs)": adr/README.md
+      - "ADR-001 Proxmox VE": adr/0001-proxmox-virtualization.md
+      - "ADR-002 Dual-Tier Storage": adr/0002-dual-tier-storage.md
+      - "ADR-003 Cloud VM Relay (Superseded)": adr/0003-cloud-vm-wireguard-relay.md
+      - "ADR-004 Terraform Vars / Vault": adr/0004-in-memory-vault-hydration.md
+      - "ADR-005 Tailscale Mesh": adr/0005-tailscale-mesh-overlay.md
+      - "ADR-006 Cloudflare Tunnels": adr/0006-cloudflare-zero-trust-tunnels.md
+      - "ADR-007 Flux CD v2": adr/0007-flux-cd-gitops.md
+      - "ADR-008 Dual-Key SOPS": adr/0008-sops-dual-key-secrets.md # pragma: allowlist secret
+      - "ADR-009 n8n Hardening": adr/0009-automation-engine-hardening.md
+      - "ADR-010 CloudNativePG HA": adr/0010-cloudnativepg-ha.md
+      - "ADR-011 OCI Observability & DR": adr/0011-oci-observability-and-dr.md
+      - "ADR-012 Hybrid Access Control": adr/0012-hybrid-zero-trust-identity.md
+      - "ADR-013 Document & Media Storage": adr/0013-document-and-media-storage-tiering.md
+      - "ADR-014 Skip Flagger Canaries": adr/0014-progressive-delivery-scoping.md
+      - "ADR-015 Retire ops-center": adr/0015-retire-ops-center-vm.md
+      - "ADR-016 Purge Lab Zone": adr/0016-academy-lab-purge.md
+  - "Runbooks":
       - "Backup & Disaster Recovery": runbooks/01-backup-and-disaster-recovery.md
       - "Day-2 Cluster Operations": runbooks/02-cluster-operations.md
       - "Incident Response & Triage": runbooks/03-incident-response-and-triage.md
-      - "Phase 6: Multi-Node K3s Cutover": runbooks/04-phase-6-multinode-cutover.md
-      - "DR Scenario 01: CNPG PITR Recovery": runbooks/dr-scenarios/01-cnpg-pitr-recovery.md
-      - "DR Scenario 02: Restic File Recovery": runbooks/dr-scenarios/02-restic-file-recovery.md
-      - "DR Scenario 03: Home Power / ISP Outage": runbooks/dr-scenarios/03-home-power-isp-outage.md
-      - "DR Scenario 04: Proxmox NVMe Rebuild": runbooks/dr-scenarios/04-proxmox-nvme-rebuild.md
-      - "Incident Post-Mortem Template": incidents/TEMPLATE.md
-  - "Engineering Archive (v1 & v2)":
-      - "Archive Overview": archive/README.md
-      - "Milestone v1.0 (Bare Metal & LXC)": archive/v1-legacy-baremetal-foundation.md
-      - "Milestone v2.0 (Hybrid Cloud Relay)": archive/v2-legacy-hybrid-cloud-relay.md
-      - "Incident: Boot Failure Recovery": archive/post-mortems/01-debugging-boot-failure.md
-      - "Incident: WAN Connectivity": archive/post-mortems/02-debugging-wan-connectivity.md
-      - "Challenges: Early Infrastructure": archive/post-mortems/03-infrastructure-challenges.md
-      - "Journey: Ansible Automation Fleet": archive/post-mortems/04-ansible-automation-journey.md
-      - "Journey: Terraform Modularization": archive/post-mortems/05-terraform-modularization.md
-      - "Deep-Dive: In-Memory Secret Hydration": archive/post-mortems/06-legacy-secret-hydration.md
-      - "Journal: Hybrid Cloud Automation (n8n)": archive/post-mortems/07-hybrid-cloud-automation-n8n.md
-      - "Journal: Self-Healing VPN Watchdog": archive/post-mortems/08-self-healing-watchdog.md
+      - "3-VM Cutover Notes": runbooks/04-phase-6-multinode-cutover.md
+      - "DR 01: CNPG PITR Recovery": runbooks/dr-scenarios/01-cnpg-pitr-recovery.md
+      - "DR 02: Restic File Recovery": runbooks/dr-scenarios/02-restic-file-recovery.md
+      - "DR 03: Home Power / ISP Outage": runbooks/dr-scenarios/03-home-power-isp-outage.md
+      - "DR 04: Proxmox NVMe Rebuild": runbooks/dr-scenarios/04-proxmox-nvme-rebuild.md
+      - "Post-Mortem Template": incidents/TEMPLATE.md

@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 740" font-family="Inter, ui-sans-serif, system-ui, sans-serif">
+  <defs>
+    <linearGradient id="a_bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <marker id="a_arrowSky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="a_arrowIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#818cf8"/>
+    </marker>
+    <marker id="a_arrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#34d399"/>
+    </marker>
+    <marker id="a_arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="a_arrowSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect width="1240" height="740" rx="16" fill="url(#a_bg)"/>
+  <text x="40" y="48" fill="#f1f5f9" font-size="24" font-weight="700">Homelab-Ops — Hybrid-Cloud Homelab Architecture</text>
+  <text x="40" y="72" fill="#94a3b8" font-size="13">Proxmox VE 9 • 3-VM K3s • Flux CD v2 • Dual-Key SOPS (age + GCP KMS ~$0.06/mo) • Off-Cluster OCI Observability • Zero Open Home Ports</text>
+
+  <!-- Connector Paths (drawn BEHIND labels and boxes) -->
+  <path d="M 200 302 L 200 368" stroke="#38bdf8" stroke-width="2.5" fill="none" marker-end="url(#a_arrowSky)"/>
+  <path d="M 590 302 L 590 330 L 310 330 L 310 368" stroke="#818cf8" stroke-width="2.2" stroke-dasharray="6,4" fill="none" marker-end="url(#a_arrowIndigo)"/>
+  <path d="M 366 206 L 822 206" stroke="#64748b" stroke-width="1.6" stroke-dasharray="5,4" fill="none" marker-end="url(#a_arrowSlate)"/>
+  <path d="M 780 480 L 822 480" stroke="#38bdf8" stroke-width="2.4" fill="none" marker-end="url(#a_arrowSky)"/>
+  <path d="M 780 618 L 822 618" stroke="#34d399" stroke-width="2.4" fill="none" marker-end="url(#a_arrowEmerald)"/>
+
+  <!-- Cloudflare Edge -->
+  <rect x="40" y="108" width="326" height="194" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+  <text x="60" y="136" fill="#7dd3fc" font-size="13.5" font-weight="700">CLOUDFLARE ZERO TRUST EDGE</text>
+  <rect x="60" y="152" width="286" height="38" rx="6" fill="#1e293b"/>
+  <text x="74" y="176" fill="#e2e8f0" font-size="12">Access SSO (0 MB RAM) + /webhook* Bypass</text>
+  <rect x="60" y="200" width="286" height="38" rx="6" fill="#1e293b"/>
+  <text x="74" y="224" fill="#e2e8f0" font-size="12">WAF + HSTS/CSP + Outbound QUIC Tunnels</text>
+  <rect x="60" y="248" width="286" height="38" rx="6" fill="#1e293b"/>
+  <text x="74" y="272" fill="#e2e8f0" font-size="12">Cloudflare Pages: docs.vijaysingh.cloud</text>
+
+  <!-- GitHub + GCP Control -->
+  <rect x="418" y="108" width="362" height="194" rx="12" fill="#0f172a" stroke="#818cf8" stroke-width="2"/>
+  <text x="438" y="136" fill="#a5b4fc" font-size="13.5" font-weight="700">GITHUB ACTIONS &amp; GCP (us-east1)</text>
+  <rect x="438" y="152" width="322" height="38" rx="6" fill="#1e293b"/>
+  <text x="452" y="176" fill="#e2e8f0" font-size="12">SHA-pinned node24 CI: validate, gitleaks, drift</text>
+  <rect x="438" y="200" width="322" height="38" rx="6" fill="#1e293b"/>
+  <text x="452" y="224" fill="#e2e8f0" font-size="12">GCP Cloud KMS (SOPS backup ~$0.06/mo) + WIF</text>
+  <rect x="438" y="248" width="322" height="38" rx="6" fill="#1e293b"/>
+  <text x="452" y="272" fill="#e2e8f0" font-size="12">GCS tfstate + archive • e2-micro IPv6 + IAP</text>
+
+  <!-- Connector pill labels -->
+  <rect x="122" y="320" width="156" height="22" rx="11" fill="#0b1120" stroke="#38bdf8" stroke-opacity="0.5"/>
+  <text x="200" y="335" text-anchor="middle" fill="#7dd3fc" font-size="11">QUIC Tunnel (HTTPS)</text>
+
+  <rect x="348" y="319" width="144" height="22" rx="11" fill="#0b1120" stroke="#818cf8" stroke-opacity="0.5"/>
+  <text x="420" y="334" text-anchor="middle" fill="#c7d2fe" font-size="11">Flux Pull + SOPS</text>
+
+  <rect x="466" y="84" width="308" height="19" rx="9" fill="#0b1120"/>
+  <text x="620" y="97" text-anchor="middle" fill="#94a3b8" font-size="11">Tailscale WireGuard Mesh (private metrics, logs, admin)</text>
+
+  <!-- OCI Mumbai Off-Cluster Observability & DR -->
+  <rect x="822" y="108" width="378" height="592" rx="12" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+  <text x="842" y="136" fill="#6ee7b7" font-size="13.5" font-weight="700">OCI MUMBAI (ap-mumbai-1 • Always-Free)</text>
+  <text x="842" y="155" fill="#94a3b8" font-size="11">Stays up during home power / ISP outage • Public :22 closed</text>
+
+  <rect x="842" y="174" width="338" height="218" rx="8" fill="#111c2d" stroke="#38bdf8" stroke-width="1"/>
+  <text x="858" y="199" fill="#bae6fd" font-size="13" font-weight="700">oci-core-a1 (A1.Flex 2 OCPU / 12 GB)</text>
+  <text x="858" y="223" fill="#e2e8f0" font-size="12">• Prometheus v3.2.1 (30d TSDB, Tailscale only)</text>
+  <text x="858" y="246" fill="#e2e8f0" font-size="12">• Alertmanager v0.28.1 → Discord (3 channels)</text>
+  <text x="858" y="269" fill="#e2e8f0" font-size="12">• Loki 3.4.2 (14d TSDB, filtered pod logs)</text>
+  <text x="858" y="292" fill="#e2e8f0" font-size="12">• Grafana 11.5.2 (telemetry.vijaysingh.cloud)</text>
+  <text x="858" y="315" fill="#e2e8f0" font-size="12">• Glance v0.8.8 + Data Diode (platform)</text>
+  <text x="858" y="338" fill="#e2e8f0" font-size="12">• cloudflared (host-mode connector)</text>
+  <text x="858" y="366" fill="#7dd3fc" font-size="11">50 GB boot + 50 GB decoupled oci-data-obs (ext4)</text>
+
+  <rect x="842" y="408" width="338" height="114" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.7"/>
+  <text x="858" y="434" fill="#7dd3fc" font-size="13" font-weight="700">2 × E2.1.Micro (DMZ &amp; Witness • 4×50 GB)</text>
+  <text x="858" y="458" fill="#e2e8f0" font-size="12">• oci-uptime-kuma: status.vijaysingh.cloud (DMZ)</text>
+  <text x="858" y="481" fill="#e2e8f0" font-size="12">• oci-witness: Tailscale + synthetic checks</text>
+  <text x="858" y="504" fill="#94a3b8" font-size="11">200 / 200 GB Free Block • OCI Bastion + Alarms</text>
+
+  <rect x="842" y="538" width="338" height="142" rx="8" fill="#062c22" stroke="#10b981" stroke-width="1"/>
+  <text x="858" y="564" fill="#6ee7b7" font-size="13" font-weight="700">OCI Object Storage (&lt; 20 GB Free Cap)</text>
+  <text x="858" y="588" fill="#d1fae5" font-size="12">• homelab-cnpg-immutable (versioned + 14d)</text>
+  <text x="858" y="611" fill="#d1fae5" font-size="12">  CNPG postgres-ha-v2 WAL + base (130s drill)</text>
+  <text x="858" y="635" fill="#d1fae5" font-size="12">• homelab-backups (restic, AES-256)</text>
+  <text x="858" y="658" fill="#d1fae5" font-size="12">  PVE + 3 K3s nodes (04:00–04:20 IST, 21s)</text>
+
+  <!-- On-Prem Home Lab -->
+  <rect x="40" y="368" width="740" height="332" rx="12" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+  <text x="60" y="396" fill="#6ee7b7" font-size="13.5" font-weight="700">HOME MINI PC — PROXMOX VE 9.1.1 (15,869 MiB DDR4 • LVM/ext4)</text>
+  <text x="60" y="416" fill="#94a3b8" font-size="11">Host fencing (99-pve-fencing.conf) • ACME TLS • Exporters on Tailscale only • Zero inbound NAT (single physical host)</text>
+
+  <rect x="60" y="434" width="352" height="244" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+  <text x="76" y="459" fill="#f8fafc" font-size="13" font-weight="700">3-VM K3s Cluster (Flux CD v2 + SOPS)</text>
+  <text x="76" y="484" fill="#cbd5e1" font-size="12">• cloudflared (2/2 HA) → Traefik (2/2 HA)</text>
+  <text x="76" y="507" fill="#cbd5e1" font-size="12">• CNPG postgres-ha (2/2 • isolated app DBs)</text>
+  <text x="76" y="530" fill="#cbd5e1" font-size="12">• worker-01: Homepage, Miniflux, Linkding, Ryot</text>
+  <text x="76" y="553" fill="#cbd5e1" font-size="12">• worker-02: n8n, Paperless OCR, Kavita</text>
+  <text x="76" y="576" fill="#cbd5e1" font-size="12">• kwatch + Flux notification-controller</text>
+  <text x="76" y="601" fill="#7dd3fc" font-size="12">• Lean agents: prom-agent + fluent-bit</text>
+  <text x="76" y="623" fill="#94a3b8" font-size="11">  + kube-state-metrics + node-exporter</text>
+  <text x="76" y="654" fill="#6ee7b7" font-size="11">1 CP (3G) + 2 Workers (4.75G ea) • bpg/proxmox</text>
+
+  <rect x="430" y="434" width="330" height="114" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+  <text x="446" y="459" fill="#f8fafc" font-size="13" font-weight="700">Tier 1: 256 GB NVMe (ALL live PVCs)</text>
+  <text x="446" y="484" fill="#cbd5e1" font-size="12">• Proxmox OS, 3 VM thin disks (20.6% pool)</text>
+  <text x="446" y="507" fill="#cbd5e1" font-size="12">• CNPG, paperless, n8n, books, ryot, links</text>
+  <text x="446" y="531" fill="#6ee7b7" font-size="11">SMART: 18% wear • 47°C • 0 media errors</text>
+
+  <rect x="430" y="564" width="330" height="114" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="446" y="589" fill="#fcd34d" font-size="13" font-weight="700">Tier 2: 1 TB SATA HDD (Cache Only)</text>
+  <text x="446" y="614" fill="#cbd5e1" font-size="12">• vzdump cache (03:00 IST, zstd=1, keep 3)</text>
+  <text x="446" y="637" fill="#cbd5e1" font-size="12">• Aging Toshiba HDD • zero live app data</text>
+  <text x="446" y="661" fill="#fbbf24" font-size="11">SMART watch (&gt;56 pend / &gt;7 uncorr)</text>
+
+  <!-- Right-gutter link labels -->
+  <rect x="758" y="452" width="88" height="28" rx="6" fill="#0b1120" stroke="#38bdf8" stroke-opacity="0.6"/>
+  <text x="802" y="464" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-weight="600">remote_write</text>
+  <text x="802" y="475" text-anchor="middle" fill="#7dd3fc" font-size="9.5">+ Loki push</text>
+
+  <rect x="760" y="592" width="84" height="28" rx="6" fill="#0b1120" stroke="#10b981" stroke-opacity="0.6"/>
+  <text x="802" y="604" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-weight="600">WAL +</text>
+  <text x="802" y="615" text-anchor="middle" fill="#6ee7b7" font-size="9.5">restic S3</text>
+</svg>

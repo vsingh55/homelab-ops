@@ -6,7 +6,7 @@
         description: "Event-driven workflow orchestration & self-healing automation"
         ping: http://n8n.automation.svc.cluster.local:5678/healthz
 
-- Sovereign Media & Documents:
+- Media & Documents:
     - Paperless-ngx Archive:
         icon: paperless-ngx.png
         href: https://ocr.vijaysingh.cloud

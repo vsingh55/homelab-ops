@@ -1,31 +1,25 @@
-# Phase 6 Cutover Runbook: `bpg/proxmox` + 3-VM Multi-Node K3s + NFS Tier 2
+# 3-VM Multi-Node K3s Cutover Notes (Completed Reference)
 
-> **Pre-flight hardware note:** Check `/dev/sda` (`Current_Pending_Sector = 56`, `Short offline` passed `2026-12-26`) with a non-destructive `smartctl -t long /dev/sda` and decide on SATA HDD replacement **before** exporting Tier 2 NFS from `pve`.
+> **Status:** Completed in v4.0. Legacy VM `500` (`k3s-prod`) has been retired and destroyed from Proxmox and Terraform. Kept here as a concise rebuild/cutover record.
 
-## 1. RAM Budget (`15,869 MiB` Usable on Proxmox VE 9 Host)
+![Proxmox VE 9 3-VM K3s topology](../diagrams/k3s-3vm-topology.svg)
 
-| Node | RAM | Role & Pinning |
+---
+
+## Final Live RAM Budget (`15,869 MiB` Usable)
+
+| Node | Allocated | Role |
 | :--- | ---: | :--- |
-| **Proxmox VE 9 (`pve`)** | `2,560 MiB` (`2.5 GiB`) | Hypervisor (`99-pve-fencing.conf`, `zstd: 1`), NFS server (`nfs-hdd`) |
-| **`k3s-control-01`** | `3,072 MiB` (`3.0 GiB`) | SQLite datastore (no etcd overhead), `CriticalAddonsOnly=true:NoSchedule`, `eviction-hard=memory.available<250Mi` |
-| **`k3s-worker-01`** | `4,864 MiB` (`4.75 GiB`) | `CNPG Primary`, `monitoring-agent`, `cloudflared #1`, `Homepage`, `Miniflux`, `Linkding`, `Ryot` |
-| **`k3s-worker-02`** | `4,864 MiB` (`4.75 GiB`) | `Paperless OCR`, `n8n`, `CNPG Standby`, `BookOrbit`, `cloudflared #2` |
-| **Sum** | **`15,360 MiB` (`15.0 GiB`)** | Leaves **`~509 MiB`** physical margin for QEMU overhead (`~150 MiB/VM`) |
+| **`k3s-control-01` (VM 501)** | `3,072 MiB` | SQLite control plane, `CriticalAddonsOnly=true:NoSchedule`, `eviction-hard=memory.available<250Mi` |
+| **`k3s-worker-01` (VM 502)** | `4,864 MiB` | `cloudflared #1`, `traefik #1`, `postgres-ha` peer, `homepage`, `miniflux`, `linkding`, `ryot`, `prom-agent`, `kwatch` |
+| **`k3s-worker-02` (VM 503)** | `4,864 MiB` | `cloudflared #2`, `traefik #2`, `postgres-ha` peer, `n8n`, `paperless-ngx` + Redis, `bookorbit` (Kavita) |
+| **Proxmox Host + QEMU** | `3,069 MiB` | Debian 13 kernel, QEMU overhead across 3 VMs, `vzdump` (`zstd:1`) |
 
-## 2. Step A — Migrate Terraform State (`Telmate/proxmox` → `bpg/proxmox`)
-1. Issue a valid ACME cert via Cloudflare DNS-01 on `pve.vijaysingh.cloud` (preferred over self-signed CA) so `insecure = false` passes natively.
-2. Back up remote state first (`terraform -chdir=infrastructure/on-prem state pull > /tmp/on-prem-state-backup.json` — delete after verification).
-3. Remove old `Telmate` address from state (`terraform state rm module.k3s_prod.proxmox_vm_qemu.vm`), switch provider to `bpg/proxmox`, and import VM 500 (`terraform import module.k3s_prod.proxmox_virtual_environment_vm.vm pve/500`).
-4. Confirm `terraform plan` shows **zero destroy/replace** before proceeding.
+## Key Deviation from Original Plan
+NFS Tier 2 export from the 1 TB Toshiba SATA HDD was **intentionally skipped** after `smartctl` showed `56` pending / `7` uncorrectable sectors. All active PVCs run on healthy NVMe `local-path` (`18%` wear, `~20.55%` thin pool used after retiring VM `500`).
 
-## 3. Step B — Configure NFS (`nfs-hdd`) on `pve` with Strict Guardrails
-- Export `/mnt/hdd/paperless` and `/mnt/hdd/books` **strictly to the two worker LAN IPs** in `/etc/exports` (`rw,sync,no_subtree_check,no_root_squash`).
-- **CRITICAL GUARDRAIL:** Never place SQLite databases (`Kavita /kavita/config`, `Linkding`), PostgreSQL (`postgres-ha`), or Prometheus/Loki TSDB on NFS — keep all DB/config PVCs on NVMe `local-path` pinned per worker! (Verify Paperless Whoosh index stays fast on NVMe if lock contention appears.)
-
-## 4. Step C — Enable 3-VM Rollout (`enable_multinode = true`)
-1. Verify fresh `dr-drill-cnpg.sh` (`182s`) and `dr-drill-restic.sh` (`21s`) + Proxmox `vzdump` right before cutover.
-2. Set `enable_multinode = true` in gitignored `infrastructure/on-prem/terraform.tfvars` and run `terraform plan` → `apply`.
-3. Bootstrap `k3s-control-01` (SQLite, `NoSchedule` taint, `eviction-hard=memory.available<250Mi`), join `k3s-worker-01` and `k3s-worker-02`.
-4. Bootstrap Flux CD v2 (`sops-age` secret) pointing at `origin/main` + CNPG restores cleanly from `homelab-cnpg-immutable`.
-5. Run a **rolling worker drain test** (`kubectl drain k3s-worker-02 --ignore-daemonsets --delete-emptydir-data`, zero `--force`) verifying `cloudflared` (`2/2`) stays up and `CNPG` anti-affinity holds.
-6. Only after full parity verification, decommission legacy single-node VM 500.
+## Verification Record
+- `bpg/proxmox` provider with verified ACME TLS (`pve.vijaysingh.cloud`), zero drift.
+- `cloudflared` (`2/2`), `traefik` (`2/2`), `postgres-ha` (`2/2`) verified 1-per-worker with `required` `podAntiAffinity`.
+- Clean `postgres-ha-v2-verified` backup restored in **`130s`** via `scripts/dr-drill-cnpg.sh`.
+- Staggered `restic` backups verified across `pve` (`04:00`), `worker-02` (`04:10`), `worker-01` (`04:15`), and `control-01` (`04:20 IST`).

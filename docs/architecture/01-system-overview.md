@@ -1,121 +1,49 @@
-# 01. System Architecture Overview
+# 01. System Overview
 
-> **Platform Standard:** Enterprise Sovereign Hybrid Cloud Architecture  
-> **Environment:** Bare-Metal Hypervisor (Mumbai) + Multi-Cloud Support (OCI & GCP)  
-> **Operational Status:** Production Reference Implementation  
-> **Target SLA:** 99.9% Application Availability | RTO < 45m | RPO < 15m  
+This page explains how the pieces of `homelab-ops` fit together across one home Mini PC, Oracle Cloud Mumbai (`ap-mumbai-1`), Google Cloud (`us-east1`), and Cloudflare.
 
----
-
-## 1. Executive Summary
-
-The `homelab-ops` platform is a production-grade, self-healing **Sovereign Cloud Platform** engineered to provide enterprise-standard digital services, workflow automation, document management, and private cloud infrastructure while operating under strict real-world engineering constraints:
-
-1. **Carrier-Grade NAT (CGNAT) Traversal:** Securely accepting external webhooks and public user traffic without exposing home router ports or leasing static public IPv4 addresses.
-2. **Deterministic GitOps Continuous Delivery:** Managing platform operators and applications declaratively with **Flux CD v2** and **Mozilla SOPS**, eliminating manual configuration drift and keeping secrets encrypted in Git.
-3. **Dual-Tier Hardware Economics:** Overcoming disk I/O bottlenecks on a single Mini PC by partitioning high-IOPS NVMe flash for database engines and durable SATA mechanical disks for multi-terabyte media and document archives.
-4. **Hybrid Multi-Cloud Resilience:** Supplementing the on-premise sovereign cluster with cloud infrastructure across **Oracle Cloud Infrastructure (OCI)** and **Google Cloud Platform (GCP)** for out-of-band availability monitoring, remote state locking, and secondary cloud compute.
+- **Tagline:** A self-hosted hybrid-cloud homelab built with production habits.
+- **Availability:** Best-effort residential ISP uptime for home apps; observability, status, and docs stay online independently on OCI and Cloudflare Pages.
+- **Measured drills:** **`130s`** CNPG database restore (`postgres-ha-v2-verified`), **`21s`** `restic` offsite file restore check.
+- **Measured latency:** **`45–171 ms`** HTTPS TTFB probed from OCI Mumbai across live routes.
 
 ---
 
-## 2. High-Level System Topology
+## Topology
 
-The global system architecture unifies external client traffic, edge security, cloud monitoring, administrative mesh networking, and on-premise Kubernetes compute into a cohesive, zero-trust infrastructure fabric:
+![Homelab-Ops Hybrid-Cloud Architecture](../diagrams/homelab-architecture.svg)
 
-![Global Network Topology](../images/v.3.0.0/global-network-topology-v2.png)
-
-![System Architecture Overview](../images/v.3.0.0/architecture.png)
+![Four active traffic and control flows](../diagrams/homelab-traffic-flow.svg)
 
 ---
 
-## 3. Core Architectural Boundaries & Failure Domains
+## Failure Domains
 
-The platform enforces strict logical and physical boundaries between components to isolate failures and maintain zero-trust security:
-
-| Architectural Domain | Location / Host | Primary Responsibilities | Network Isolation & Access |
+| Domain | Where It Runs | Role | Boundary |
 | :--- | :--- | :--- | :--- |
-| **Public Edge Layer** | Cloudflare Edge (Global Anycast) | SSL termination, DDoS protection, Web Application Firewall (WAF), Anycast DNS routing. | External Public Internet (HTTPS/QUIC) |
-| **Out-of-Band Cloud Plane** | OCI Mumbai & GCP | Off-cluster Prometheus/Alertmanager/Loki/Grafana (`oci-core-a1`), Uptime Kuma (`oci-uptime-kuma`), witness probe (`oci-witness`), S3 state/backups, GCP Cloud KMS/WIF & `e2-micro` IPv6-only. | Isolated Cloud VCNs / Tailscale Mesh |
-| **Zero-Trust Management Mesh**| Tailscale Overlay (P2P WireGuard) | Out-of-band administrative access directly from engineer laptop to Proxmox and K3s. | 100.64.0.0/10 Carrier-Grade Mesh |
-| **Bare-Metal Virtualization** | Proxmox VE 9 (Intel i5 Mini PC) | Hardware virtualization, storage pool management, VM lifecycle, and host-level snapshot backups. | 192.168.1.0/24 Local Management VLAN |
-| **Application & Platform Plane**| 3-VM K3s Cluster (`k3s-control-01`, `worker-01`, `worker-02`) | Container orchestration, operator lifecycle (CloudNativePG), HA ingress (`cloudflared` 2/2 + `traefik` 2/2), automated GitOps delivery (Flux CD v2). | Flannel Overlay CIDR |
+| **Edge** | Cloudflare Anycast | DNS, WAF, TLS, Access SSO + MFA, HSTS/CSP, Pages docs | Public HTTPS; zero open home ports |
+| **Off-Cloud Observer & DR** | OCI Mumbai (`ap-mumbai-1`) | Prometheus, Alertmanager, Loki, Grafana, Glance Data Diode, Uptime Kuma, Witness, S3 backups & state | Separate DMZ/Core VCN subnets; public `:22` closed |
+| **Key Recovery & Drift CI** | GCP (`us-east1`) + GitHub | Cloud KMS recovery key (`~$0.06/mo`), GCS `tfstate` + archive, IPv6-only `e2-micro`, Billing → Discord relay, keyless WIF | IAM-only; zero static SA JSON keys |
+| **Management Mesh** | Tailscale (`tag:infra`) | Private WireGuard access for SSH, Proxmox exporters, Prometheus `remote_write`, and Loki push | Non-expiring machine keys + OCI Bastion break-glass |
+| **Home Compute** | Proxmox VE `9.1.1` (1 Mini PC) | 3-VM K3s cluster (`control-01`, `worker-01`, `worker-02`) reconciled by Flux CD v2 | Single physical host; outbound QUIC tunnels only |
 
 ---
 
-## 4. End-to-End Traffic Lifecycles
+## Main Trade-Offs
 
-### Inbound Public Traffic Flow (Edge Ingress)
-1. **DNS Resolution:** Client queries `https://docs.vijaysingh.cloud`. Cloudflare Anycast DNS resolves the domain to the nearest local edge PoP (<15ms latency).
-2. **Edge Security & SSL Termination:** Cloudflare terminates TLS 1.3, executes Web Application Firewall (WAF) inspections, and mitigates L3/L4/L7 DDoS attacks.
-3. **Outbound QUIC Tunnel:** The in-cluster `cloudflared` daemon maintains an authenticated, outbound-only QUIC multiplexed tunnel with Cloudflare's Mumbai edge servers.
-4. **Local Cluster Ingress:** `cloudflared` proxies the decrypted request directly to the in-cluster Traefik Ingress Controller.
-5. **Workload Delivery:** Traefik matches the Host header and routes traffic over the cluster overlay network to the target pod service.
-
-### Administrative Traffic Flow (Zero-Trust Mesh)
-1. **Workstation Authentication:** Operator authenticates via Google Workspace Single Sign-On (SSO) and Multi-Factor Authentication (MFA) into Tailscale.
-2. **Peer-to-Peer Encryption:** Workstation initiates an end-to-end encrypted WireGuard tunnel (`<PVE_TAILSCALE_IP>`) directly to the Proxmox VE hypervisor or Kubernetes node.
-3. **Firewall Invariance:** Zero inbound firewall rules are opened on the residential router. Traffic traverses NAT using authenticated Tailscale coordination servers and STUN NAT hole-punching.
-
-### Out-of-Band Observability Flow
-1. **Synthetic Probes:** An independent, isolated VM in Oracle Cloud Infrastructure (OCI Mumbai) runs Uptime Kuma, dispatching HTTP health probes to public edge endpoints every 60 seconds.
-2. **Crash & Ingestion Monitoring:** Within the on-premise cluster, `kwatch` intercepts Kubernetes event streams (`OOMKilled`, `CrashLoopBackOff`) in real-time.
-3. **ChatOps Escalation:** Status transitions immediately trigger formatted alerts to Discord (`#alerts-critical`, `#alerts-warning`, `#ops-info`).
-
----
-
-## 5. Architectural Trade-Off Analysis
-
-| Decision Dimension | Selected Architecture | Alternative Evaluated | Trade-Off Rationale & Impact |
+| Choice | What I Picked | What I Skipped | Why |
 | :--- | :--- | :--- | :--- |
-| **Physical Hardware Density** | Single High-Efficiency Intel i5 Mini PC | Multi-Node Bare-Metal Server Rack | Multi-node clusters require 200W–500W continuous power, generating thermal and acoustic noise. The single Mini PC draws ~15W idle (~$5/mo electricity), achieving high availability via CloudNativePG and automated GitOps disaster recovery. |
-| **Edge Ingress Model** | Cloudflare Zero Trust Anycast Tunnels | Self-Hosted Cloud VPN Relay (GCP e2-micro) | The self-hosted cloud relay introduced ~45ms–120ms latency hops, single-point-of-failure VM dependencies, and recurring cloud egress costs. Cloudflare Tunnels cut latency to <15ms with zero open ports and zero recurring fees. |
-| **Configuration Management** | Declarative GitOps (Flux CD v2) | Imperative Ansible Fleet Orchestration | Imperative Ansible playbooks require manual trigger and cannot prevent configuration drift between runs. Flux CD reconciles Git state every 5 minutes automatically. |
-| **Secret Management** | In-Git Mozilla SOPS + Age Asymmetric Keys | Centralized HashiCorp Vault Cluster | HashiCorp Vault requires 1GB–2GB RAM, persistent unseal infrastructure, and operational maintenance. Mozilla SOPS allows encrypted secrets to be version-controlled in Git and decrypted in-memory by Flux. |
+| **Home hardware** | Single Intel Core i5 Mini PC (~15W idle) | 3-node physical rack | Keeps power, heat, noise, and cost low; durability comes from offsite OCI backups instead of local RAID. |
+| **Public ingress** | Cloudflare outbound QUIC tunnels | GCP `us-east1` WireGuard VM ([ADR-003](../adr/0003-cloud-vm-wireguard-relay.md)) | Cut ~500 ms trans-Atlantic hop and recurring static IPv4 charges; trade-off is relying on Cloudflare's edge. |
+| **Observability** | Off-cluster on OCI Mumbai | In-cluster `kube-prometheus-stack` | Freed ~1.5 GiB RAM on the Mini PC and keeps alerts firing when home power or ISP drops. |
+| **Secrets** | Dual-key SOPS (`age` + GCP KMS) | Self-hosted HashiCorp Vault | Saves >1 GiB RAM and unseal upkeep; `~$0.06/mo` KMS covers lost-key recovery. |
+| **Edge Auth** | Cloudflare Access SSO (Terraform) | Self-hosted Keycloak | Uses 0 MB RAM on the Mini PC and stops unauthenticated traffic before the home tunnel. |
 
 ---
 
-## 6. Enterprise Security & Defense-in-Depth Posture
+## Honest Limits
 
-```text
-+-------------------------------------------------------------------------+
-| Layer 1: Public Perimeter (Cloudflare Edge Anycast, WAF, TLS 1.3)        |
-+-------------------------------------------------------------------------+
-                                    |
-+-------------------------------------------------------------------------+
-| Layer 2: Network Perimeter (Zero Inbound Ports, Outbound-Only QUIC)    |
-+-------------------------------------------------------------------------+
-                                    |
-+-------------------------------------------------------------------------+
-| Layer 3: Management Plane (Tailscale Mesh, Google SSO, MFA Required)   |
-+-------------------------------------------------------------------------+
-                                    |
-+-------------------------------------------------------------------------+
-| Layer 4: Kubernetes Control (Non-Root Containers, Read-Only Filesystems)|
-+-------------------------------------------------------------------------+
-                                    |
-+-------------------------------------------------------------------------+
-| Layer 5: Data Storage (In-Git SOPS AES-256 Encryption, Offsite Backups) |
-+-------------------------------------------------------------------------+
-```
-
----
-
-## 7. Platform Verification Matrix
-
-- [x] Edge Ingress endpoints respond with `HTTP 200` over public Anycast.
-- [x] Zero inbound router ports forwarded across residential gateway.
-- [x] GitOps continuous reconciliation active with zero drift.
-- [x] Production database operates on automated WAL archiving and daily snapshot cycles.
-- [x] Out-of-band monitoring active from independent cloud region.
-
----
-
-## 8. Architectural Evolution & Roadmap
-
-Following production operational learnings and community peer review, the following four milestones define the platform's architectural evolution:
-
-1. **Out-of-Band Egress Origin Masking (Deferred — Decision `#11`):** Direct residential CGNAT egress is retained intentionally to avoid a single-VPS outbound SPOF and double-hop latency; lateral-movement isolation is enforced via internal Kubernetes `NetworkPolicy`.
-2. **Hypervisor Lifecycle Upgrade (Proxmox VE 9):** Completed — running Proxmox VE 9.1.1 (Debian 13 Trixie, kernel `6.17.2-1-pve`) with `99-pve-fencing.conf`, ACME TLS (`pve.vijaysingh.cloud`), and `unattended-upgrades`.
-3. **Guest Memory Eviction Hardening:** Completed — heavy Prometheus/Alertmanager/Loki/Grafana moved off-cluster to OCI (`oci-core-a1`), reclaiming ~1.5 GiB RAM; Kubelet enforces `eviction-hard=memory.available<250Mi` on all 3 VMs.
-4. **3-VM Multi-Node K3s & Storage Posture:** Live 3-VM cluster (`k3s-control-01` + `k3s-worker-01` + `k3s-worker-02`) provisioned via `bpg/proxmox`, with all active PVCs on healthy NVMe `local-path` (`₹0.00` hardware budget). Distributed CSI (Rook-Ceph / Longhorn) stays deferred to a future 3-physical-node cluster.
-
+1. **Single physical home host:** A motherboard or PSU failure takes down every K3s VM until hardware is replaced or rebuilt ([DR Scenario 04](../runbooks/dr-scenarios/04-proxmox-nvme-rebuild.md)).
+2. **Aging SATA HDD:** Used strictly as regenerable local `vzdump` cache; all live PVCs live on healthy NVMe.
+3. **Not literally zero-cost:** GCP Cloud KMS costs `~$0.06/month`, alongside domain renewal, electricity, and owned hardware.
+4. **Outbound egress:** Pod-initiated outbound traffic exits via residential CGNAT rather than a single-VPS egress proxy ([ADR-006](../adr/0006-cloudflare-zero-trust-tunnels.md)).

@@ -1,4 +1,4 @@
-# Credentials of MinIO S3 storage bucket to secure remote backend files
+# Credentials for OCI Object Storage S3-compatible remote Terraform backend
 
 access_key = "YOUR_ACCESS_KEY"
 secret_key = "YOUR_SECRET_KEY" 

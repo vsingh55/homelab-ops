@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 600" font-family="Inter, ui-sans-serif, system-ui, sans-serif">
+  <defs>
+    <linearGradient id="ob_bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <marker id="ob_arrowSky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="ob_arrowIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#818cf8"/>
+    </marker>
+    <marker id="ob_arrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#34d399"/>
+    </marker>
+    <marker id="ob_arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="ob_arrowSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect width="1240" height="600" rx="16" fill="url(#ob_bg)"/>
+  <text x="40" y="46" fill="#f1f5f9" font-size="22" font-weight="700">Off-Cluster Observability, Alerting &amp; Public Data Diode</text>
+  <text x="40" y="68" fill="#94a3b8" font-size="12">Observer/observed separation: Prometheus, Loki, Alertmanager, Grafana &amp; Glance run on OCI Mumbai (survive home outages)</text>
+
+  <!-- Connector Paths (BEHIND boxes) -->
+  <path d="M 300 218 L 414 218" stroke="#38bdf8" stroke-width="2.2" fill="none" marker-end="url(#ob_arrowSky)"/>
+  <path d="M 300 412 L 414 412" stroke="#22d3ee" stroke-width="2.2" fill="none" marker-end="url(#ob_arrowSky)"/>
+  <path d="M 792 222 L 870 222" stroke="#f59e0b" stroke-width="2.2" fill="none" marker-end="url(#ob_arrowAmber)"/>
+  <path d="M 792 344 L 870 344" stroke="#38bdf8" stroke-width="2.2" fill="none" marker-end="url(#ob_arrowSky)"/>
+  <path d="M 792 466 L 870 466" stroke="#10b981" stroke-width="2.2" fill="none" marker-end="url(#ob_arrowEmerald)"/>
+
+  <!-- Home Collectors Column -->
+  <rect x="40" y="110" width="260" height="214" rx="10" fill="#162032" stroke="#38bdf8" stroke-width="1.8"/>
+  <text x="58" y="138" fill="#7dd3fc" font-size="13" font-weight="700">PROXMOX HOST EXPORTERS</text>
+  <text x="58" y="160" fill="#94a3b8" font-size="11">Bound strictly to Tailscale IP</text>
+  <rect x="58" y="176" width="224" height="32" rx="6" fill="#1e293b"/><text x="72" y="196" fill="#e2e8f0" font-size="11.5">node_exporter (:9100)</text>
+  <rect x="58" y="218" width="224" height="32" rx="6" fill="#1e293b"/><text x="72" y="238" fill="#e2e8f0" font-size="11.5">smartctl_exporter (:9633)</text>
+  <rect x="58" y="260" width="224" height="32" rx="6" fill="#1e293b"/><text x="72" y="280" fill="#e2e8f0" font-size="11.5">pve-exporter (:9221, read-only)</text>
+
+  <rect x="40" y="346" width="260" height="196" rx="10" fill="#162032" stroke="#22d3ee" stroke-width="1.8"/>
+  <text x="58" y="374" fill="#67e8f9" font-size="13" font-weight="700">K3S LEAN AGENTS</text>
+  <text x="58" y="396" fill="#94a3b8" font-size="11">Frees ~1.5 GiB RAM on Mini PC</text>
+  <rect x="58" y="412" width="224" height="30" rx="6" fill="#1e293b"/><text x="72" y="431" fill="#e2e8f0" font-size="11.5">Prometheus Agent (remote_write)</text>
+  <rect x="58" y="450" width="224" height="30" rx="6" fill="#1e293b"/><text x="72" y="469" fill="#e2e8f0" font-size="11.5">kube-state-metrics + node-exp</text>
+  <rect x="58" y="488" width="224" height="30" rx="6" fill="#1e293b"/><text x="72" y="507" fill="#e2e8f0" font-size="11.5">Fluent Bit (drops /healthz noise)</text>
+
+  <!-- Tailscale pill labels -->
+  <rect x="314" y="206" width="84" height="24" rx="10" fill="#0b1120" stroke="#38bdf8" stroke-opacity="0.6"/>
+  <text x="356" y="222" text-anchor="middle" fill="#7dd3fc" font-size="10">Scrape</text>
+  <rect x="314" y="400" width="84" height="24" rx="10" fill="#0b1120" stroke="#22d3ee" stroke-opacity="0.6"/>
+  <text x="356" y="416" text-anchor="middle" fill="#67e8f9" font-size="10">Push / WAL</text>
+  <text x="356" y="316" text-anchor="middle" fill="#94a3b8" font-size="10">Tailscale WireGuard</text>
+
+  <!-- Center OCI Core A1 Box -->
+  <rect x="414" y="110" width="378" height="432" rx="12" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+  <text x="434" y="138" fill="#6ee7b7" font-size="13.5" font-weight="700">oci-core-a1 (OCI Mumbai • 2 OCPU / 12 GB)</text>
+  <text x="434" y="157" fill="#94a3b8" font-size="11">50 GB ext4 oci-data-obs • Tailscale / loopback only</text>
+
+  <rect x="434" y="176" width="338" height="90" rx="8" fill="#162032" stroke="#38bdf8" stroke-width="1"/>
+  <text x="452" y="201" fill="#bae6fd" font-size="12.5" font-weight="700">Alertmanager v0.28.1 (14 PromQL rules)</text>
+  <text x="452" y="223" fill="#cbd5e1" font-size="11">HomelabMetricsMissing • K3sRemoteWriteMissing</text>
+  <text x="452" y="242" fill="#cbd5e1" font-size="11">CnpgContinuousArchivingFailing • SMART baseline</text>
+
+  <rect x="434" y="282" width="338" height="106" rx="8" fill="#162032" stroke="#38bdf8" stroke-width="1"/>
+  <text x="452" y="307" fill="#bae6fd" font-size="12.5" font-weight="700">Prometheus v3.2.1 + Loki 3.4.2 + Grafana 11.5.2</text>
+  <text x="452" y="329" fill="#cbd5e1" font-size="11">• Prom TSDB: 30d retention (5/5 targets scraped)</text>
+  <text x="452" y="348" fill="#cbd5e1" font-size="11">• Loki TSDB: 14d logs (SilentNodeLogs &gt; 30m)</text>
+  <text x="452" y="367" fill="#cbd5e1" font-size="11">• Grafana: telemetry.vijaysingh.cloud (SSO gated)</text>
+
+  <rect x="434" y="404" width="338" height="118" rx="8" fill="#062c22" stroke="#10b981" stroke-width="1"/>
+  <text x="452" y="429" fill="#6ee7b7" font-size="12.5" font-weight="700">Data Diode (60s timer) → Glance v0.8.8</text>
+  <text x="452" y="451" fill="#d1fae5" font-size="11">• Strict field allow-list + deny-regex sanitizer</text>
+  <text x="452" y="470" fill="#d1fae5" font-size="11">• Atomic write into dir mount ./assets:/app/assets</text>
+  <text x="452" y="489" fill="#d1fae5" font-size="11">• Guarded epoch=0 backup age • 6h sparklines</text>
+  <text x="452" y="508" fill="#6ee7b7" font-size="10.5">Public read-only: platform.vijaysingh.cloud</text>
+
+  <!-- Right Outputs Column -->
+  <rect x="870" y="146" width="330" height="130" rx="10" fill="#162032" stroke="#f59e0b" stroke-width="1.8"/>
+  <text x="888" y="174" fill="#fcd34d" font-size="13" font-weight="700">DISCORD (3 SEVERITY CHANNELS)</text>
+  <text x="888" y="199" fill="#fecaca" font-size="11.5">• #alerts-critical (outages, WAL fail)</text>
+  <text x="888" y="222" fill="#fde68a" font-size="11.5">• #alerts-warning (temp, disk, GCP bill)</text>
+  <text x="888" y="245" fill="#bae6fd" font-size="11.5">• #ops-info (Flux sync, kwatch, drift)</text>
+
+  <rect x="870" y="294" width="330" height="112" rx="10" fill="#162032" stroke="#38bdf8" stroke-width="1.8"/>
+  <text x="888" y="322" fill="#7dd3fc" font-size="13" font-weight="700">OUT-OF-BAND SELF-CHECKS</text>
+  <text x="888" y="346" fill="#e2e8f0" font-size="11.5">• Watchdog push every 2m → Uptime Kuma</text>
+  <text x="888" y="368" fill="#e2e8f0" font-size="11.5">• oci-witness synthetic probes</text>
+  <text x="888" y="390" fill="#e2e8f0" font-size="11.5">• OCI Cloud Monitoring Alarms (CPU/RAM)</text>
+
+  <rect x="870" y="424" width="330" height="112" rx="10" fill="#162032" stroke="#10b981" stroke-width="1.8"/>
+  <text x="888" y="452" fill="#6ee7b7" font-size="13" font-weight="700">PUBLIC STATUS &amp; SHOWCASE</text>
+  <text x="888" y="476" fill="#e2e8f0" font-size="11.5">• platform.vijaysingh.cloud (Glance)</text>
+  <text x="888" y="498" fill="#e2e8f0" font-size="11.5">• status.vijaysingh.cloud (Uptime Kuma)</text>
+  <text x="888" y="520" fill="#94a3b8" font-size="10.5">No cookies • no trackers • HSTS + CSP</text>
+
+  <text x="40" y="572" fill="#64748b" font-size="11">Generated by docs/diagrams/build_diagrams.py — OCI internal ports (:9090, :9093, :3100) are blocked from the public internet.</text>
+</svg>

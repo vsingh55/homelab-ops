@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Homelab-Ops Sovereign GitOps Renovate configuration with senior platform safety guardrails.",
+  "description": "Homelab-Ops Renovate config with 3-day release quarantine, digest pinning, and database major freezes.",
   "extends": [
     "config:recommended",
     ":dependencyDashboard",

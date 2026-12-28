@@ -7,7 +7,6 @@ on:
       - "mkdocs.yml"
       - "README.md"
       - "docs/**"
-      - "images/**"
   workflow_dispatch:
 
 permissions:
