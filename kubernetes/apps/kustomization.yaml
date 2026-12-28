@@ -6,6 +6,8 @@ resources:
   - n8n
   - paperless
   - bookorbit
+  - jellyfin
+  - audiobookshelf
   - miniflux
   - linkding
   - ryot

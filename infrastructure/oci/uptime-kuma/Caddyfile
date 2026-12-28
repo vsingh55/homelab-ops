@@ -1,3 +1,60 @@
+# Status page (proxied via Cloudflare)
 status.vijaysingh.cloud, http://status.vijaysingh.cloud {
     reverse_proxy uptime-kuma:3001
+}
+
+# Dual-path media ingress (DNS-only / grey-cloud A records -> 155.248.243.123).
+# Intentionally bypasses Cloudflare proxy (ToS 2.8) and Access SSO (breaks mobile/TV apps).
+# Brute-force & login floods are banned via Fail2Ban watching JSON logs on DOCKER-USER.
+(media_security_headers) {
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+}
+
+media.vijaysingh.cloud {
+    import media_security_headers
+    encode gzip
+    request_body {
+        max_size 100MB
+    }
+    log {
+        output file /var/log/caddy/media.log {
+            roll_size 10MiB
+            roll_keep 3
+        }
+        format json
+    }
+    reverse_proxy 100.66.66.99:80 100.115.169.65:80 {
+        lb_policy first
+        flush_interval -1
+        header_up Host {host}
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+}
+
+audio.vijaysingh.cloud {
+    import media_security_headers
+    encode gzip
+    request_body {
+        max_size 500MB
+    }
+    log {
+        output file /var/log/caddy/audio.log {
+            roll_size 10MiB
+            roll_keep 3
+        }
+        format json
+    }
+    reverse_proxy 100.66.66.99:80 100.115.169.65:80 {
+        lb_policy first
+        flush_interval -1
+        header_up Host {host}
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
 }

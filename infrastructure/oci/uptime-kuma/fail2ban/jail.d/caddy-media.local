@@ -1,0 +1,25 @@
+[DEFAULT]
+# Never ban loopback, Tailscale mesh, home LAN, or OCI VCN
+ignoreip = 127.0.0.1/8 ::1 100.64.0.0/10 192.168.0.0/16 10.10.0.0/16
+banaction = iptables-multiport
+chain = DOCKER-USER
+
+[caddy-media-auth]
+enabled  = true
+port     = http,https
+filter   = caddy-media-auth
+logpath  = /opt/uptime-kuma/caddy_logs/media.log
+           /opt/uptime-kuma/caddy_logs/audio.log
+maxretry = 6
+findtime = 10m
+bantime  = 1h
+
+[caddy-login-flood]
+enabled  = true
+port     = http,https
+filter   = caddy-login-flood
+logpath  = /opt/uptime-kuma/caddy_logs/media.log
+           /opt/uptime-kuma/caddy_logs/audio.log
+maxretry = 15
+findtime = 2m
+bantime  = 30m
