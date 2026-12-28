@@ -43,7 +43,7 @@ The cluster runs **K3s `v1.33.6+k3s1`** across three Ubuntu 24.04 VMs on Proxmox
 | :--- | :--- | :--- | :--- | :--- |
 | `apps/audiobookshelf` | `media` | `ghcr.io/advplyr/audiobookshelf:3.0.1@sha256:75bb72d40f0b…` | `audio.vijaysingh.cloud` | `local-path` |
 | `apps/bookorbit` | `media` | `docker.io/jvmilazz0/kavita:0.9.1@sha256:31181a32f0dd…` | `books.vijaysingh.cloud` | `local-path` |
-| `apps/jellyfin` | `media` | `docker.io/jellyfin/jellyfin:12.4@sha256:fea863d0cd9e…` | `media.vijaysingh.cloud` | `local-path` |
+| `apps/jellyfin` | `media` | `docker.io/jellyfin/jellyfin:12.4@sha256:fea863d0cd9e…` | `media.vijaysingh.cloud` | ``, `local-path` |
 | `apps/linkding` | `productivity` | `docker.io/sissbruecker/linkding:1.47.0@sha256:e35cb50e0581…` | `links.vijaysingh.cloud` | `local-path` |
 | `apps/miniflux` | `productivity` | `docker.io/miniflux/miniflux:2.3.7@sha256:7dee4a95e5b8…` | `rss.vijaysingh.cloud` | — |
 | `apps/n8n` | `automation` | `docker.io/n8nio/n8n:2.41.6@sha256:87e0bab2c931…` | `hooks.vijaysingh.cloud` | `local-path` |
