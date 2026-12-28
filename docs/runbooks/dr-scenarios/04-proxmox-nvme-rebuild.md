@@ -1,20 +1,20 @@
-# DR Scenario 04: Proxmox Host / Disk Rebuild from Scratch
+# DR Scenario 04: Proxmox Host / NVMe Rebuild from Scratch
 
 ## Trigger
-Total NVMe boot drive failure or unrecoverable SATA HDD failure on the `pve` Mini PC.
+NVMe boot drive failure or complete replacement of the home Mini PC.
 
-## Pre-Requisites (Kept Off-Host)
-- Git repo (`github.com/vsingh55/homelab-ops`)
-- Dual-key SOPS recovery: primary `age` key (password manager) **OR** GCP Cloud KMS (`homelab-vijay`, works with zero local `age` key!)
-- Offline `restic` repo password + OCI Object Storage S3 credentials
-- Proxmox `/etc` tarball (`pve-etc-safety-*.tar.gz` / `restic` `pve` snapshot)
+## Off-Host Items Needed
+- Public Git repo (`github.com/vsingh55/homelab-ops`)
+- Dual-key SOPS recovery: offline `age` key **or** GCP Cloud KMS (`homelab-vijay`, verified with `SOPS_AGE_KEY_FILE=/dev/null`)
+- Offline `restic` password + OCI Object Storage S3 credentials
+- `restic` `pve-etc` snapshot (or offline `pve-etc-safety-*.tar.gz`)
 
-## Rebuild Sequence
-1. **Hypervisor:** Install Proxmox VE 9 on replacement NVMe, apply `/etc/sysctl.d/99-pve-fencing.conf`, restore `/etc/pve/jobs.cfg` (`03:00 IST`, `keep-last=3`) and `/etc/vzdump.conf` (`zstd: 1`).
-2. **Access & Exporters:** Rejoin Tailscale (`tag:infra`, key expiry disabled), restore read-only `prometheus@pve!exporter` token and systemd units (`node_exporter`, `smartctl_exporter`, `pve-exporter`) bound strictly to the Tailscale interface.
-3. **VMs:** Restore latest `vzdump` from `/mnt/hdd/dump/` (if HDD intact) **OR** provision fresh Ubuntu 24.04 VM(s) via `infrastructure/on-prem/` (`Taskfile.yaml`).
-4. **K3s & GitOps:** Install K3s (`eviction-hard=memory.available<250Mi`), install `sops-age` secret, bootstrap Flux pointing to `origin/main`.
-5. **Data:**
-   - Databases: bootstrap CNPG `postgres-ha` from OCI `homelab-cnpg-immutable` (DR Scenario 01).
-   - Bulk files (`/mnt/hdd/paperless`): restore via `restic` from OCI `homelab-backups` (DR Scenario 02).
-6. **Verify:** Check `telemetry.vijaysingh.cloud`, Uptime Kuma probes, `dr-drill-cnpg.sh`, and `dr-drill-restic.sh`.
+## Rebuild Order
+1. **Install Proxmox VE 9** on the replacement NVMe, apply `/etc/sysctl.d/99-pve-fencing.conf`, restore `/etc/pve/jobs.cfg` (`03:00 IST`, `keep-last=3`) and `/etc/vzdump.conf` (`zstd:1`).
+2. **Access & exporters:** Rejoin Tailscale (`tag:infra`, key expiry disabled), restore read-only `prometheus@pve!exporter` token, and bind `node_exporter`, `smartctl_exporter`, and `pve-exporter` strictly to the Tailscale interface.
+3. **Provision 3 VMs:** Run `infrastructure/on-prem/` (`bpg/proxmox` + `Taskfile.yaml`) to create `k3s-control-01` (`3,072 MiB`), `k3s-worker-01` (`4,864 MiB`), and `k3s-worker-02` (`4,864 MiB`).
+4. **Bootstrap K3s & Flux:** Install K3s (`eviction-hard=memory.available<250Mi`), load `sops-age`, bootstrap Flux against public HTTPS `origin/main`.
+5. **Restore data:**
+   - Databases: [DR Scenario 01](01-cnpg-pitr-recovery.md) from `homelab-cnpg-immutable` (`postgres-ha-v2`).
+   - App PVCs: [DR Scenario 02](02-restic-file-recovery.md) from `homelab-backups`.
+6. **Verify:** Check `platform.vijaysingh.cloud`, `telemetry.vijaysingh.cloud`, Uptime Kuma, `dr-drill-cnpg.sh`, and `dr-drill-restic.sh`.

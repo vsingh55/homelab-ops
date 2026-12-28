@@ -1,9 +1,9 @@
 # yaml-language-server: $schema=https://json.schemastore.org/any.json
 title: "Vijay Kumar Singh | Homelab Command Center"
-description: "Sovereign Cloud Platform, Bare-Metal Kubernetes Cluster & Hybrid Multi-Cloud Hub"
+description: "Hybrid-Cloud Homelab, Proxmox VE 9, K3s Cluster & Operations Hub"
 headerStyle: clean
 background:
-  image: https://raw.githubusercontent.com/vsingh55/homelab-ops/main/images/homepage-background.jpg
+  image: https://raw.githubusercontent.com/vsingh55/homelab-ops/main/docs/images/homepage-background.jpg
   opacity: 70
   brightness: 55
 cardBlur: md
@@ -19,7 +19,7 @@ layout:
   Operations & Automation:
     style: row
     columns: 2
-  Sovereign Media & Documents:
+  Media & Documents:
     style: row
     columns: 3
   Productivity & Personal Drivers:

@@ -1,4 +1,4 @@
-name: Renovate Autonomous Workload Sysadmin
+name: Renovate Dependency Updates
 
 on:
   schedule:

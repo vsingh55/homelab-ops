@@ -1,23 +1,20 @@
 # DR Scenario 02: Offsite File & Config Recovery (`restic` → OCI)
 
-**RPO target:** `24h` (nightly `systemd` timers: `04:00 IST` on `pve`, `04:10 IST` on `k3s-prod`)  
-**Measured baseline RTO:** `21s` (`scripts/dr-drill-restic.sh`, SHA-256 verified 2026-12-25)
-
-## Trigger
-Loss or corruption of `/mnt/hdd/paperless`, `/etc/rancher/k3s`, or Proxmox `/etc/pve` host configs (including SATA HDD failure — note live `smartctl` watch on `Current_Pending_Sector`).
+- **Schedule (IST):** `04:00` `pve` (`pve-etc`), `04:10` `k3s-worker-02`, `04:15` `k3s-worker-01`, `04:20` `k3s-control-01` (atomic `sqlite3 .backup` of `state.db` + TLS/token)
+- **RPO:** `24h`
+- **Measured drill:** **`21s`** (`scripts/dr-drill-restic.sh --tag pve-etc`, 5% read check + SHA-256 parity)
 
 ## Non-Destructive Drill
 ```bash
-bash scripts/dr-drill-restic.sh
+bash scripts/dr-drill-restic.sh --tag pve-etc
 ```
-Runs `restic check --read-data-subset=5%`, restores a sample file into `/var/tmp/dr-drill`, validates SHA-256 parity against live disk, and logs elapsed RTO.
 
-## Full File Recovery
-1. Retrieve offline `restic` password from password manager / local safety vault (never stored in Git).
-2. Source `/etc/restic/homelab.env` with `set -a && source /etc/restic/homelab.env && set +a`.
-3. Inspect snapshots: `restic snapshots`.
-4. Restore to a staging directory first (never overwrite live blindly):
+## Full Restore
+1. Retrieve offline `restic` password from your password manager / offline vault (never stored in Git).
+2. Load `/etc/restic/homelab.env`: `set -a && source /etc/restic/homelab.env && set +a`.
+3. List snapshots: `restic snapshots`.
+4. Restore to staging first (never overwrite live blindly):
    ```bash
-   restic restore latest --target /var/tmp/restore-check --include /mnt/hdd/paperless
+   restic restore <SNAPSHOT_ID> --target /var/tmp/restore-check
    ```
-5. Verify file counts and permissions, sync back via `rsync -av`, and remove `/var/tmp/restore-check`.
+5. Verify file counts, permissions, and checksums, copy back with `rsync -av`, and delete `/var/tmp/restore-check`.

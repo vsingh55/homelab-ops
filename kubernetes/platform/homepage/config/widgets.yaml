@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://json.schemastore.org/any.json
 - logo:
-    icon: https://raw.githubusercontent.com/vsingh55/homelab-ops/main/images/vks-logo.png
+    icon: https://raw.githubusercontent.com/vsingh55/homelab-ops/main/docs/images/vks-logo.png
     href: https://vijaysingh.cloud
 
 - greeting:
@@ -9,7 +9,7 @@
 
 - greeting:
     text_size: sm
-    text: "Sovereign Cloud Platform • GitOps Infrastructure & Command Center"
+    text: "Hybrid-Cloud Homelab • GitOps Hub"
 
 - kubernetes:
     cluster:

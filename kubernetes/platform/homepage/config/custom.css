@@ -44,7 +44,7 @@ html:not(.dark) {
 body,
 #background {
   font-family: var(--font-sans) !important;
-  background: var(--bg-overlay), url('https://raw.githubusercontent.com/vsingh55/homelab-ops/main/images/homepage-background.jpg') center center / cover fixed no-repeat !important;
+  background: var(--bg-overlay), url('https://raw.githubusercontent.com/vsingh55/homelab-ops/main/docs/images/homepage-background.jpg') center center / cover fixed no-repeat !important;
   -webkit-font-smoothing: antialiased;
 }
 

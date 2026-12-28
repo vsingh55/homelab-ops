@@ -1,25 +1,25 @@
 # DR Scenario 01: CloudNativePG PITR / Backup Recovery
 
-**RPO target:** `< 5 min` (continuous WAL archiving to OCI Object Storage `homelab-cnpg-immutable`)  
-**Measured baseline RTO:** `182s` (`scripts/dr-drill-cnpg.sh`, verified 2026-12-25)
+- **Target:** Continuous WAL archiving (`serverName: postgres-ha-v2`) → OCI `homelab-cnpg-immutable` (versioned + 14-day lifecycle)
+- **Measured restore drill:** **`130s`** (`scripts/dr-drill-cnpg.sh`, `postgres-ha-v2-verified`, `beginWal=72`, `endWal=73`)
 
 ## Trigger
-Accidental `DROP TABLE`, bad app migration, or loss of both `postgres-ha` PVCs (`local-path`).
+Accidental `DROP TABLE`, bad app migration, or loss of both `postgres-ha` NVMe PVCs.
 
 ## Pre-Checks
-- Verify OCI Object Storage credentials and bucket reachability (`homelab-cnpg-immutable`, `versioning: Enabled` + 14-day previous-version lifecycle).
-- Confirm cluster has >= `1 GiB` free RAM before spinning up a recovery clone.
+- Confirm OCI bucket `homelab-cnpg-immutable` and `oci-s3-secrets.enc.yaml` are accessible.
+- Confirm ≥ `1 GiB` free cluster RAM before starting an isolated recovery clone.
 
-## Non-Destructive Drill (Recommended First)
+## Non-Destructive Drill (First Step)
 ```bash
 bash scripts/dr-drill-cnpg.sh
 ```
-This restores the latest base backup + WAL stream into an isolated temporary CNPG cluster, validates row-count parity for `n8n`, `miniflux`, `ryot`, and `paperless`, logs exact elapsed RTO, and cleans up automatically.
+Restores the latest base backup + WAL stream into isolated namespace `dr-drill-cnpg`, verifies table/row parity for `n8n`, `miniflux`, `ryot`, and `paperless`, prints elapsed RTO, and cleans up the temporary namespace.
 
-## Production Recovery Procedure
-1. Pause Flux reconciliation on `apps` (`flux suspend kustomization apps`) so apps don't write during cutover.
-2. Note the target timestamp (IST → UTC) immediately before the bad change.
-3. Deploy a new CNPG `Cluster` with `bootstrap.recovery` referencing `barmanObjectStore` + `recoveryTarget.targetTime`.
-4. Verify table & row parity for all 4 dedicated databases (`n8n`, `miniflux`, `ryot`, `paperless`) and least-privilege roles.
-5. Repoint `postgres-ha` Service (or promote the recovered cluster), resume Flux (`flux resume kustomization apps`), and confirm `HTTP 200` on all apps.
-6. Force a fresh `Backup` baseline once healthy.
+## Production Recovery Steps
+1. Suspend **both** `flux-system` and `apps` (`flux suspend kustomization flux-system apps`) so Flux does not revert edits mid-recovery.
+2. Note the target recovery timestamp (IST → UTC) immediately before the bad change.
+3. Deploy a recovery CNPG `Cluster` with `bootstrap.recovery` pointing at `serverName: postgres-ha-v2` and `recoveryTarget.targetTime`.
+4. Verify table and row parity across all 4 dedicated databases (`n8n`, `miniflux`, `ryot`, `paperless`) and least-privilege roles.
+5. Repoint services (or promote recovered cluster), resume Flux, and confirm healthy endpoints.
+6. Trigger a fresh `Backup` baseline once stable.

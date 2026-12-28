@@ -1,34 +1,19 @@
-# Out-of-Band Uptime Kuma Deployment (OCI Mumbai)
+# Out-of-Band Uptime Kuma (OCI Mumbai)
 
-## Overview
-This standalone Docker Compose stack runs out-of-band on the Oracle Cloud Infrastructure (OCI) Always Free Ampere VM in Mumbai (`ap-mumbai-1`). It provides independent external health probing and dispatches immediate downtime notifications to Slack channel `#homelab-alerts`.
+Standalone Docker Compose stack on `oci-uptime-kuma` (`E2.1.Micro`, DMZ subnet, `ap-mumbai-1`). It runs outside the home Mini PC so external HTTP checks and Alertmanager `Watchdog` heartbeats keep working during home power or ISP outages.
+
+## Exposure & Security
+- Port `:3001` is **not** exposed publicly — traffic reaches Uptime Kuma only through Cloudflare (`status.vijaysingh.cloud`).
+- Public SSH `:22` is closed at both OCI NSG/Security List and UFW; administration uses Tailscale (`tag:infra`) or OCI Bastion.
 
 ## Deployment
-1. SSH into the OCI Ampere VM:
-   ```bash
-   ssh ubuntu@<OCI_VM_PUBLIC_OR_TAILSCALE_IP>
-   ```
-2. Clone or copy this directory:
-   ```bash
-   mkdir -p ~/uptime-kuma
-   cd ~/uptime-kuma
-   ```
-3. Launch Uptime Kuma:
-   ```bash
-   docker compose up -d
-   ```
-4. Access the web interface at `http://<OCI_VM_IP>:3001` or via Cloudflare Tunnel (`status.vijaysingh.cloud`).
 
-## Configured Monitors
-| Monitor Name | Type | Target URL / Host | Interval |
-| :--- | :--- | :--- | :--- |
-| **Homelab Documentation** | HTTP(s) | `https://docs.vijaysingh.cloud` | 60s |
-| **n8n Webhook Engine** | HTTP(s) | `https://hooks.vijaysingh.cloud` | 60s |
-| **Homepage Command Center** | HTTP(s) | `https://hub.vijaysingh.cloud` | 60s |
-| **Paperless OCR Archive** | HTTP(s) | `https://ocr.vijaysingh.cloud` | 60s |
-| **Miniflux RSS** | HTTP(s) | `https://rss.vijaysingh.cloud` | 60s |
-| **Homelab Router (Tailscale)**| Ping | Router Tailscale IP | 30s |
+```bash
+ssh ubuntu@<OCI_KUMA_TAILSCALE_IP>
+cd /opt/uptime-kuma   # or copied stack directory
+docker compose up -d
+```
 
-## Notification Target
-- **Channel:** `#homelab-alerts`
-- **Method:** Incoming Webhook (Slack App)
+## Notifications
+- Alerts route to **Discord** (`#alerts-critical` / `#ops-info`).
+- Monitors include public HTTPS endpoints (`platform`, `docs`, `hub`, `ocr`, `hooks`, `books`, `rss`, `links`, `health`, `telemetry`), `summary.json` freshness, and the `2m` OCI Alertmanager `Watchdog` push heartbeat.

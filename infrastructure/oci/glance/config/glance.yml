@@ -122,13 +122,13 @@ pages:
 
                 <div class="hl-hero">
                   <div class="hl-hero-top">
-                    <h1 class="hl-hero-title">Homelab-Ops · <span>Sovereign Hybrid Cloud</span></h1>
-                    <span class="hl-pill info">Hybrid Cloud Platform</span>
+                    <h1 class="hl-hero-title">Homelab-Ops · <span>Hybrid-Cloud Homelab</span></h1>
+                    <span class="hl-pill info">Self-Hosted Homelab</span>
                   </div>
                   <p class="hl-hero-copy">
-                    A self-hosted platform engineered like production: a 3-VM K3s cluster on Proxmox VE 9 at home,
+                    A self-hosted hybrid-cloud homelab built with production habits: a 3-VM K3s cluster on Proxmox VE 9 at home,
                     off-cluster Prometheus/Alertmanager/Loki/Grafana and backups on Oracle Cloud Mumbai, and dual-key
-                    SOPS (age + GCP Cloud KMS) with keyless CI drift detection. One Git repo drives everything through
+                    SOPS (age + GCP Cloud KMS ~$0.06/mo) with keyless CI drift detection. One Git repo drives everything through
                     Terraform, Ansible, Flux CD v2, and SHA-pinned GitHub Actions. All numbers below are live.
                   </p>
                   <div class="hl-btn-row">
@@ -267,7 +267,7 @@ pages:
                     <div class="hl-donut-sub">0 media errors</div>
                   </div>
                 </div>
-                <p class="hl-caption">Host RAM runs high by design (~81%): three K3s VMs reserve 15.0 GiB on a 15.5 GiB Mini PC with <code>99-pve-fencing.conf</code> protecting the hypervisor.</p>
+                <p class="hl-caption">Host RAM runs high by design (~81%): three K3s VMs allocate 12.5 GiB (12,800 MiB) on a 15,869 MiB usable Mini PC, leaving 3,069 MiB for Proxmox VE 9 and QEMU overhead with <code>99-pve-fencing.conf</code>.</p>
               </div>
 
           - type: custom-api
@@ -327,11 +327,11 @@ pages:
                   <span class="hl-eyebrow">Architecture · Everything drawn runs today</span>
                   <div style="display:flex; align-items:center; gap:10px;">
                     <span class="hl-diagram-hint">Scroll sideways →</span>
-                    <a class="hl-pill" style="text-decoration:none;" href="/assets/homelab-architecture.svg?v=20261228" target="_blank" rel="noopener">Open full size ↗</a>
+                    <a class="hl-pill" style="text-decoration:none;" href="/assets/homelab-architecture.svg?v=20261228-p8" target="_blank" rel="noopener">Open full size ↗</a>
                   </div>
                 </div>
                 <div class="hl-diagram-scroll">
-                  <img class="hl-diagram-wide" src="/assets/homelab-architecture.svg?v=20261228" alt="Homelab-Ops Hybrid-Cloud Architecture" />
+                  <img class="hl-diagram-wide" src="/assets/homelab-architecture.svg?v=20261228-p8" alt="Homelab-Ops Hybrid-Cloud Architecture" />
                 </div>
               </div>
 
@@ -753,11 +753,11 @@ pages:
                   <span class="hl-eyebrow">4 Active Traffic &amp; Control Flows</span>
                   <div style="display:flex; align-items:center; gap:10px;">
                     <span class="hl-diagram-hint">Scroll sideways →</span>
-                    <a class="hl-pill" style="text-decoration:none;" href="/assets/homelab-traffic-flow.svg?v=20261228" target="_blank" rel="noopener">Open full size ↗</a>
+                    <a class="hl-pill" style="text-decoration:none;" href="/assets/homelab-traffic-flow.svg?v=20261228-p8" target="_blank" rel="noopener">Open full size ↗</a>
                   </div>
                 </div>
                 <div class="hl-diagram-scroll">
-                  <img class="hl-diagram-wide" src="/assets/homelab-traffic-flow.svg?v=20261228" alt="4 Active Animated Traffic & Control Flows" />
+                  <img class="hl-diagram-wide" src="/assets/homelab-traffic-flow.svg?v=20261228-p8" alt="4 Active Animated Traffic & Control Flows" />
                 </div>
 
                 <div class="hl-grid-3">
@@ -829,37 +829,62 @@ pages:
                   <a class="hl-btn" style="padding:5px 11px; font-size:11.5px;" href="https://docs.vijaysingh.cloud/adr/" target="_blank" rel="noopener">Read all ADRs ↗</a>
                 </div>
                 <div class="hl-grid-4">
-                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/#adr-001" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-001</div><div class="hl-adr-title">Proxmox VE Bare-Metal Virtualization</div><div class="hl-adr-sub">Isolated logical zones</div></a>
-                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/#adr-002" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-002</div><div class="hl-adr-title">Dual-Tier Storage Topology</div><div class="hl-adr-sub">Hot NVMe vs. Cold SATA</div></a>
-                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/#adr-003" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-003</div><div class="hl-adr-title">Cloud VM &amp; WireGuard Relay</div><div class="hl-adr-sub">Superseded by ADR-006</div></a>
-                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/#adr-004" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-004</div><div class="hl-adr-title">In-Memory Vault Hydration</div><div class="hl-adr-sub">Bare-metal secrets pattern</div></a>
-                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/#adr-005" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-005</div><div class="hl-adr-title">Tailscale Mesh Overlay</div><div class="hl-adr-sub">Out-of-band admin plane</div></a>
-                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/#adr-006" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-006</div><div class="hl-adr-title">Cloudflare Zero Trust Tunnels</div><div class="hl-adr-sub">CGNAT traversal, &lt;15ms PoPs</div></a>
-                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/#adr-007" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-007</div><div class="hl-adr-title">Flux CD v2 GitOps Delivery</div><div class="hl-adr-sub">Pull-based reconciliation</div></a>
-                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/#adr-008" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-008</div><div class="hl-adr-title">Mozilla SOPS + Age / KMS</div><div class="hl-adr-sub">In-Git encrypted secrets</div></a>
-                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/#adr-009" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-009</div><div class="hl-adr-title">Automation Engine Hardening</div><div class="hl-adr-sub">Remove root / SSH in n8n</div></a>
-                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/#adr-010" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-010</div><div class="hl-adr-title">CloudNativePG HA Operator</div><div class="hl-adr-sub">Automated failover &amp; WAL</div></a>
-                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/#adr-011" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-011</div><div class="hl-adr-title">OCI Mumbai Resilience Plane</div><div class="hl-adr-sub">Out-of-band monitoring &amp; DR</div></a>
-                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/#adr-012" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-012</div><div class="hl-adr-title">Hybrid Zero-Trust Identity</div><div class="hl-adr-sub">Access SSO + Tailscale</div></a>
-                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/#adr-013" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-013</div><div class="hl-adr-title">Document &amp; Media Tiering</div><div class="hl-adr-sub">Paperless &amp; Kavita archive</div></a>
-                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/#adr-014" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-014</div><div class="hl-adr-title">Progressive Delivery Scoping</div><div class="hl-adr-sub">No unnecessary canary overhead</div></a>
-                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/#adr-015" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-015</div><div class="hl-adr-title">Retire ops-center VM</div><div class="hl-adr-sub">S3 remote state + direct CLI</div></a>
-                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/#adr-016" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-016</div><div class="hl-adr-title">Academy / Lab Zone Purge</div><div class="hl-adr-sub">Clean production focus</div></a>
+                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/0001-proxmox-virtualization/" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-001</div><div class="hl-adr-title">Proxmox VE Virtualization</div><div class="hl-adr-sub">3-VM layout on 1 Mini PC</div></a>
+                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/0002-dual-tier-storage/" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-002</div><div class="hl-adr-title">Dual-Tier Storage Topology</div><div class="hl-adr-sub">NVMe live vs SATA cache</div></a>
+                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/0003-cloud-vm-wireguard-relay/" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-003</div><div class="hl-adr-title">Cloud VM &amp; WireGuard Relay</div><div class="hl-adr-sub">Superseded by ADR-006</div></a>
+                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/0004-in-memory-vault-hydration/" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-004</div><div class="hl-adr-title">Encrypted Terraform Vars</div><div class="hl-adr-sub">Vault / Taskfile wrapper</div></a>
+                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/0005-tailscale-mesh-overlay/" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-005</div><div class="hl-adr-title">Tailscale Mesh Overlay</div><div class="hl-adr-sub">Out-of-band admin plane</div></a>
+                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/0006-cloudflare-zero-trust-tunnels/" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-006</div><div class="hl-adr-title">Cloudflare Zero Trust Tunnels</div><div class="hl-adr-sub">CGNAT traversal, 45–171ms TTFB</div></a>
+                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/0007-flux-cd-gitops/" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-007</div><div class="hl-adr-title">Flux CD v2 GitOps Delivery</div><div class="hl-adr-sub">Pull-based reconciliation</div></a>
+                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/0008-sops-dual-key-secrets/" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-008</div><div class="hl-adr-title">Mozilla SOPS + Age / KMS</div><div class="hl-adr-sub">In-Git encrypted secrets</div></a>
+                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/0009-automation-engine-hardening/" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-009</div><div class="hl-adr-title">Automation Engine Hardening</div><div class="hl-adr-sub">Remove root / SSH in n8n</div></a>
+                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/0010-cloudnativepg-ha/" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-010</div><div class="hl-adr-title">CloudNativePG HA Operator</div><div class="hl-adr-sub">130s PITR drill, postgres-ha-v2</div></a>
+                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/0011-oci-observability-and-dr/" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-011</div><div class="hl-adr-title">OCI Mumbai Resilience Plane</div><div class="hl-adr-sub">Off-cluster monitoring &amp; DR</div></a>
+                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/0012-hybrid-zero-trust-identity/" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-012</div><div class="hl-adr-title">Hybrid Zero-Trust Identity</div><div class="hl-adr-sub">Access SSO + Tailscale</div></a>
+                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/0013-document-and-media-storage-tiering/" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-013</div><div class="hl-adr-title">Document &amp; Media Placement</div><div class="hl-adr-sub">NVMe-first (zero HW budget)</div></a>
+                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/0014-progressive-delivery-scoping/" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-014</div><div class="hl-adr-title">Skip Flagger Canaries</div><div class="hl-adr-sub">RollingUpdate fits small apps</div></a>
+                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/0015-retire-ops-center-vm/" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-015</div><div class="hl-adr-title">Retire ops-center VM</div><div class="hl-adr-sub">S3 remote state + direct CLI</div></a>
+                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/0016-academy-lab-purge/" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-016</div><div class="hl-adr-title">Academy / Lab Zone Purge</div><div class="hl-adr-sub">Clean production focus</div></a>
                 </div>
 
                 <div class="hl-sec-head" style="margin-top:8px;">
                   <span class="hl-eyebrow">Diagrams Carousel (swipe or scroll horizontally)</span>
-                  <span class="hl-pill">2 vector SVGs</span>
+                  <span class="hl-pill">7 vector SVGs</span>
                 </div>
                 <div class="hl-carousel">
                   <div class="hl-carousel-slide">
                     <div class="hl-diagram-scroll">
-                      <img class="hl-diagram-wide" src="/assets/homelab-architecture.svg?v=20261228" alt="Homelab-Ops Architecture Diagram" />
+                      <img class="hl-diagram-wide" src="/assets/homelab-architecture.svg?v=20261228-p8" alt="Homelab-Ops Hybrid-Cloud Architecture" />
                     </div>
                   </div>
                   <div class="hl-carousel-slide">
                     <div class="hl-diagram-scroll">
-                      <img class="hl-diagram-wide" src="/assets/homelab-traffic-flow.svg?v=20261228" alt="Homelab-Ops Animated Traffic Flow Diagram" />
+                      <img class="hl-diagram-wide" src="/assets/homelab-traffic-flow.svg?v=20261228-p8" alt="Four Active Traffic & Control Flows" />
+                    </div>
+                  </div>
+                  <div class="hl-carousel-slide">
+                    <div class="hl-diagram-scroll">
+                      <img class="hl-diagram-wide" src="/assets/k3s-3vm-topology.svg?v=20261228-p8" alt="Proxmox VE 9 3-VM K3s Topology & Storage" />
+                    </div>
+                  </div>
+                  <div class="hl-carousel-slide">
+                    <div class="hl-diagram-scroll">
+                      <img class="hl-diagram-wide" src="/assets/gitops-sops-pipeline.svg?v=20261228-p8" alt="GitOps Delivery, CI Gates & Dual-Key SOPS Pipeline" />
+                    </div>
+                  </div>
+                  <div class="hl-carousel-slide">
+                    <div class="hl-diagram-scroll">
+                      <img class="hl-diagram-wide" src="/assets/oci-observability-alerting.svg?v=20261228-p8" alt="Off-Cluster Observability, Alerting & Data Diode" />
+                    </div>
+                  </div>
+                  <div class="hl-carousel-slide">
+                    <div class="hl-diagram-scroll">
+                      <img class="hl-diagram-wide" src="/assets/backup-dr-pitr-flow.svg?v=20261228-p8" alt="3-2-1 Backup Schedule, CNPG PITR & DR Drills" />
+                    </div>
+                  </div>
+                  <div class="hl-carousel-slide">
+                    <div class="hl-diagram-scroll">
+                      <img class="hl-diagram-wide" src="/assets/zero-trust-access-matrix.svg?v=20261228-p8" alt="Zero-Trust Access Matrix & Network Boundaries" />
                     </div>
                   </div>
                 </div>
