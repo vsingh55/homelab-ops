@@ -448,7 +448,7 @@ def build_oci_observability_svg() -> str:
   <!-- Center OCI Core A1 Box -->
   <rect x="414" y="110" width="378" height="432" rx="12" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
   <text x="434" y="138" fill="#6ee7b7" font-size="13.5" font-weight="700">oci-core-a1 (OCI Mumbai • 2 OCPU / 12 GB)</text>
-  <text x="434" y="157" fill="#94a3b8" font-size="11">Decoupled 50 GB ext4 oci-data-obs • Ports bound to Tailscale / loopback</text>
+  <text x="434" y="157" fill="#94a3b8" font-size="11">50 GB ext4 oci-data-obs • Tailscale / loopback only</text>
 
   <rect x="434" y="176" width="338" height="90" rx="8" fill="#162032" stroke="#38bdf8" stroke-width="1"/>
   <text x="452" y="201" fill="#bae6fd" font-size="12.5" font-weight="700">Alertmanager v0.28.1 (14 PromQL rules)</text>
