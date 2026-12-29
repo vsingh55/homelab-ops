@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" font-family="Inter, ui-sans-serif, system-ui, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="548" viewBox="0 0 1200 548" font-family="Inter, ui-sans-serif, system-ui, sans-serif">
   <defs>
     <linearGradient id="tf_bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#0b1120"/>
@@ -10,49 +10,49 @@
     </filter>
   </defs>
 
-  <rect width="1200" height="540" rx="16" fill="url(#tf_bg)"/>
-  <text x="40" y="46" fill="#f1f5f9" font-size="22" font-weight="700">Homelab-Ops — 4 Active Traffic &amp; Control Flows</text>
-  <text x="40" y="68" fill="#94a3b8" font-size="12">Animated data-plane &amp; control-plane paths (dots pass behind boxes • measured 45–171ms TTFB from OCI Mumbai)</text>
+  <rect width="1200" height="548" rx="16" fill="url(#tf_bg)"/>
+  <text x="40" y="46" fill="#f8fafc" font-size="24" font-weight="700">Homelab-Ops — 4 Active Traffic &amp; Control Flows</text>
+  <text x="40" y="70" fill="#cbd5e1" font-size="13" font-weight="500">Animated data-plane &amp; control-plane paths (dots pass behind boxes • measured 45–171ms TTFB from OCI Mumbai)</text>
 
   <!-- Paths & Animated Dots (BEHIND node boxes) -->
-  <path id="f1" d="M 190 148 L 890 148" stroke="#38bdf8" stroke-width="2.2" stroke-opacity="0.55" fill="none"/>
+  <path id="f1" d="M 190 152 L 890 152" stroke="#38bdf8" stroke-width="2.6" stroke-opacity="0.7" fill="none"/>
   <circle r="5" fill="#38bdf8" filter="url(#dotGlow)"><animateMotion dur="3.4s" repeatCount="indefinite"><mpath href="#f1"/></animateMotion></circle>
-  <circle r="5" fill="#7dd3fc" filter="url(#dotGlow)"><animateMotion dur="3.4s" begin="1.7s" repeatCount="indefinite"><mpath href="#f1"/></animateMotion></circle>
+  <circle r="5" fill="#bae6fd" filter="url(#dotGlow)"><animateMotion dur="3.4s" begin="1.7s" repeatCount="indefinite"><mpath href="#f1"/></animateMotion></circle>
 
-  <path id="f2" d="M 190 252 L 890 252" stroke="#818cf8" stroke-width="2.2" stroke-opacity="0.55" fill="none"/>
+  <path id="f2" d="M 190 256 L 890 256" stroke="#818cf8" stroke-width="2.6" stroke-opacity="0.7" fill="none"/>
   <circle r="5" fill="#818cf8" filter="url(#dotGlow)"><animateMotion dur="3.8s" repeatCount="indefinite"><mpath href="#f2"/></animateMotion></circle>
 
-  <path id="f3" d="M 220 356 L 890 356" stroke="#22d3ee" stroke-width="2.2" stroke-opacity="0.55" fill="none"/>
+  <path id="f3" d="M 220 360 L 890 360" stroke="#22d3ee" stroke-width="2.6" stroke-opacity="0.7" fill="none"/>
   <circle r="5" fill="#22d3ee" filter="url(#dotGlow)"><animateMotion dur="2.9s" repeatCount="indefinite"><mpath href="#f3"/></animateMotion></circle>
-  <circle r="5" fill="#67e8f9" filter="url(#dotGlow)"><animateMotion dur="2.9s" begin="1.45s" repeatCount="indefinite"><mpath href="#f3"/></animateMotion></circle>
+  <circle r="5" fill="#a5f3fc" filter="url(#dotGlow)"><animateMotion dur="2.9s" begin="1.45s" repeatCount="indefinite"><mpath href="#f3"/></animateMotion></circle>
 
-  <path id="f4" d="M 220 460 L 890 460" stroke="#10b981" stroke-width="2.2" stroke-opacity="0.55" fill="none"/>
+  <path id="f4" d="M 220 464 L 890 464" stroke="#10b981" stroke-width="2.6" stroke-opacity="0.7" fill="none"/>
   <circle r="5" fill="#10b981" filter="url(#dotGlow)"><animateMotion dur="4.1s" repeatCount="indefinite"><mpath href="#f4"/></animateMotion></circle>
 
   <!-- Opaque Node Boxes (ON TOP) -->
-  <text x="40" y="114" fill="#7dd3fc" font-size="13" font-weight="700">1. PUBLIC HTTPS / ZERO-TRUST INGRESS (Zero Open Home Ports)</text>
-  <rect x="40" y="128" width="150" height="40" rx="8" fill="#162032" stroke="#38bdf8"/><text x="115" y="153" text-anchor="middle" fill="#f1f5f9" font-size="12">User / Webhook</text>
-  <rect x="290" y="128" width="230" height="40" rx="8" fill="#162032" stroke="#38bdf8"/><text x="405" y="153" text-anchor="middle" fill="#f1f5f9" font-size="12">Cloudflare Access SSO / Bypass</text>
-  <rect x="590" y="128" width="210" height="40" rx="8" fill="#162032" stroke="#38bdf8"/><text x="695" y="153" text-anchor="middle" fill="#f1f5f9" font-size="12">cloudflared + Traefik (2/2 HA)</text>
-  <rect x="890" y="128" width="260" height="40" rx="8" fill="#162032" stroke="#38bdf8"/><text x="1020" y="153" text-anchor="middle" fill="#f1f5f9" font-size="12">App Pod (hub, ocr, hooks, rss…)</text>
+  <text x="40" y="116" fill="#bae6fd" font-size="13.5" font-weight="700">1. PUBLIC HTTPS / ZERO-TRUST INGRESS (Zero Open Home Ports)</text>
+  <rect x="40" y="130" width="150" height="44" rx="8" fill="#162032" stroke="#38bdf8" stroke-width="1.8"/><text x="115" y="157" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="600">User / Webhook</text>
+  <rect x="280" y="130" width="246" height="44" rx="8" fill="#162032" stroke="#38bdf8" stroke-width="1.8"/><text x="403" y="157" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="600">Cloudflare Access SSO / Bypass</text>
+  <rect x="580" y="130" width="232" height="44" rx="8" fill="#162032" stroke="#38bdf8" stroke-width="1.8"/><text x="696" y="157" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="600">cloudflared + Traefik (2/2 HA)</text>
+  <rect x="880" y="130" width="280" height="44" rx="8" fill="#162032" stroke="#38bdf8" stroke-width="1.8"/><text x="1020" y="157" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="600">App Pod (hub, ocr, hooks, rss…)</text>
 
-  <text x="40" y="218" fill="#a5b4fc" font-size="13" font-weight="700">2. DECLARATIVE GITOPS &amp; DUAL-KEY SOPS (age + GCP Cloud KMS)</text>
-  <rect x="40" y="232" width="150" height="40" rx="8" fill="#162032" stroke="#818cf8"/><text x="115" y="257" text-anchor="middle" fill="#f1f5f9" font-size="12">PR (SOPS *.enc)</text>
-  <rect x="290" y="232" width="230" height="40" rx="8" fill="#162032" stroke="#818cf8"/><text x="405" y="257" text-anchor="middle" fill="#f1f5f9" font-size="12">GitHub CI (validate + gitleaks)</text>
-  <rect x="590" y="232" width="210" height="40" rx="8" fill="#162032" stroke="#818cf8"/><text x="695" y="257" text-anchor="middle" fill="#f1f5f9" font-size="12">Flux CD v2 (in-memory age)</text>
-  <rect x="890" y="232" width="260" height="40" rx="8" fill="#162032" stroke="#818cf8"/><text x="1020" y="257" text-anchor="middle" fill="#f1f5f9" font-size="12">K3s + Cloudflare Pages (docs)</text>
+  <text x="40" y="220" fill="#c7d2fe" font-size="13.5" font-weight="700">2. DECLARATIVE GITOPS &amp; DUAL-KEY SOPS (age + GCP Cloud KMS)</text>
+  <rect x="40" y="234" width="150" height="44" rx="8" fill="#162032" stroke="#818cf8" stroke-width="1.8"/><text x="115" y="261" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="600">PR (SOPS *.enc)</text>
+  <rect x="280" y="234" width="246" height="44" rx="8" fill="#162032" stroke="#818cf8" stroke-width="1.8"/><text x="403" y="261" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="600">GitHub CI (validate + gitleaks)</text>
+  <rect x="580" y="234" width="232" height="44" rx="8" fill="#162032" stroke="#818cf8" stroke-width="1.8"/><text x="696" y="261" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="600">Flux CD v2 (in-memory age)</text>
+  <rect x="880" y="234" width="280" height="44" rx="8" fill="#162032" stroke="#818cf8" stroke-width="1.8"/><text x="1020" y="261" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="600">K3s + Cloudflare Pages (docs)</text>
 
-  <text x="40" y="322" fill="#67e8f9" font-size="13" font-weight="700">3. OFF-CLUSTER TELEMETRY, LOGS &amp; ALERTING (Tailscale → OCI Mumbai)</text>
-  <rect x="40" y="336" width="180" height="40" rx="8" fill="#162032" stroke="#22d3ee"/><text x="130" y="361" text-anchor="middle" fill="#f1f5f9" font-size="12">PVE Exporters + K3s Agents</text>
-  <rect x="290" y="336" width="230" height="40" rx="8" fill="#162032" stroke="#22d3ee"/><text x="405" y="361" text-anchor="middle" fill="#f1f5f9" font-size="12">Tailscale WireGuard Mesh</text>
-  <rect x="590" y="336" width="210" height="40" rx="8" fill="#162032" stroke="#22d3ee"/><text x="695" y="361" text-anchor="middle" fill="#f1f5f9" font-size="12">OCI Prom + Loki + Alertmanager</text>
-  <rect x="890" y="336" width="260" height="40" rx="8" fill="#162032" stroke="#22d3ee"/><text x="1020" y="361" text-anchor="middle" fill="#f1f5f9" font-size="12">Grafana + Discord (3 channels)</text>
+  <text x="40" y="324" fill="#a5f3fc" font-size="13.5" font-weight="700">3. OFF-CLUSTER TELEMETRY, LOGS &amp; ALERTING (Tailscale → OCI Mumbai)</text>
+  <rect x="40" y="338" width="186" height="44" rx="8" fill="#162032" stroke="#22d3ee" stroke-width="1.8"/><text x="133" y="365" text-anchor="middle" fill="#f8fafc" font-size="12.5" font-weight="600">PVE Exporters + K3s</text>
+  <rect x="280" y="338" width="246" height="44" rx="8" fill="#162032" stroke="#22d3ee" stroke-width="1.8"/><text x="403" y="365" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="600">Tailscale WireGuard Mesh</text>
+  <rect x="580" y="338" width="232" height="44" rx="8" fill="#162032" stroke="#22d3ee" stroke-width="1.8"/><text x="696" y="365" text-anchor="middle" fill="#f8fafc" font-size="12.5" font-weight="600">OCI Prom + Loki + AM</text>
+  <rect x="880" y="338" width="280" height="44" rx="8" fill="#162032" stroke="#22d3ee" stroke-width="1.8"/><text x="1020" y="365" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="600">Grafana + Discord (3 channels)</text>
 
-  <text x="40" y="426" fill="#6ee7b7" font-size="13" font-weight="700">4. 3-2-1 OFFSITE BACKUPS &amp; CNPG PITR (Measured Drills: 130s DB / 21s Files)</text>
-  <rect x="40" y="440" width="180" height="40" rx="8" fill="#162032" stroke="#10b981"/><text x="130" y="465" text-anchor="middle" fill="#f1f5f9" font-size="12">CNPG WAL + Files / /etc</text>
-  <rect x="290" y="440" width="230" height="40" rx="8" fill="#162032" stroke="#10b981"/><text x="405" y="465" text-anchor="middle" fill="#f1f5f9" font-size="12">Barman + restic (04:00–04:20 IST)</text>
-  <rect x="590" y="440" width="210" height="40" rx="8" fill="#162032" stroke="#10b981"/><text x="695" y="465" text-anchor="middle" fill="#f1f5f9" font-size="12">OCI S3 (Versioned, &lt;20 GB)</text>
-  <rect x="890" y="440" width="260" height="40" rx="8" fill="#162032" stroke="#10b981"/><text x="1020" y="465" text-anchor="middle" fill="#f1f5f9" font-size="12">DR Drills (Parity + SHA-256)</text>
+  <text x="40" y="428" fill="#a7f3d0" font-size="13.5" font-weight="700">4. 3-2-1 OFFSITE BACKUPS &amp; CNPG PITR (Measured Drills: 130s DB / 21s Files)</text>
+  <rect x="40" y="442" width="186" height="44" rx="8" fill="#162032" stroke="#10b981" stroke-width="1.8"/><text x="133" y="469" text-anchor="middle" fill="#f8fafc" font-size="12.5" font-weight="600">CNPG WAL + Files / /etc</text>
+  <rect x="280" y="442" width="246" height="44" rx="8" fill="#162032" stroke="#10b981" stroke-width="1.8"/><text x="403" y="469" text-anchor="middle" fill="#f8fafc" font-size="12.5" font-weight="600">Barman + restic (04:00–04:20 IST)</text>
+  <rect x="580" y="442" width="232" height="44" rx="8" fill="#162032" stroke="#10b981" stroke-width="1.8"/><text x="696" y="469" text-anchor="middle" fill="#f8fafc" font-size="12.5" font-weight="600">OCI S3 (Versioned, &lt;20 GB)</text>
+  <rect x="880" y="442" width="280" height="44" rx="8" fill="#162032" stroke="#10b981" stroke-width="1.8"/><text x="1020" y="469" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="600">DR Drills (Parity + SHA-256)</text>
 
-  <text x="40" y="514" fill="#64748b" font-size="11">Generated by docs/diagrams/build_diagrams.py — zero external assets, safe for GitHub README &amp; Cloudflare Pages.</text>
+  <text x="40" y="520" fill="#cbd5e1" font-size="12">Generated by docs/diagrams/build_diagrams.py — zero external assets, safe for GitHub README &amp; Cloudflare Pages.</text>
 </svg>
