@@ -8,6 +8,7 @@ branding:
   custom-footer: |
     <div class="hl-footer">
       Homelab-Ops · Observed read-only from OCI Mumbai via one-way Data Diode ·
+      <a href="https://github.com/vsingh55/homelab-ops/releases/tag/v4.0.0" target="_blank" rel="noopener">Release v4.0.0</a> ·
       <a href="https://github.com/vsingh55/homelab-ops" target="_blank" rel="noopener">Source on GitHub</a> ·
       <a href="https://docs.vijaysingh.cloud" target="_blank" rel="noopener">Handbook</a> ·
       <a href="/assets/summary.json" target="_blank" rel="noopener">Raw JSON</a>
@@ -308,7 +309,7 @@ pages:
                     <div class="hl-flow-foot">● live feed</div>
                   </div>
                   <div class="hl-flow-arrow"><span class="hl-arrow-glyph">→</span><span class="hl-arrow-text">QUIC tunnel</span></div>
-                  <div class="hl-flow-card">
+                  <div class="hl-flow-card end">
                     <div>
                       <div class="hl-flow-eyebrow">Cloudflare</div>
                       <div class="hl-flow-title">You</div>
@@ -327,11 +328,11 @@ pages:
                   <span class="hl-eyebrow">Architecture · Everything drawn runs today</span>
                   <div style="display:flex; align-items:center; gap:10px;">
                     <span class="hl-diagram-hint">Scroll sideways →</span>
-                    <a class="hl-pill" style="text-decoration:none;" href="/assets/homelab-architecture.svg?v=20261228-p8" target="_blank" rel="noopener">Open full size ↗</a>
+                    <a class="hl-pill" style="text-decoration:none;" href="/assets/homelab-architecture.svg?v=20261229-v42" target="_blank" rel="noopener">Open full size ↗</a>
                   </div>
                 </div>
                 <div class="hl-diagram-scroll">
-                  <img class="hl-diagram-wide" src="/assets/homelab-architecture.svg?v=20261228-p8" alt="Homelab-Ops Hybrid-Cloud Architecture" />
+                  <img class="hl-diagram-wide" width="1240" height="752" src="/assets/homelab-architecture.svg?v=20261229-v42" alt="Homelab-Ops Hybrid-Cloud Architecture" />
                 </div>
               </div>
 
@@ -753,11 +754,11 @@ pages:
                   <span class="hl-eyebrow">4 Active Traffic &amp; Control Flows</span>
                   <div style="display:flex; align-items:center; gap:10px;">
                     <span class="hl-diagram-hint">Scroll sideways →</span>
-                    <a class="hl-pill" style="text-decoration:none;" href="/assets/homelab-traffic-flow.svg?v=20261228-p8" target="_blank" rel="noopener">Open full size ↗</a>
+                    <a class="hl-pill" style="text-decoration:none;" href="/assets/homelab-traffic-flow.svg?v=20261229-v41" target="_blank" rel="noopener">Open full size ↗</a>
                   </div>
                 </div>
                 <div class="hl-diagram-scroll">
-                  <img class="hl-diagram-wide" src="/assets/homelab-traffic-flow.svg?v=20261228-p8" alt="4 Active Animated Traffic & Control Flows" />
+                  <img class="hl-diagram-wide" width="1200" height="548" src="/assets/homelab-traffic-flow.svg?v=20261229-v41" alt="4 Active Animated Traffic & Control Flows" />
                 </div>
 
                 <div class="hl-grid-3">
@@ -818,15 +819,141 @@ pages:
                   <span class="hl-pill info">Hosted on Cloudflare Pages</span>
                 </div>
                 <div class="hl-grid-4">
-                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/architecture/01-system-overview/" target="_blank" rel="noopener"><div class="hl-adr-num">DOCS · 01–05</div><div class="hl-adr-title">System Architecture</div><div class="hl-adr-sub">Overview, PVE 9, K3s, Zero-Trust &amp; Storage</div></a>
-                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/projects/01-zero-trust-ingress/" target="_blank" rel="noopener"><div class="hl-adr-num">CASE STUDIES</div><div class="hl-adr-title">5 Featured Builds</div><div class="hl-adr-sub">Ingress, GitOps, CNPG, Multi-Cloud DR &amp; Patching</div></a>
-                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/runbooks/01-backup-and-disaster-recovery/" target="_blank" rel="noopener"><div class="hl-adr-num">RUNBOOKS</div><div class="hl-adr-title">4 DR Scenarios</div><div class="hl-adr-sub">CNPG PITR, restic, power outage &amp; NVMe rebuild</div></a>
-                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/archive/" target="_blank" rel="noopener"><div class="hl-adr-num">HISTORY</div><div class="hl-adr-title">Post-Mortems &amp; Archive</div><div class="hl-adr-sub">Boot failure, WAN debug &amp; evolution journal</div></a>
+                  <a class="hl-adr-card" href="#hl-slide-1"><div class="hl-adr-num">DIAGRAMS</div><div class="hl-adr-title" style="font-size:20px; font-family:var(--font-mono);">7</div><div class="hl-adr-sub">Vector SVGs below</div></a>
+                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/" target="_blank" rel="noopener"><div class="hl-adr-num">ADRS</div><div class="hl-adr-title" style="font-size:20px; font-family:var(--font-mono);">16</div><div class="hl-adr-sub">Architecture decisions</div></a>
+                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/projects/01-zero-trust-ingress/" target="_blank" rel="noopener"><div class="hl-adr-num">CASE STUDIES</div><div class="hl-adr-title" style="font-size:20px; font-family:var(--font-mono);">5</div><div class="hl-adr-sub">End-to-end builds</div></a>
+                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/runbooks/01-backup-and-disaster-recovery/" target="_blank" rel="noopener"><div class="hl-adr-num">RUNBOOKS &amp; DR</div><div class="hl-adr-title" style="font-size:20px; font-family:var(--font-mono);">8</div><div class="hl-adr-sub">4 ops + 4 DR drills</div></a>
+                </div>
+
+                <div class="hl-sec-head" style="margin-top:6px;">
+                  <span class="hl-eyebrow">System &amp; Flow Diagrams · one part of the stack each</span>
+                  <span class="hl-carousel-hint">use ‹ Back / Next › or swipe sideways</span>
+                </div>
+                <div class="hl-carousel" tabindex="0" role="region" aria-label="Architecture and subsystem diagrams">
+                  <figure class="hl-carousel-slide" id="hl-slide-1">
+                    <nav class="hl-carousel-nav" aria-label="Diagram 1 of 7">
+                      <span class="hl-carousel-title">Hybrid-Cloud Homelab Architecture</span>
+                      <div class="hl-carousel-controls">
+                        <a class="hl-carousel-btn" href="#hl-slide-7" aria-label="Previous diagram">‹ Back</a>
+                        <span class="hl-carousel-count">1 / 7</span>
+                        <a class="hl-carousel-btn" href="#hl-slide-2" aria-label="Next diagram">Next ›</a>
+                      </div>
+                    </nav>
+                    <div class="hl-diagram-scroll">
+                      <img class="hl-diagram-wide" width="1240" height="752" src="/assets/homelab-architecture.svg?v=20261229-v42" alt="Homelab-Ops Hybrid-Cloud Architecture" />
+                    </div>
+                    <figcaption>
+                      <span>End-to-end view: Cloudflare Edge, GitHub/GCP control, OCI Mumbai observer/DR, and home Proxmox VE 9 + 3-VM K3s.</span>
+                      <span class="hl-carousel-links"><a href="https://docs.vijaysingh.cloud/architecture/01-system-overview/" target="_blank" rel="noopener">Overview ↗</a> <a href="/assets/homelab-architecture.svg?v=20261229-v42" target="_blank" rel="noopener">Full size ↗</a></span>
+                    </figcaption>
+                  </figure>
+                  <figure class="hl-carousel-slide" id="hl-slide-2">
+                    <nav class="hl-carousel-nav" aria-label="Diagram 2 of 7">
+                      <span class="hl-carousel-title">Four Active Traffic &amp; Control Flows (Animated)</span>
+                      <div class="hl-carousel-controls">
+                        <a class="hl-carousel-btn" href="#hl-slide-1" aria-label="Previous diagram">‹ Back</a>
+                        <span class="hl-carousel-count">2 / 7</span>
+                        <a class="hl-carousel-btn" href="#hl-slide-3" aria-label="Next diagram">Next ›</a>
+                      </div>
+                    </nav>
+                    <div class="hl-diagram-scroll">
+                      <img class="hl-diagram-wide" width="1200" height="548" loading="lazy" src="/assets/homelab-traffic-flow.svg?v=20261229-v41" alt="Four Active Traffic & Control Flows" />
+                    </div>
+                    <figcaption>
+                      <span>Live HTTPS ingress, GitOps+SOPS delivery, off-cluster telemetry/alerts, and 3-2-1 backup/PITR paths.</span>
+                      <span class="hl-carousel-links"><a href="https://docs.vijaysingh.cloud/architecture/04-zero-trust-networking/" target="_blank" rel="noopener">Networking ↗</a> <a href="/assets/homelab-traffic-flow.svg?v=20261229-v41" target="_blank" rel="noopener">Full size ↗</a></span>
+                    </figcaption>
+                  </figure>
+                  <figure class="hl-carousel-slide" id="hl-slide-3">
+                    <nav class="hl-carousel-nav" aria-label="Diagram 3 of 7">
+                      <span class="hl-carousel-title">Proxmox VE 9 — 3-VM K3s Topology &amp; RAM Fencing</span>
+                      <div class="hl-carousel-controls">
+                        <a class="hl-carousel-btn" href="#hl-slide-2" aria-label="Previous diagram">‹ Back</a>
+                        <span class="hl-carousel-count">3 / 7</span>
+                        <a class="hl-carousel-btn" href="#hl-slide-4" aria-label="Next diagram">Next ›</a>
+                      </div>
+                    </nav>
+                    <div class="hl-diagram-scroll">
+                      <img class="hl-diagram-wide" width="1200" height="670" loading="lazy" src="/assets/k3s-3vm-topology.svg?v=20261229-v42" alt="Proxmox VE 9 3-VM K3s Topology & Storage" />
+                    </div>
+                    <figcaption>
+                      <span>12,800 MiB allocated across 3 VMs + 3,069 MiB host/QEMU buffer; all live PVCs on healthy NVMe.</span>
+                      <span class="hl-carousel-links"><a href="https://docs.vijaysingh.cloud/adr/0001-proxmox-virtualization/" target="_blank" rel="noopener">ADR-001 ↗</a> <a href="/assets/k3s-3vm-topology.svg?v=20261229-v42" target="_blank" rel="noopener">Full size ↗</a></span>
+                    </figcaption>
+                  </figure>
+                  <figure class="hl-carousel-slide" id="hl-slide-4">
+                    <nav class="hl-carousel-nav" aria-label="Diagram 4 of 7">
+                      <span class="hl-carousel-title">GitOps Delivery, CI Gates &amp; Dual-Key SOPS</span>
+                      <div class="hl-carousel-controls">
+                        <a class="hl-carousel-btn" href="#hl-slide-3" aria-label="Previous diagram">‹ Back</a>
+                        <span class="hl-carousel-count">4 / 7</span>
+                        <a class="hl-carousel-btn" href="#hl-slide-5" aria-label="Next diagram">Next ›</a>
+                      </div>
+                    </nav>
+                    <div class="hl-diagram-scroll">
+                      <img class="hl-diagram-wide" width="1200" height="568" loading="lazy" src="/assets/gitops-sops-pipeline.svg?v=20261229-v41" alt="GitOps Delivery, CI Gates & Dual-Key SOPS Pipeline" />
+                    </div>
+                    <figcaption>
+                      <span>protect-main Ruleset, SHA-pinned node24 CI, Flux CD v2 (1m/10m), Renovate quarantine, and age + GCP KMS recovery.</span>
+                      <span class="hl-carousel-links"><a href="https://docs.vijaysingh.cloud/adr/0007-flux-cd-gitops/" target="_blank" rel="noopener">ADR-007 ↗</a> <a href="https://docs.vijaysingh.cloud/adr/0008-sops-dual-key-secrets/" target="_blank" rel="noopener">ADR-008 ↗</a> <a href="/assets/gitops-sops-pipeline.svg?v=20261229-v41" target="_blank" rel="noopener">Full size ↗</a></span>
+                    </figcaption>
+                  </figure>
+                  <figure class="hl-carousel-slide" id="hl-slide-5">
+                    <nav class="hl-carousel-nav" aria-label="Diagram 5 of 7">
+                      <span class="hl-carousel-title">Off-Cluster Observability, Alerting &amp; Data Diode</span>
+                      <div class="hl-carousel-controls">
+                        <a class="hl-carousel-btn" href="#hl-slide-4" aria-label="Previous diagram">‹ Back</a>
+                        <span class="hl-carousel-count">5 / 7</span>
+                        <a class="hl-carousel-btn" href="#hl-slide-6" aria-label="Next diagram">Next ›</a>
+                      </div>
+                    </nav>
+                    <div class="hl-diagram-scroll">
+                      <img class="hl-diagram-wide" width="1240" height="608" loading="lazy" src="/assets/oci-observability-alerting.svg?v=20261229-v41" alt="Off-Cluster Observability, Alerting & Data Diode" />
+                    </div>
+                    <figcaption>
+                      <span>Tailscale-only home collectors push to OCI Mumbai (Prom/Loki/AM/Grafana) and feed this public portal via allow-listed JSON.</span>
+                      <span class="hl-carousel-links"><a href="https://docs.vijaysingh.cloud/adr/0011-oci-observability-and-dr/" target="_blank" rel="noopener">ADR-011 ↗</a> <a href="/assets/oci-observability-alerting.svg?v=20261229-v41" target="_blank" rel="noopener">Full size ↗</a></span>
+                    </figcaption>
+                  </figure>
+                  <figure class="hl-carousel-slide" id="hl-slide-6">
+                    <nav class="hl-carousel-nav" aria-label="Diagram 6 of 7">
+                      <span class="hl-carousel-title">3-2-1 Backup Schedule (IST), CNPG PITR &amp; DR Drills</span>
+                      <div class="hl-carousel-controls">
+                        <a class="hl-carousel-btn" href="#hl-slide-5" aria-label="Previous diagram">‹ Back</a>
+                        <span class="hl-carousel-count">6 / 7</span>
+                        <a class="hl-carousel-btn" href="#hl-slide-7" aria-label="Next diagram">Next ›</a>
+                      </div>
+                    </nav>
+                    <div class="hl-diagram-scroll">
+                      <img class="hl-diagram-wide" width="1200" height="584" loading="lazy" src="/assets/backup-dr-pitr-flow.svg?v=20261229-v41" alt="3-2-1 Backup Schedule, CNPG PITR & DR Drills" />
+                    </div>
+                    <figcaption>
+                      <span>Staggered restic (04:00–04:20 IST, 21s drill) + CNPG postgres-ha-v2 WAL PITR (130s drill), kept under OCI's 20 GB free cap.</span>
+                      <span class="hl-carousel-links"><a href="https://docs.vijaysingh.cloud/adr/0010-cloudnativepg-ha/" target="_blank" rel="noopener">ADR-010 ↗</a> <a href="/assets/backup-dr-pitr-flow.svg?v=20261229-v41" target="_blank" rel="noopener">Full size ↗</a></span>
+                    </figcaption>
+                  </figure>
+                  <figure class="hl-carousel-slide" id="hl-slide-7">
+                    <nav class="hl-carousel-nav" aria-label="Diagram 7 of 7">
+                      <span class="hl-carousel-title">Zero-Trust Access Matrix &amp; Network Boundaries</span>
+                      <div class="hl-carousel-controls">
+                        <a class="hl-carousel-btn" href="#hl-slide-6" aria-label="Previous diagram">‹ Back</a>
+                        <span class="hl-carousel-count">7 / 7</span>
+                        <a class="hl-carousel-btn" href="#hl-slide-1" aria-label="Next diagram">Next ›</a>
+                      </div>
+                    </nav>
+                    <div class="hl-diagram-scroll">
+                      <img class="hl-diagram-wide" width="1200" height="588" loading="lazy" src="/assets/zero-trust-access-matrix.svg?v=20261229-v41" alt="Zero-Trust Access Matrix & Network Boundaries" />
+                    </div>
+                    <figcaption>
+                      <span>Who may reach what: public HTTPS, /webhook* bypass, Access SSO MFA, Tailscale tag:infra, Bastion/IAP, and keyless WIF.</span>
+                      <span class="hl-carousel-links"><a href="https://docs.vijaysingh.cloud/adr/0012-hybrid-zero-trust-identity/" target="_blank" rel="noopener">ADR-012 ↗</a> <a href="/assets/zero-trust-access-matrix.svg?v=20261229-v41" target="_blank" rel="noopener">Full size ↗</a></span>
+                    </figcaption>
+                  </figure>
                 </div>
 
                 <div class="hl-sec-head" style="margin-top:8px;">
                   <span class="hl-eyebrow">Architecture Decision Records (ADR-001 through ADR-016)</span>
-                  <a class="hl-btn" style="padding:5px 11px; font-size:11.5px;" href="https://docs.vijaysingh.cloud/adr/" target="_blank" rel="noopener">Read all ADRs ↗</a>
+                  <a class="hl-btn" style="padding:5px 11px; font-size:12px;" href="https://docs.vijaysingh.cloud/adr/" target="_blank" rel="noopener">Read all ADRs ↗</a>
                 </div>
                 <div class="hl-grid-4">
                   <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/adr/0001-proxmox-virtualization/" target="_blank" rel="noopener"><div class="hl-adr-num">ADR-001</div><div class="hl-adr-title">Proxmox VE Virtualization</div><div class="hl-adr-sub">3-VM layout on 1 Mini PC</div></a>
@@ -848,44 +975,13 @@ pages:
                 </div>
 
                 <div class="hl-sec-head" style="margin-top:8px;">
-                  <span class="hl-eyebrow">Diagrams Carousel (swipe or scroll horizontally)</span>
-                  <span class="hl-pill">7 vector SVGs</span>
+                  <span class="hl-eyebrow">Handbook Sections</span>
+                  <a class="hl-btn" style="padding:5px 11px; font-size:12px;" href="https://docs.vijaysingh.cloud" target="_blank" rel="noopener">Open Handbook ↗</a>
                 </div>
-                <div class="hl-carousel">
-                  <div class="hl-carousel-slide">
-                    <div class="hl-diagram-scroll">
-                      <img class="hl-diagram-wide" src="/assets/homelab-architecture.svg?v=20261228-p8" alt="Homelab-Ops Hybrid-Cloud Architecture" />
-                    </div>
-                  </div>
-                  <div class="hl-carousel-slide">
-                    <div class="hl-diagram-scroll">
-                      <img class="hl-diagram-wide" src="/assets/homelab-traffic-flow.svg?v=20261228-p8" alt="Four Active Traffic & Control Flows" />
-                    </div>
-                  </div>
-                  <div class="hl-carousel-slide">
-                    <div class="hl-diagram-scroll">
-                      <img class="hl-diagram-wide" src="/assets/k3s-3vm-topology.svg?v=20261228-p8" alt="Proxmox VE 9 3-VM K3s Topology & Storage" />
-                    </div>
-                  </div>
-                  <div class="hl-carousel-slide">
-                    <div class="hl-diagram-scroll">
-                      <img class="hl-diagram-wide" src="/assets/gitops-sops-pipeline.svg?v=20261228-p8" alt="GitOps Delivery, CI Gates & Dual-Key SOPS Pipeline" />
-                    </div>
-                  </div>
-                  <div class="hl-carousel-slide">
-                    <div class="hl-diagram-scroll">
-                      <img class="hl-diagram-wide" src="/assets/oci-observability-alerting.svg?v=20261228-p8b" alt="Off-Cluster Observability, Alerting & Data Diode" />
-                    </div>
-                  </div>
-                  <div class="hl-carousel-slide">
-                    <div class="hl-diagram-scroll">
-                      <img class="hl-diagram-wide" src="/assets/backup-dr-pitr-flow.svg?v=20261228-p8" alt="3-2-1 Backup Schedule, CNPG PITR & DR Drills" />
-                    </div>
-                  </div>
-                  <div class="hl-carousel-slide">
-                    <div class="hl-diagram-scroll">
-                      <img class="hl-diagram-wide" src="/assets/zero-trust-access-matrix.svg?v=20261228-p8" alt="Zero-Trust Access Matrix & Network Boundaries" />
-                    </div>
-                  </div>
+                <div class="hl-grid-4">
+                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/architecture/01-system-overview/" target="_blank" rel="noopener"><div class="hl-adr-num">DOCS · 01–05</div><div class="hl-adr-title">System Architecture</div><div class="hl-adr-sub">Overview, PVE 9, K3s, Zero-Trust &amp; Storage</div></a>
+                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/projects/01-zero-trust-ingress/" target="_blank" rel="noopener"><div class="hl-adr-num">CASE STUDIES</div><div class="hl-adr-title">5 Featured Builds</div><div class="hl-adr-sub">Ingress, GitOps, CNPG, Multi-Cloud DR &amp; Patching</div></a>
+                  <a class="hl-adr-card" href="https://docs.vijaysingh.cloud/runbooks/01-backup-and-disaster-recovery/" target="_blank" rel="noopener"><div class="hl-adr-num">RUNBOOKS</div><div class="hl-adr-title">4 DR Scenarios</div><div class="hl-adr-sub">CNPG PITR, restic, power outage &amp; NVMe rebuild</div></a>
+                  <a class="hl-adr-card" href="https://github.com/vsingh55/homelab-ops/tree/main/docs/archive" target="_blank" rel="noopener"><div class="hl-adr-num">HISTORY</div><div class="hl-adr-title">Post-Mortems &amp; Archive</div><div class="hl-adr-sub">Boot failure, WAN debug &amp; v3 logs</div></a>
                 </div>
               </div>

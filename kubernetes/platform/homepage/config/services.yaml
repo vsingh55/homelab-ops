@@ -22,11 +22,16 @@
         href: https://media.vijaysingh.cloud
         description: "Dual-path media streaming via OCI Caddy (no CF proxy)"
         ping: http://jellyfin.media.svc.cluster.local:8096/health
-    - Audiobookshelf:
+    - Audiobookshelf (OCI):
         icon: audiobookshelf.png
         href: https://audio.vijaysingh.cloud
-        description: "Dual-path audiobook & podcast streaming via OCI Caddy (no CF proxy)"
-        ping: http://audiobookshelf.media.svc.cluster.local:13378/ping
+        description: "24/7 audiobook & podcast server on OCI Mumbai (no CF proxy)"
+        ping: http://100.116.25.12:13378/ping
+    - Doc2Audio (Kokoro TTS):
+        icon: audiobook.png
+        href: http://100.116.25.12:8090
+        description: "Tailscale-only text/PDF/EPUB to MP3 converter for Audiobookshelf"
+        ping: http://100.116.25.12:8090/healthz
 
 - Productivity & Personal Drivers:
     - Miniflux RSS Reader:

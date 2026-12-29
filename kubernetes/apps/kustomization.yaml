@@ -7,7 +7,6 @@ resources:
   - paperless
   - bookorbit
   - jellyfin
-  - audiobookshelf
   - miniflux
   - linkding
   - ryot

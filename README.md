@@ -87,7 +87,6 @@ Generated directly from `kubernetes/apps/` and `kubernetes/platform/` by `python
 <!-- BEGIN_AUTO:APP_FLEET -->
 | Component | Namespace | Pinned Image | Public Hostname | StorageClass |
 | :--- | :--- | :--- | :--- | :--- |
-| `apps/audiobookshelf` | `media` | `ghcr.io/advplyr/audiobookshelf:3.0.1@sha256:75bb72d40f0b…` | `audio.vijaysingh.cloud` | `local-path` |
 | `apps/bookorbit` | `media` | `docker.io/jvmilazz0/kavita:0.9.1@sha256:31181a32f0dd…` | `books.vijaysingh.cloud` | `local-path` |
 | `apps/jellyfin` | `media` | `docker.io/jellyfin/jellyfin:12.4@sha256:fea863d0cd9e…` | `media.vijaysingh.cloud` | `local-path`, `static-nfs` |
 | `apps/linkding` | `productivity` | `docker.io/sissbruecker/linkding:1.47.0@sha256:e35cb50e0581…` | `links.vijaysingh.cloud` | `local-path` |
