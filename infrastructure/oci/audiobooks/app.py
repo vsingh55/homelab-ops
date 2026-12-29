@@ -35,6 +35,7 @@ SAFE_RE = re.compile(r"[^A-Za-z0-9 _.-]+")
 JOBS: dict[str, dict] = {}
 JOBS_LOCK = threading.Lock()
 JOB_QUEUE: queue.Queue[str] = queue.Queue()
+VOICES_CACHE: tuple[float, list[str]] = (0.0, [])
 
 DEFAULT_VOICES = [
     "af_heart",
@@ -54,6 +55,10 @@ def safe_segment(raw: str, fallback: str) -> str:
 
 
 def fetch_voices() -> list[str]:
+    global VOICES_CACHE
+    now = time.time()
+    if VOICES_CACHE[1] and (now - VOICES_CACHE[0]) < 600:
+        return VOICES_CACHE[1]
     try:
         with urllib.request.urlopen(f"{KOKORO_URL}/v1/audio/voices", timeout=3) as r:
             data = json.loads(r.read().decode("utf-8"))
@@ -68,10 +73,11 @@ def fetch_voices() -> list[str]:
                 else:
                     out.append(str(v))
             if out:
+                VOICES_CACHE = (now, out)
                 return out
     except Exception:
         pass
-    return DEFAULT_VOICES
+    return VOICES_CACHE[1] or DEFAULT_VOICES
 
 
 def extract_text(filename: str, payload: bytes) -> str:
@@ -234,6 +240,7 @@ def run_job(job_id: str) -> None:
         shutil.move(str(out_tmp), str(final_mp3))
         os.chmod(final_mp3, 0o664)
         try:
+            os.chown(target_dir.parent, 1000, 1000)
             os.chown(target_dir, 1000, 1000)
             os.chown(final_mp3, 1000, 1000)
         except PermissionError:
@@ -270,7 +277,6 @@ def render_page(message: str = "") -> bytes:
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<meta http-equiv="refresh" content="15"/>
 <title>Doc2Audio · Kokoro TTS → Audiobookshelf</title>
 <style>
   :root {{ color-scheme: dark; --bg:#0b0f14; --card:#111827; --line:#1f2937; --fg:#f1f5f9; --mut:#94a3b8; --acc:#38bdf8; --ok:#34d399; --bad:#f87171; --warn:#fbbf24; }}
@@ -324,13 +330,37 @@ def render_page(message: str = "") -> bytes:
     </form>
   </div>
   <div class="card">
-    <h2 style="font-size:15px;margin:0 0 10px;">Recent Jobs <span class="sub">(auto-refreshes every 15s)</span></h2>
+    <h2 style="font-size:15px;margin:0 0 10px;">Recent Jobs <span class="sub">(updates live without clearing your form)</span></h2>
     <table>
       <thead><tr><th>Book</th><th>Status</th><th>Progress</th><th>Output / Note</th></tr></thead>
-      <tbody>{job_rows}</tbody>
+      <tbody id="jobs-body">{job_rows}</tbody>
     </table>
   </div>
 </div>
+<script>
+function esc(s) {{
+  return String(s ?? '').replace(/[&<>"']/g, c => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[c]));
+}}
+async function refreshJobs() {{
+  try {{
+    const r = await fetch('/api/jobs', {{cache:'no-store'}});
+    if (!r.ok) return;
+    const jobs = await r.json();
+    const tb = document.getElementById('jobs-body');
+    if (!jobs.length) {{
+      tb.innerHTML = '<tr><td colspan="4" class="sub">No jobs yet in this session.</td></tr>';
+      return;
+    }}
+    tb.innerHTML = jobs.map(j =>
+      '<tr><td><strong>' + esc(j.title) + '</strong><div class="sub">' + esc(j.author) + ' · ' + esc(j.voice) + '</div></td>' +
+      '<td><span class="pill ' + esc(j.status) + '">' + esc(j.status) + '</span></td>' +
+      '<td class="mono">' + j.done + '/' + j.total + ' chunks</td>' +
+      '<td class="sub">' + esc(j.output || j.error || 'in progress...') + '</td></tr>'
+    ).join('');
+  }} catch (_) {{}}
+}}
+setInterval(refreshJobs, 5000);
+</script>
 </body>
 </html>"""
     return page.encode("utf-8")
@@ -350,6 +380,24 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         if self.path == "/healthz":
             self._send(200, b'{"ok":true}', "application/json")
+            return
+        if self.path.startswith("/api/jobs"):
+            with JOBS_LOCK:
+                data = [
+                    {
+                        "id": j["id"],
+                        "title": j["title"],
+                        "author": j["author"],
+                        "voice": j["voice"],
+                        "status": j["status"],
+                        "done": j["done"],
+                        "total": j["total"],
+                        "output": j.get("output", ""),
+                        "error": j.get("error", ""),
+                    }
+                    for j in sorted(JOBS.values(), key=lambda x: x["created"], reverse=True)[:12]
+                ]
+            self._send(200, json.dumps(data).encode("utf-8"), "application/json")
             return
         self._send(200, render_page())
 
