@@ -53,7 +53,9 @@ def collect_workloads() -> list[tuple[str, str, str, str, str]]:
                 }
             )
             hosts = sorted({h.strip("\"'") for h in HOST_RE.findall(blob)})
-            scs = sorted({s.strip("\"'") for s in SC_RE.findall(blob)})
+            scs = sorted({s.strip("\"'") for s in SC_RE.findall(blob) if s.strip("\"'")})
+            if "nfs:" in blob and "static-nfs" not in scs:
+                scs.append("static-nfs")
             nss = sorted({n.strip("\"'") for n in NS_RE.findall(blob)})
             # Compact digest display while preserving pinned tag
             short_imgs = [re.sub(r"@sha256:([0-9a-f]{12})[0-9a-f]+", r"@sha256:\1…", i) for i in imgs]
