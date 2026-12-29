@@ -50,8 +50,7 @@ audio.vijaysingh.cloud {
         }
         format json
     }
-    reverse_proxy 100.66.66.99:80 100.115.169.65:80 {
-        lb_policy first
+    reverse_proxy 100.116.25.12:13378 {
         flush_interval -1
         header_up Host {host}
         header_up X-Real-IP {remote_host}
