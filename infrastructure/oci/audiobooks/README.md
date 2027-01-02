@@ -1,12 +1,23 @@
-# Audiobookshelf + Kokoro TTS (`oci-core-a1`)
+# Audiobookshelf + Doc2Audio Stack
 
-Runs 24/7 on Oracle Cloud Mumbai (`oci-core-a1`, ARM64, decoupled `50 GB` `/mnt/oci-data` volume) so text/document-to-audio conversion and roaming playback keep working even when the home Mini PC is offline.
+Self-hosted audiobook server and document-to-audio converter running on an ARM64 cloud VM with decoupled block storage.
 
-## Components
-- **`audiobookshelf` (`100.116.25.12:13378`):** Tailscale-only backend; public `https://audio.vijaysingh.cloud` enters via `oci-uptime-kuma` DMZ Caddy + Fail2Ban (DNS-only grey cloud, no Cloudflare proxy or Access SSO).
-- **`kokoro` (`kokoro:8880`):** Offline ARM64 neural TTS (`Kokoro-FastAPI`), internal Docker network only (`cpus: 1.5`, `mem_limit: 3g`).
-- **`doc2audio` (`100.116.25.12:8090`):** Tailscale-only web uploader (`.txt`, `.md`, `.pdf`, `.epub`, `.docx`, or pasted text) → chunks text → synthesizes via Kokoro → muxes ID3/duration metadata with `ffmpeg` → saves straight into `/mnt/oci-data/audiobooks/library/<Author>/<Title>/<Title>.mp3`.
+## Overview
+- **`audiobookshelf`:** Audiobook/podcast server fronted over Tailscale and a DMZ reverse proxy.
+- **`kokoro`:** Internal offline neural TTS service (no public port).
+- **`doc2audio`:** Tailscale-only web UI and background worker supporting:
+  - Document conversion (`.txt`, `.md`, `.pdf`, `.epub`, `.docx`, or pasted text) into chaptered `.mp3` parts under `/audiobooks/<Category>/<Title>/`.
+  - Dual TTS engine selector: offline **Kokoro** (for private documents) and optional online **`edge-tts`** (faster synthesis, sends text externally).
+  - Browser voice preview, PDF boilerplate cleanup, persistent chunk caching with retry/resume, and job controls (cancel/retry/delete).
+  - Optional drop-folder auto-ingestion under `/inbox/<Category>/` (defaults to offline Kokoro; moves processed files to `done/` or `failed/`).
+  - Optional bilingual study journal mode generating written reading/token notes alongside slow, natural, and bilingual drill audio tracks.
+
+## Optional `.env` Variables (never commit)
+All integrations below are optional and disabled when unset:
+- `GEMINI_API_KEY` — optional LLM upgrade for level-tuned translation, vocabulary, and grammar notes.
+- `ABS_URL`, `ABS_API_TOKEN`, `ABS_LIBRARY_ID` — optional library scan trigger after each published part.
+- `DEFAULT_INBOX_ENGINE` — `kokoro` (default, offline) or `edge-tts`.
 
 ## Access
-- **Convert docs (Tailscale required):** `http://100.116.25.12:8090`
-- **Audiobookshelf admin/mobile:** `http://100.116.25.12:13378` (Tailscale) or `https://audio.vijaysingh.cloud` (after adding the grey-cloud `A` record → `155.248.243.123`).
+- Converter UI: Tailscale-only on port `8090`.
+- Audiobookshelf: Tailscale-only on port `13378`, or via the configured DMZ reverse-proxy hostname.

@@ -9,7 +9,7 @@ services:
       - AUDIOBOOKSHELF_UID=1000
       - AUDIOBOOKSHELF_GID=1000
     ports:
-      # Tailscale-only on isolated Core A1; public audio.vijaysingh.cloud enters via DMZ Caddy + Fail2Ban
+      # Tailscale-only backend; public route enters through DMZ reverse proxy
       - "100.116.25.12:13378:13378"
     volumes:
       - /mnt/oci-data/audiobooks/config:/config
@@ -26,25 +26,34 @@ services:
     image: ghcr.io/remsky/kokoro-fastapi-cpu:v0.11.0@sha256:e4a6c05b7d751236a71c00d14d9345e27e0dcae599d28de557dd6a80d4c5cd49
     container_name: kokoro
     restart: unless-stopped
-    # Internal Docker network only — never exposed publicly
+    # Internal Docker network only
     environment:
       - USE_GPU=false
-    mem_limit: 3g
-    cpus: 1.5
+    mem_limit: 6g
+    cpus: 1.75
 
   doc2audio:
     build: .
-    image: local/doc2audio:1.0
+    image: local/doc2audio:2.0
     container_name: doc2audio
     restart: unless-stopped
     depends_on:
       - kokoro
+    env_file:
+      - path: .env
+        required: false
     environment:
       - KOKORO_URL=http://kokoro:8880
       - AUDIOBOOKS_DIR=/audiobooks
+      - WORK_DIR=/work
+      - INBOX_DIR=/inbox
+      - INBOX_POLL_SECONDS=15
+      - DEFAULT_INBOX_ENGINE=kokoro
     ports:
-      # Tailscale-only converter UI — prevents strangers burning CPU on OCI
+      # Tailscale-only converter UI
       - "100.116.25.12:8090:8090"
     volumes:
       - /mnt/oci-data/audiobooks/library:/audiobooks
-    mem_limit: 512m
+      - /mnt/oci-data/audiobooks/work:/work
+      - /mnt/oci-data/audiobooks/inbox:/inbox
+    mem_limit: 768m
